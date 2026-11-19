@@ -24,7 +24,7 @@ const BlogPostSchema = new mongoose.Schema({
 
 const BlogPost = mongoose.models.BlogPost || mongoose.model('BlogPost', BlogPostSchema);
 
-const MONGODB_URI = "mongodb+srv://bergaman:bergaman77@cluster0.i8kyq.mongodb.net/bergaman-dev";
+const MONGODB_URI = process.env.MONGODB_URI;
 
 const posts = [
     {
