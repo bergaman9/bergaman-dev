@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground, Round } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
-import { Street, Lamp, Car, carColor, carType, Block, Fence, makeGround, obs } from '../world';
+import { Street, Lamp, Car, carColor, carType, Block, Fence, StreetProps, makeGround, obs } from '../world';
 import Walker from '../Walker';
 import { useInd, analyse, VIEWS, STAGES } from './store';
 
@@ -227,6 +227,7 @@ function Neighborhood() {
   return (
     <group>
       <Street z={17} width={7} />
+      <StreetProps z={17} side={-1} />
       <Block position={[-24, 0, 30]} size={[16, 8, 10]} floors={2} color="#cfc8b6" roof="#555a60" seed={3} />
       <Block position={[22, 0, -22]} size={[14, 9, 10]} floors={2} color="#c4c9cc" roof="#4b4f55" seed={4} />
       <Block position={[-3, 0, 32]} size={[10, 6, 8]} floors={2} color="#d6d0c2" seed={5} />

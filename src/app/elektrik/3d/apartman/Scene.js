@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { Box, Cyl, Cable, Hot, Label, Tree, Ground, Tag } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
-import { Street, Lamp, Car, carColor, carType, Block, Fence, PoleLine, makeGround, obs } from '../world';
+import { Street, Lamp, Car, carColor, carType, Block, Fence, PoleLine, StreetProps, makeGround, obs } from '../world';
 import Walker from '../Walker';
 import { useApt, VIEWS, PHASE_COL } from './store';
 
@@ -216,6 +216,7 @@ function Neighborhood() {
     <group>
       <Street z={13} width={7} />
       <Street z={-14} width={7} />
+      <StreetProps z={13} side={-1} /><StreetProps z={-14} side={1} shift={-3} />
       <PoleLine xs={[-36, -18, 0, 18, 36]} z={-9.4} h={8} />
       <Fence from={[-8.5, -8]} to={[8.5, -8]} /><Fence from={[-8.5, -8]} to={[-8.5, 8]} /><Fence from={[8.5, -8]} to={[8.5, 8]} />
       <Fence from={[-8.5, 8]} to={[-2, 8]} /><Fence from={[2, 8]} to={[8.5, 8]} />
@@ -224,7 +225,7 @@ function Neighborhood() {
       <Block position={[-14, 0, 25]} size={[10, 12, 7]} floors={4} color="#cfc6b4" seed={3} />
       <Block position={[16, 0, 25]} size={[9, 9, 7]} floors={3} color="#d9cdb5" roof="#8f4a3c" seed={4} />
       <Block position={[-32, 0, 3]} size={[8, 6, 6]} floors={2} color="#d6d0c2" seed={5} />
-      {[-24, -8, 8, 24].map((x) => <Lamp key={x} position={[x, 0, 9.3]} rot={-Math.PI / 2} />)}
+      {[-26, -12, 14, 30].map((x) => <Lamp key={x} position={[x, 0, 9.3]} rot={-Math.PI / 2} />)}
       {[-28, -10, 6, 24].map((x) => <Lamp key={x} position={[x, 0, -10.3]} rot={Math.PI / 2} />)}
       {[[-14, 11.2, 0], [-2, 11.2, 0], [9, 11.2, 0], [4, 14.8, Math.PI], [-20, 14.8, Math.PI], [20, 14.8, Math.PI]].map(([x, z, r], i) => <Car key={i} position={[x, 0, z]} rotation={r} color={carColor(i)} type={carType(i)} taxi={i === 4} />)}
       {[[-9, 10, 1.2], [10, 10.6, 1.1], [-26, 10, 1.3], [26, 10, 1.2], [-22, -6, 1.3], [24, -6, 1.2]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}

@@ -22,13 +22,17 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
     >
       <color attach="background" args={[studio ? '#161c22' : night ? '#101826' : '#7fa8d4']} />
       {!studio && <fog attach="fog" args={[night ? '#101826' : '#a7c3de', 90, 260]} />}
-      {!studio && <Sky distance={4500} sunPosition={night ? [-20, 2, -50] : [30, 22, 20]} turbidity={night ? 12 : 6} rayleigh={night ? 0.4 : 2.4} mieCoefficient={0.004} mieDirectionalG={0.8} />}
+      {!studio && night && <Sky distance={4500} sunPosition={night ? [-20, 2, -50] : [30, 22, 20]} turbidity={night ? 12 : 6} rayleigh={night ? 0.4 : 2.4} mieCoefficient={0.004} mieDirectionalG={0.8} />}
       <Suspense fallback={null}>
-        <Environment resolution={256} frames={1} background={false}>
-          <Lightformer form="rect" intensity={2.4} position={[8, 10, 6]} scale={[14, 6, 1]} color="#fff1d6" />
-          <Lightformer form="rect" intensity={0.9} position={[-8, 6, -4]} scale={[10, 5, 1]} color="#bcd4ff" />
-          <Lightformer form="ring" intensity={0.8} position={[0, 12, 0]} scale={8} color="#ffffff" />
-        </Environment>
+        {studio || night ? (
+          <Environment resolution={256} frames={1} background={false}>
+            <Lightformer form="rect" intensity={2.4} position={[8, 10, 6]} scale={[14, 6, 1]} color="#fff1d6" />
+            <Lightformer form="rect" intensity={0.9} position={[-8, 6, -4]} scale={[10, 5, 1]} color="#bcd4ff" />
+            <Lightformer form="ring" intensity={0.8} position={[0, 12, 0]} scale={8} color="#ffffff" />
+          </Environment>
+        ) : (
+          <Environment files="/elektrik/hdri/qwantani_noon_puresky.hdr" background backgroundIntensity={1} environmentIntensity={0.9} />
+        )}
       </Suspense>
       <hemisphereLight args={['#cfe2ff', '#3a3d2c', 0.35]} />
       <directionalLight

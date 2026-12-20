@@ -1,7 +1,7 @@
 'use client';
 import { useMemo } from 'react';
 import { ExtrudeGeometry, Shape } from 'three';
-import { Box, Cyl, Cable, Hot } from './parts';
+import { Box, Cyl, Cable, Hot, Prop } from './parts';
 import { TEX, pbr } from './textures';
 
 /** Asfalt yol: kaldırım, bordür, şerit çizgileri. Yol x ekseni boyunca uzanır, z merkezli. */
@@ -32,9 +32,22 @@ export function Street({ z = 0, length = 320, width = 7 }) {
 export function Lamp({ position, rot = 0 }) {
   return (
     <group position={position} rotation={[0, rot, 0]}>
-      <Cyl r={0.07} rb={0.1} h={6.2} position={[0, 3.1, 0]} color="#6c7076" mat={{ metalness: 0.6, roughness: 0.5 }} seg={12} />
-      <Box size={[1.4, 0.08, 0.08]} position={[0.65, 6.1, 0]} color="#6c7076" mat={{ metalness: 0.6 }} />
-      <Box size={[0.55, 0.1, 0.25]} position={[1.3, 6.02, 0]} color="#f7f3dd" mat={{ emissive: '#fff1c4', emissiveIntensity: 0.6 }} shadow={false} />
+      <Prop id="street_lamp_02" height={6.6} />
+    </group>
+  );
+}
+
+/** Kaldırım eşyaları: hidrant, çöp kovası, bank, saksı ve çalılar. Yol x ekseni boyunca uzanır. */
+export function StreetProps({ z = 0, width = 7, side = 1, shift = 0 }) {
+  const zc = z + side * (width / 2 + 1.3), face = side > 0 ? Math.PI : 0;
+  return (
+    <group>
+      <Prop id="fire_hydrant" position={[-5 + shift, 0.14, zc]} height={0.85} />
+      <Prop id="metal_trash_can" position={[2 + shift, 0.14, zc]} height={0.95} />
+      <Prop id="painted_wooden_bench" position={[9 + shift, 0.14, zc]} rotation={[0, face, 0]} height={0.9} />
+      <Prop id="planter_box_02" position={[15 + shift, 0.14, zc]} height={0.7} />
+      <Prop id="shrub_02" position={[-14 + shift, 0.14, zc]} height={0.9} />
+      <Prop id="shrub_03" position={[22 + shift, 0.14, zc]} height={0.9} />
     </group>
   );
 }

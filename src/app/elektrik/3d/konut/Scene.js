@@ -5,7 +5,7 @@ import { MathUtils } from 'three';
 import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground, Prop, Round } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
-import { Street, Lamp, Car, carColor, carType, Block, Fence, GateFence, PoleLine, makeGround, obs } from '../world';
+import { Street, Lamp, Car, carColor, carType, Block, Fence, GateFence, PoleLine, StreetProps, makeGround, obs } from '../world';
 import Walker from '../Walker';
 import { useKonut, powered } from './store';
 import { VIEWS, PX, PY, PZ, DEVZ, mcbX } from './data';
@@ -62,6 +62,13 @@ function Furniture() {
       <Prop id="modern_wooden_cabinet" position={[3.65, 0, 0.2]} rotation={[0, -Math.PI / 2, 0]} height={0.55} />
       <Prop id="Television_01" position={[3.65, 0.55, 0.2]} rotation={[0, -Math.PI / 2, 0]} height={0.6} />
       <Prop id="side_table_01" position={[0.9, 0, -1.2]} height={0.5} />
+      <Prop id="ArmChair_01" position={[2.2, 0, 1.75]} rotation={[0, Math.PI + 0.5, 0]} height={0.85} />
+      <Prop id="Shelf_01" position={[1.15, 0, -2.78]} height={1.7} />
+      <Prop id="potted_plant_02" position={[3.7, 0, 2.6]} height={1.2} />
+      <Prop id="ceramic_vase_01" position={[0.9, 0.5, -1.2]} height={0.28} />
+      <Prop id="Ottoman_01" position={[2.9, 0, 1.2]} height={0.4} />
+      <Prop id="modern_ceiling_lamp_01" position={[2, 2.55, 0.2]} height={0.4} />
+      <Prop id="potted_plant_04" position={[-1.2, 0, -0.25]} height={0.9} />
       {/* MUTFAK: tezgâh, ocak, buzdolabı, yemek masası */}
       <Round size={[0.62, 0.86, 1.35]} position={[-3.66, 0.43, -2.2]} color="#e8e2d4" radius={0.02} />
       <Round size={[0.62, 0.86, 0.9]} position={[-3.66, 0.43, -0.55]} color="#e8e2d4" radius={0.02} />
@@ -230,6 +237,7 @@ function Neighborhood() {
     <group>
       <Street z={-13} width={7} />
       <Street z={13} width={7} />
+      <StreetProps z={13} side={-1} /><StreetProps z={-13} side={1} shift={-3} />
       {/* parsel çitleri */}
       <Fence from={[-9, -7]} to={[9, -7]} /><GateFence from={[-9, 7]} to={[9, 7]} gap={[-1.2, 1.2]} />
       <Fence from={[-9, -7]} to={[-9, 7]} /><Fence from={[9, -7]} to={[9, 7]} />
@@ -241,7 +249,7 @@ function Neighborhood() {
       <Block position={[-14, 0, 24]} size={[8, 6, 7]} floors={2} color="#d9cdb5" seed={5} />
       {/* sokak lambaları ve araçlar */}
       {[-20, -4, 12, 28].map((x) => <Lamp key={x} position={[x, 0, -9.3]} rot={Math.PI / 2} />)}
-      {[-26, -10, 6, 22].map((x) => <Lamp key={x} position={[x, 0, 9.3]} rot={-Math.PI / 2} />)}
+      {[-26, -12, 14, 30].map((x) => <Lamp key={x} position={[x, 0, 9.3]} rot={-Math.PI / 2} />)}
       {[[-14, 10.8, 0], [-3, 10.8, 0], [10, 10.8, 0], [4, 15.2, Math.PI], [-18, 15.2, Math.PI]].map(([x, z, r], i) => <Car key={i} position={[x, 0, z]} rotation={r} color={carColor(i)} type={carType(i)} taxi={i === 4} />)}
       {[[-8, -10.8, Math.PI], [14, -15.2, 0]].map(([x, z, r], i) => <Car key={`b${i}`} position={[x, 0, z]} rotation={r} color={carColor(i + 2)} type={carType(i + 3)} />)}
       {[[-7, -5, 1.2], [7, -5.5, 1], [-8, 3, 1.1], [8, 4, 1.3], [-25, 6, 1.2], [26, 5, 1.1], [-26, -7, 1.3], [27, -9, 1.2]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}
