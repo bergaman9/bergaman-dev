@@ -6,4 +6,5 @@ export const KonutViewer = dynamic(() => import('./konut/Client'), { ssr: false,
 export const ApartmanViewer = dynamic(() => import('./apartman/Client'), { ssr: false, loading: Loading });
 export const SanayiViewer = dynamic(() => import('./sanayi/Client'), { ssr: false, loading: Loading });
 export const TrafoViewer = dynamic(() => import('./trafo/Client'), { ssr: false, loading: Loading });
+export const ParatonerViewer = dynamic(() => import('./paratoner/Client'), { ssr: false, loading: Loading });
 export const PanelViewer = dynamic(() => import('./panel/Client'), { ssr: false, loading: Loading });

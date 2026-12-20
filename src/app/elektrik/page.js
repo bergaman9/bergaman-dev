@@ -4,7 +4,7 @@ import { ELEKTRIK_PROJELERI } from './projects';
 
 export const metadata = {
   title: 'Elektrik Mühendisliği Portföyü',
-  description: 'Trafo tiplerinden konut tesisatına ve 154 kV şalt sahasına on üç elektrik projesi. Her biri gezilebilir ya da döndürülebilir 3B model ve canlı hesaplarla birlikte.',
+  description: 'Trafo tiplerinden konut tesisatına ve 154 kV şalt sahasına on dört elektrik projesi. Her biri gezilebilir ya da döndürülebilir 3B model ve canlı hesaplarla birlikte.',
   alternates: { canonical: 'https://www.bergaman.dev/elektrik' },
 };
 

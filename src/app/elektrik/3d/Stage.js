@@ -8,7 +8,7 @@ import { ACESFilmicToneMapping, BackSide, Vector3 } from 'three';
 import { QUALITY, useSettings } from './settings';
 
 /** Ortak 3B sahne kabuğu: gökyüzü, ışık, gölge, bloom ve kamera denetimi. */
-export default function Stage({ controlsRef, children, camera = [10, 8, 12], night = false, studio = false, far = 400 }) {
+export default function Stage({ controlsRef, children, camera = [10, 8, 12], night = false, studio = false, far = 400, reach }) {
   const qk = useSettings((s) => s.quality);
   const q = QUALITY[qk];
   const fx = [q.ao && <N8AO key="ao" aoRadius={0.6} distanceFalloff={1} intensity={2} quality="low" halfRes />, q.bloom && <Bloom key="bl" intensity={0.5} luminanceThreshold={1.4} mipmapBlur />, <SMAA key="aa" />, <Vignette key="vg" eskil={false} offset={0.25} darkness={0.4} />, <ToneMapping key="tm" mode={ToneMappingMode.ACES_FILMIC} />].filter(Boolean);
@@ -61,7 +61,7 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
         shadow-bias={-0.0003}
         shadow-normalBias={0.03}
       />
-      <CameraControls ref={controlsRef} makeDefault minDistance={0.3} maxDistance={studio ? 60 : 40} maxPolarAngle={Math.PI * 0.49} smoothTime={0.35} />
+      <CameraControls ref={controlsRef} makeDefault minDistance={0.3} maxDistance={reach ?? (studio ? 60 : 40)} maxPolarAngle={Math.PI * 0.49} smoothTime={0.35} />
       <Suspense fallback={null}>{children}</Suspense>
       <EffectComposer multisampling={0}>{fx}</EffectComposer>
     </Canvas>
