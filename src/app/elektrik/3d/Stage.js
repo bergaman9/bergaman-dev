@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { CameraControls, Environment, Lightformer, Sky, ContactShadows, AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
+import { CameraControls, Environment, Lightformer, Sky, ContactShadows, AdaptiveDpr } from '@react-three/drei';
 import { EffectComposer, Bloom, SMAA, ToneMapping, N8AO, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { ACESFilmicToneMapping, Vector3 } from 'three';
@@ -47,11 +47,10 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
         shadow-normalBias={0.03}
       />
       <CameraControls ref={controlsRef} makeDefault minDistance={0.3} maxDistance={studio ? 60 : 40} maxPolarAngle={Math.PI * 0.49} smoothTime={0.35} />
-      <PerformanceMonitor onDecline={() => useSettings.getState().lower()} flipflops={2} />
       <AdaptiveDpr pixelated />
       <Suspense fallback={null}>{children}</Suspense>
       <ContactShadows position={[0, 0.01, 0]} opacity={0.35} scale={40} blur={2.4} far={6} />
-      <EffectComposer key={`fx-${qk}`} multisampling={0}>{fx}</EffectComposer>
+      <EffectComposer multisampling={0}>{fx}</EffectComposer>
     </Canvas>
   );
 }

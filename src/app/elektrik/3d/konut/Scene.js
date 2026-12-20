@@ -369,9 +369,9 @@ export default function KonutScene({ controlsRef }) {
       <Walker active={s.walk} controlsRef={controlsRef} start={[0, 0, 10.4]} obstacles={OBST} ground={GROUND} onExit={() => useKonut.setState({ walk: false })} />
       {s.labels && (
         <>
-          <Label position={[2, 0.05, 2.4]} room near={26}>Salon</Label>
-          <Label position={[-2.2, 0.05, -2.4]} room near={26}>Mutfak</Label>
-          <Label position={[-2.2, 0.05, 2.4]} room near={26}>Banyo</Label>
+          <Label position={[2, 0.9, 2.4]} room near={26}>Salon</Label>
+          <Label position={[-2.2, 0.9, -2.4]} room near={26}>Mutfak</Label>
+          <Label position={[-2.2, 0.9, 2.4]} room near={26}>Banyo</Label>
         </>
       )}
     </>

@@ -119,7 +119,7 @@ export function Label({ children, position, room = false, near = 12 }) {
   useFrame(({ camera }) => { if (ref.current) ref.current.visible = camera.position.distanceTo(pos) < near; });
   return (
     <sprite ref={ref} position={position} scale={[h * ratio, h, 1]} renderOrder={10}>
-      <spriteMaterial map={t} sizeAttenuation={false} depthTest transparent toneMapped={false} />
+      <spriteMaterial map={t} sizeAttenuation={false} depthTest={!room} transparent toneMapped={false} />
     </sprite>
   );
 }
