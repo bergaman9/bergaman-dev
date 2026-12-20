@@ -5,7 +5,7 @@ import { MathUtils } from 'three';
 import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground, Prop, Round } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
-import { Street, Lamp, Car, carColor, Block, Fence, GateFence, PoleLine, makeGround, obs } from '../world';
+import { Street, Lamp, Car, carColor, carType, Block, Fence, GateFence, PoleLine, makeGround, obs } from '../world';
 import Walker from '../Walker';
 import { useKonut, powered } from './store';
 import { VIEWS, PX, PY, PZ, DEVZ, mcbX } from './data';
@@ -242,8 +242,8 @@ function Neighborhood() {
       {/* sokak lambaları ve araçlar */}
       {[-20, -4, 12, 28].map((x) => <Lamp key={x} position={[x, 0, -9.3]} rot={Math.PI / 2} />)}
       {[-26, -10, 6, 22].map((x) => <Lamp key={x} position={[x, 0, 9.3]} rot={-Math.PI / 2} />)}
-      {[[-14, 10.8, 0], [-3, 10.8, 0], [10, 10.8, 0], [4, 15.2, Math.PI], [-18, 15.2, Math.PI]].map(([x, z, r], i) => <Car key={i} position={[x, 0, z]} rotation={r} color={carColor(i)} />)}
-      {[[-8, -10.8, Math.PI], [14, -15.2, 0]].map(([x, z, r], i) => <Car key={`b${i}`} position={[x, 0, z]} rotation={r} color={carColor(i + 2)} />)}
+      {[[-14, 10.8, 0], [-3, 10.8, 0], [10, 10.8, 0], [4, 15.2, Math.PI], [-18, 15.2, Math.PI]].map(([x, z, r], i) => <Car key={i} position={[x, 0, z]} rotation={r} color={carColor(i)} type={carType(i)} taxi={i === 4} />)}
+      {[[-8, -10.8, Math.PI], [14, -15.2, 0]].map(([x, z, r], i) => <Car key={`b${i}`} position={[x, 0, z]} rotation={r} color={carColor(i + 2)} type={carType(i + 3)} />)}
       {[[-7, -5, 1.2], [7, -5.5, 1], [-8, 3, 1.1], [8, 4, 1.3], [-25, 6, 1.2], [26, 5, 1.1], [-26, -7, 1.3], [27, -9, 1.2]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}
     </group>
   );

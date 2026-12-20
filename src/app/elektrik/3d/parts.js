@@ -124,18 +124,26 @@ export function Label({ children, position, room = false, near = 12 }) {
   );
 }
 
+const CROWN = [[0, 2.45, 0, 0.95], [0.55, 2.2, 0.2, 0.7], [-0.5, 2.25, -0.25, 0.72], [0.1, 2.85, 0.35, 0.65], [-0.2, 2.95, -0.3, 0.6], [0.45, 2.7, -0.45, 0.55], [-0.6, 2.7, 0.4, 0.55], [0.05, 3.3, 0, 0.5]];
 export function Tree({ position, s = 1 }) {
   const bark = useMemo(() => TEX.bark(), []);
+  const leaf = useMemo(() => TEX.leaves(), []);
   return (
-    <group position={position} scale={s}>
-      <mesh castShadow position={[0, 0.75, 0]}>
-        <cylinderGeometry args={[0.12, 0.17, 1.5, 10]} />
+    <group position={position} scale={s} rotation={[0, (position[0] * 7 + position[2] * 3) % 6.28, 0]}>
+      <mesh castShadow position={[0, 0.95, 0]}>
+        <cylinderGeometry args={[0.1, 0.2, 1.9, 14]} />
         <meshStandardMaterial map={bark} roughness={1} />
       </mesh>
-      {[[0, 2, 0, 1], [0.3, 2.6, 0.1, 0.75], [-0.25, 2.5, -0.2, 0.7]].map(([x, y, z, r], i) => (
-        <mesh key={i} castShadow receiveShadow position={[x, y, z]}>
-          <icosahedronGeometry args={[r, 1]} />
-          <meshStandardMaterial color="#3f7a40" roughness={0.9} flatShading />
+      {[[0.35, 1.9, 0, -0.9], [-0.3, 1.8, 0.1, 0.8]].map(([x, y, z, rz], i) => (
+        <mesh key={i} castShadow position={[x, y, z]} rotation={[0, 0, rz]}>
+          <cylinderGeometry args={[0.04, 0.07, 0.9, 8]} />
+          <meshStandardMaterial map={bark} roughness={1} />
+        </mesh>
+      ))}
+      {CROWN.map(([x, y, z, r], i) => (
+        <mesh key={i} castShadow receiveShadow position={[x, y, z]} scale={[1, 0.88, 1]}>
+          <sphereGeometry args={[r, 28, 20]} />
+          <meshStandardMaterial {...pbr(leaf, { r: 0.95, n: 1.4 })} color={['#8fcf7c', '#7cc06a', '#a0d98a'][i % 3]} />
         </mesh>
       ))}
     </group>
