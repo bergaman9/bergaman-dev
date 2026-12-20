@@ -22,14 +22,14 @@ export const VIEWS = {
 };
 
 export const INFO = {
-  service: { t: 'Şebeke girişi', b: 'Direkten gelen hat sayaca iner. Tek fazlı dairede faz ve nötr vardır; aralarında yaklaşık 230 V.', tip: 'Şebeke tarafında çalışma yalnızca yetkili ekiplerindir.' },
-  meter: { t: 'Elektrik sayacı', b: 'Dağıtım şirketinin ölçü cihazı. Tükettiğiniz enerjiyi (kWh) sayar. Sayaçtan önceki bölüm şirkete aittir.', tip: 'Plombalıdır; kurcalamayın.' },
-  main: { t: 'Ana şalter (2P)', b: 'Bütün daireyi tek hamlede ayırır. Anma akımı abonelik gücüne ve besleme kablosuna uygun seçilir.', tip: 'Tıklayın: şalteri kapatıp açın.' },
-  kar: { t: 'Kaçak akım rölesi (30 mA)', b: 'Akım faz-nötr dışında bir yoldan (örneğin vücuttan) akarsa milisaniyeler içinde keser. Aşırı akıma karşı korumaz.', tip: 'Sarı TEST düğmesine tıklayın, röle atar. Kola tıklayıp sıfırlayın.' },
-  mcb: { t: 'Otomatik sigortalar (MCB)', b: 'Her devrenin kendi sigortası vardır. Aşırı yükte ısıl, kısa devrede manyetik olarak atar. B eğrisi 3–5, C eğrisi 5–10 katında manyetik açar.', tip: 'Bir sigortaya tıklayın: devre enerjisiz kalır.' },
-  cables: { t: 'Kablolar ve renkler', b: 'Kesit akıma ve döşemeye göre seçilir: aydınlatma 1,5 mm², priz 2,5 mm² başlangıç noktasıdır. Faz kahverengi, siyah veya gri; nötr açık mavi; koruma iletkeni sarı-yeşil.', tip: 'Kabloya tıklayın: devrenin hesabı açılır.' },
-  outlets: { t: 'Priz ve armatürler', b: 'Her devre bir hat boyunca prizleri ve armatürleri besler. Islak hacimde uygun IP sınıfı ve 30 mA KAR zorunludur.', tip: 'Bir prize veya lambaya tıklayın.' },
-  earth: { t: 'Topraklama', b: 'Sarı-yeşil koruma iletkeni, panodaki PE barasından toprak çubuğuna gider. Arızada akım güvenli yoldan akar. Şart: Ra × IΔn ≤ 50 V.', tip: 'Direnci hesap kartında değiştirin. Yönetmelik sınırlarını kontrol edin.' },
+  service: { a: [0, 3.4, -3.4], t: 'Şebeke girişi', b: 'Direkten gelen hat sayaca iner. Tek fazlı dairede faz ve nötr vardır; aralarında yaklaşık 230 V.', tip: 'Şebeke tarafında çalışma yalnızca yetkili ekiplerindir.' },
+  meter: { a: [0, 1.8, PZ + 0.1], t: 'Elektrik sayacı', b: 'Dağıtım şirketinin ölçü cihazı. Tükettiğiniz enerjiyi (kWh) sayar. Sayaçtan önceki bölüm şirkete aittir.', tip: 'Plombalıdır; kurcalamayın.' },
+  main: { a: [PX - 0.2, PY - 0.1, PZ + 0.07], t: 'Ana şalter (2P)', b: 'Bütün daireyi tek hamlede ayırır. Anma akımı abonelik gücüne ve besleme kablosuna uygun seçilir.', tip: 'Tıklayın: şalteri kapatıp açın.' },
+  kar: { a: [PX - 0.1, PY - 0.1, PZ + 0.07], t: 'Kaçak akım rölesi (30 mA)', b: 'Akım faz-nötr dışında bir yoldan (örneğin vücuttan) akarsa milisaniyeler içinde keser. Aşırı akıma karşı korumaz.', tip: 'Sarı TEST düğmesine tıklayın, röle atar. Kola tıklayıp sıfırlayın.' },
+  mcb: { a: [PX, PY + 0.12, PZ + 0.07], t: 'Otomatik sigortalar (MCB)', b: 'Her devrenin kendi sigortası vardır. Aşırı yükte ısıl, kısa devrede manyetik olarak atar. B eğrisi 3–5, C eğrisi 5–10 katında manyetik açar.', tip: 'Bir sigortaya tıklayın: devre enerjisiz kalır.' },
+  cables: { a: [2.6, 2.46, PZ], t: 'Kablolar ve renkler', b: 'Kesit akıma ve döşemeye göre seçilir: aydınlatma 1,5 mm², priz 2,5 mm² başlangıç noktasıdır. Faz kahverengi, siyah veya gri; nötr açık mavi; koruma iletkeni sarı-yeşil.', tip: 'Kabloya tıklayın: devrenin hesabı açılır.' },
+  outlets: { a: [-3.4, 1.1, -2.93], t: 'Priz ve armatürler', b: 'Her devre bir hat boyunca prizleri ve armatürleri besler. Islak hacimde uygun IP sınıfı ve 30 mA KAR zorunludur.', tip: 'Bir prize veya lambaya tıklayın.' },
+  earth: { a: [PX - 0.2, -0.3, -3.9], t: 'Topraklama', b: 'Sarı-yeşil koruma iletkeni, panodaki PE barasından toprak çubuğuna gider. Arızada akım güvenli yoldan akar. Şart: Ra × IΔn ≤ 50 V.', tip: 'Direnci hesap kartında değiştirin. Yönetmelik sınırlarını kontrol edin.' },
 };
 
 export const STEPS = [

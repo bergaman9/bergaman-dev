@@ -100,14 +100,21 @@ export function Row({ ok, children, value }) {
 export function InfoCard({ info, onClose }) {
   if (!info) return null;
   return (
-    <Panel className="pointer-events-auto absolute right-3 top-3 z-20 w-[min(22rem,calc(100%-1.5rem))] border-[#e8c547]/70 p-4">
-      <button type="button" aria-label="Kapat" onClick={onClose} className="absolute right-2 top-2 rounded p-1 text-gray-400 hover:text-white">
-        <X size={16} />
-      </button>
-      <h3 className="mb-1.5 pr-6 text-base font-bold text-[#e8c547]">{info.t}</h3>
-      <p className="text-sm leading-relaxed text-gray-200">{info.b}</p>
-      {info.tip && <p className="mt-2 text-xs leading-relaxed text-gray-400">{info.tip}</p>}
-    </Panel>
+    <>
+      <svg className="pointer-events-none absolute inset-0 z-[19] h-full w-full" aria-hidden="true">
+        <line id="info-line" className="stroke-[#e8c547] stroke-[1.5]" x1="0" y1="0" x2="0" y2="0" />
+        <circle id="info-dot" className="fill-[#e8c547]" r="4" cx="0" cy="0" />
+      </svg>
+      <Panel id="info-card" className="pointer-events-auto absolute left-0 top-0 z-20 w-[min(20rem,calc(100%-1.5rem))] border-[#e8c547]/70 p-4 opacity-0">
+        <button type="button" aria-label="Kapat" onClick={onClose} className="absolute right-2 top-2 rounded p-1 text-gray-400 hover:text-white">
+          <X size={16} />
+        </button>
+        {info.step && <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-gray-400">{info.step}</p>}
+        <h3 className="mb-1.5 pr-6 text-base font-bold text-[#e8c547]">{info.t}</h3>
+        <p className="text-sm leading-relaxed text-gray-200">{info.b}</p>
+        {info.tip && <p className="mt-2 text-xs leading-relaxed text-gray-400">{info.tip}</p>}
+      </Panel>
+    </>
   );
 }
 

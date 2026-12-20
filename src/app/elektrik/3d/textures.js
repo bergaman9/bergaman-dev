@@ -1,11 +1,36 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 
 function rnd(seed) { let s = seed; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; }
-function make(size, seed, draw, rx = 1, ry = 1) {
+/** Parlaklıktan normal haritası (Sobel): yüzeye mikro kabartı ve ışık tepkisi verir. */
+function normalFrom(cv, strength, rx, ry) {
+  const s = cv.width;
+  const src = cv.getContext('2d').getImageData(0, 0, s, s).data;
+  const out = document.createElement('canvas');
+  out.width = out.height = s;
+  const g = out.getContext('2d');
+  const img = g.createImageData(s, s);
+  const h = (x, y) => { const i = (((y + s) % s) * s + ((x + s) % s)) * 4; return (src[i] + src[i + 1] + src[i + 2]) / 765; };
+  for (let y = 0; y < s; y++) {
+    for (let x = 0; x < s; x++) {
+      const dx = (h(x + 1, y) - h(x - 1, y)) * strength, dy = (h(x, y + 1) - h(x, y - 1)) * strength;
+      const l = Math.hypot(dx, dy, 1), i = (y * s + x) * 4;
+      img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const n = new CanvasTexture(out);
+  n.wrapS = n.wrapT = RepeatWrapping; n.anisotropy = 8; n.repeat.set(rx, ry);
+  return n;
+}
+/** Malzeme için hazır PBR özellikleri (renk + normal + pürüzlülük). */
+export const pbr = (t, o = {}) => ({ map: t, normalMap: t.userData.normal, normalScale: [o.n ?? 1, o.n ?? 1], roughness: o.r ?? 0.9, metalness: o.m ?? 0 });
+
+function make(size, seed, draw, rx = 1, ry = 1, nStrength = 2.2) {
   const cv = document.createElement('canvas');
   cv.width = cv.height = size;
   draw(cv.getContext('2d'), size, rnd(seed));
   const t = new CanvasTexture(cv);
+  t.userData.normal = normalFrom(cv, nStrength, rx, ry);
   t.wrapS = t.wrapT = RepeatWrapping;
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 8;

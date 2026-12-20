@@ -1,10 +1,10 @@
 'use client';
 import { Suspense, useEffect } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { CameraControls, Environment, Lightformer, Sky, ContactShadows, AdaptiveDpr } from '@react-three/drei';
-import { EffectComposer, Bloom, SMAA, ToneMapping } from '@react-three/postprocessing';
+import { EffectComposer, Bloom, SMAA, ToneMapping, N8AO, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
-import { ACESFilmicToneMapping } from 'three';
+import { ACESFilmicToneMapping, Vector3 } from 'three';
 
 /** Ortak 3B sahne kabuğu: gökyüzü, ışık, gölge, bloom ve kamera denetimi. */
 export default function Stage({ controlsRef, children, camera = [10, 8, 12], night = false }) {
@@ -16,9 +16,9 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
       gl={{ antialias: false, toneMapping: ACESFilmicToneMapping, preserveDrawingBuffer: true }}
       className="!absolute inset-0"
     >
-      <color attach="background" args={[night ? '#101826' : '#9fc4e6']} />
-      <fog attach="fog" args={[night ? '#101826' : '#cfe0ee', 40, 120]} />
-      <Sky distance={4500} sunPosition={night ? [-20, 2, -50] : [30, 22, 20]} turbidity={night ? 12 : 4} rayleigh={night ? 0.4 : 1.3} />
+      <color attach="background" args={[night ? '#101826' : '#7fa8d4']} />
+      <fog attach="fog" args={[night ? '#101826' : '#a7c3de', 70, 220]} />
+      <Sky distance={4500} sunPosition={night ? [-20, 2, -50] : [30, 22, 20]} turbidity={night ? 12 : 6} rayleigh={night ? 0.4 : 2.4} mieCoefficient={0.004} mieDirectionalG={0.8} />
       <Suspense fallback={null}>
         <Environment resolution={256} frames={1} background={false}>
           <Lightformer form="rect" intensity={2.4} position={[8, 10, 6]} scale={[14, 6, 1]} color="#fff1d6" />
@@ -46,7 +46,9 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
       <Suspense fallback={null}>{children}</Suspense>
       <ContactShadows position={[0, 0.01, 0]} opacity={0.35} scale={40} blur={2.4} far={6} />
       <EffectComposer multisampling={0}>
-        <Bloom intensity={0.6} luminanceThreshold={1} mipmapBlur />
+        <N8AO aoRadius={0.6} distanceFalloff={1} intensity={2.2} quality="medium" halfRes />
+        <Bloom intensity={0.5} luminanceThreshold={1.4} mipmapBlur />
+        <Vignette eskil={false} offset={0.25} darkness={0.45} />
         <SMAA />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
@@ -62,4 +64,29 @@ export function useCameraTo(controlsRef, views, view, nonce) {
     if (!v || !c) return;
     c.setLookAt(...v.pos, ...v.tgt, true);
   }, [controlsRef, views, view, nonce]);
+}
+
+/** Açıklama kartını seçili parçanın ekran konumuna taşır ve çizgiyle bağlar (DOM, her karede). */
+const _v = new Vector3();
+export function AnchorTracker({ anchor }) {
+  useFrame(({ camera, size }) => {
+    const card = document.getElementById('info-card');
+    const line = document.getElementById('info-line');
+    const dot = document.getElementById('info-dot');
+    if (!card || !line || !anchor) return;
+    _v.set(...anchor).project(camera);
+    const w = size.width, h = size.height;
+    const ax = ((_v.x + 1) / 2) * w, ay = ((1 - _v.y) / 2) * h;
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    let cx = ax + 56;
+    if (cx + cw > w - 12) cx = ax - cw - 56;
+    cx = Math.max(12, Math.min(w - cw - 12, cx));
+    const cy = Math.max(60, Math.min(h - ch - 80, ay - ch / 2));
+    card.style.transform = `translate(${cx}px, ${cy}px)`;
+    card.style.opacity = _v.z < 1 ? '1' : '0';
+    const ex = cx > ax ? cx : cx + cw;
+    line.setAttribute('x1', ax); line.setAttribute('y1', ay); line.setAttribute('x2', ex); line.setAttribute('y2', cy + ch / 2);
+    dot.setAttribute('cx', ax); dot.setAttribute('cy', ay);
+  });
+  return null;
 }

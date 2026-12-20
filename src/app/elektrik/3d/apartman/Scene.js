@@ -1,37 +1,105 @@
 'use client';
 import { useMemo } from 'react';
 import { Box, Cyl, Cable, Hot, Label, Tree, Ground, Tag } from '../parts';
-import { TEX } from '../textures';
-import { useCameraTo } from '../Stage';
+import { TEX, pbr } from '../textures';
+import { useCameraTo, AnchorTracker } from '../Stage';
 import { useApt, VIEWS, PHASE_COL } from './store';
 
 const FH = 3, FLOORS = 4;
 const flatPos = (i) => ({ x: i % 2 === 0 ? -2.1 : 2.1, y: (Math.floor(i / 2) + 1) * FH, z: 0.1 });
 
+const W = 8, D = 5, T = FH * FLOORS;
+const WIN = { w: 1.6, y0: 0.95, y1: 2.2 };
+
+/** Bir kat yüksekliğinde duvar: boşluklar (kapı/pencere) kesilir. */
+function StoreyWall({ axis, fixed, f, openings, tex, ghost }) {
+  const len = axis === 'x' ? W : D;
+  const y = f * FH;
+  const pieces = [];
+  let cur = -len / 2;
+  [...openings].sort((p, q) => p.c - q.c).forEach((o) => {
+    const x0 = o.c - o.w / 2, x1 = o.c + o.w / 2;
+    pieces.push([cur, x0, 0, FH]);
+    if (o.y0 > 0) pieces.push([x0, x1, 0, o.y0]);
+    if (o.y1 < FH) pieces.push([x0, x1, o.y1, FH]);
+    cur = x1;
+  });
+  pieces.push([cur, len / 2, 0, FH]);
+  return pieces.filter(([a, c]) => c - a > 0.001).map(([a, c, h0, h1], i) => {
+    const l = c - a, mid = (a + c) / 2, h = h1 - h0;
+    const size = axis === 'x' ? [l, h, 0.25] : [0.25, h, l];
+    const pos = axis === 'x' ? [mid, y + 0.1 + h0 + h / 2, fixed] : [fixed, y + 0.1 + h0 + h / 2, mid];
+    return <Box key={i} size={size} position={pos} color="#ffffff" mat={{ ...pbr(tex, { n: 1.2, r: 0.92 }), transparent: true, opacity: ghost ? 0.15 : 1, depthWrite: !ghost }} />;
+  });
+}
+
 function Building() {
   const s = useApt();
-  const facade = useMemo(() => TEX.facade(4, 5), []);
+  const facade = useMemo(() => TEX.facade(2.5, 1.5), []);
+  const stone = useMemo(() => TEX.concrete(3, 1), []);
   const wood = useMemo(() => TEX.wood(2, 2), []);
-  const conc = useMemo(() => TEX.concrete(3, 1), []);
-  const op = s.ghost ? 0.18 : 1;
-  const wall = { transparent: true, opacity: op, depthWrite: !s.ghost, map: facade, roughness: 0.9 };
-  const W = 8, D = 5, T = FH * FLOORS;
+  const conc = useMemo(() => TEX.concrete(4, 3), []);
+  const g = s.ghost;
+  const front = (f) => (f === 0
+    ? [{ c: 0, w: 1.4, y0: 0, y1: 2.3 }, { c: -2.7, w: 1.2, y0: 0.95, y1: 2.0 }, { c: 2.7, w: 1.2, y0: 0.95, y1: 2.0 }]
+    : [{ c: -2.1, w: WIN.w, y0: WIN.y0, y1: WIN.y1 }, { c: 2.1, w: WIN.w, y0: WIN.y0, y1: WIN.y1 }]);
+  const back = (f) => (f === 0 ? [] : [{ c: -2.1, w: 1, y0: 1.2, y1: 2.0 }, { c: 2.1, w: 1, y0: 1.2, y1: 2.0 }]);
+  const glass = { transparent: true, opacity: 0.35, roughness: 0.03, metalness: 0.2, envMapIntensity: 2 };
+  const frame = '#2b2f33';
   return (
     <group>
-      <Box size={[W + 0.6, 0.3, D + 0.6]} position={[0, -0.15, 0]} color="#aaaca8" mat={{ map: conc }} />
-      {/* dış duvarlar */}
-      <Box size={[W, T, 0.2]} position={[0, T / 2, -D / 2]} color="#cfc6b4" mat={wall} />
-      <Box size={[W, T, 0.2]} position={[0, T / 2, D / 2]} color="#cfc6b4" mat={wall} />
-      <Box size={[0.2, T, D]} position={[-W / 2, T / 2, 0]} color="#cfc6b4" mat={wall} />
-      <Box size={[0.2, T, D]} position={[W / 2, T / 2, 0]} color="#cfc6b4" mat={wall} />
-      {/* ortak duvar (daireleri ayırır) */}
-      {[1, 2, 3].map((f) => <Box key={f} size={[0.15, FH, D]} position={[0, f * FH + FH / 2, 0]} color="#e7e2d6" mat={{ transparent: true, opacity: op + 0.1 }} />)}
-      {/* döşemeler */}
-      {Array.from({ length: FLOORS + 1 }, (_, f) => (
-        <Box key={f} size={[W, 0.2, D]} position={[0, f * FH, 0]} color="#d8d2c2" mat={f > 0 ? { map: wood } : undefined} />
+      <Box size={[W + 1, 0.3, D + 1]} position={[0, -0.15, 0]} color="#fff" mat={pbr(conc, { r: 0.95 })} />
+      {Array.from({ length: FLOORS }, (_, f) => {
+        const tex = f === 0 ? stone : facade;
+        return (
+          <group key={f}>
+            <StoreyWall axis="x" fixed={D / 2} f={f} openings={front(f)} tex={tex} ghost={g} />
+            <StoreyWall axis="x" fixed={-D / 2} f={f} openings={back(f)} tex={tex} ghost={g} />
+            <StoreyWall axis="z" fixed={-W / 2} f={f} openings={[]} tex={tex} ghost={g} />
+            <StoreyWall axis="z" fixed={W / 2} f={f} openings={[]} tex={tex} ghost={g} />
+            {/* pencere camı ve çerçeve */}
+            {front(f).filter((o) => o.y0 > 0).map((o, i) => {
+              const flat = f > 0 ? (f - 1) * 2 + (o.c < 0 ? 0 : 1) : -1;
+              const lit = flat >= 0 && s.on[flat] && s.mainOn;
+              const yc = f * FH + 0.1 + (o.y0 + o.y1) / 2, h = o.y1 - o.y0;
+              return (
+                <group key={i} position={[o.c, yc, D / 2]}>
+                  <Box size={[o.w, h, 0.04]} color="#bcd8f0" mat={{ ...glass, emissive: lit ? '#ffd9a0' : '#000', emissiveIntensity: lit ? 1.1 : 0 }} shadow={false} />
+                  <Box size={[o.w + 0.1, 0.06, 0.12]} position={[0, h / 2, 0.02]} color={frame} />
+                  <Box size={[o.w + 0.1, 0.06, 0.12]} position={[0, -h / 2, 0.02]} color={frame} />
+                  <Box size={[0.06, h, 0.12]} position={[-o.w / 2, 0, 0.02]} color={frame} />
+                  <Box size={[0.06, h, 0.12]} position={[o.w / 2, 0, 0.02]} color={frame} />
+                  <Box size={[0.04, h, 0.1]} position={[0, 0, 0.02]} color={frame} />
+                  <Box size={[o.w + 0.4, 0.08, 0.28]} position={[0, -h / 2 - 0.06, 0.12]} color="#e6e1d6" />
+                </group>
+              );
+            })}
+            {/* kat silmesi */}
+            <Box size={[W + 0.3, 0.14, D + 0.3]} position={[0, f * FH + 0.02, 0]} color="#fff" mat={{ ...pbr(conc, { r: 0.9 }), transparent: true, opacity: g ? 0.25 : 1 }} />
+          </group>
+        );
+      })}
+      {/* giriş kapısı, sundurma ve basamaklar */}
+      <Box size={[1.4, 2.3, 0.05]} position={[0, 1.25, D / 2]} color="#233140" mat={{ ...glass, opacity: 0.55, metalness: 0.4 }} shadow={false} />
+      <Box size={[2.4, 0.12, 1.3]} position={[0, 2.62, D / 2 + 0.5]} color="#cfd0cc" />
+      {[0, 1, 2].map((i) => <Box key={i} size={[2.2 - i * 0.1, 0.12, 0.45]} position={[0, 0.06 + i * 0.0, D / 2 + 0.7 + (2 - i) * 0.4]} color="#b4b6b2" mat={{ ...pbr(conc, { r: 0.95 }) }} />)}
+      {/* iç döşemeler */}
+      {Array.from({ length: FLOORS }, (_, f) => f > 0 && (
+        <Box key={f} size={[W - 0.2, 0.2, D - 0.2]} position={[0, f * FH, 0]} color="#fff" mat={{ ...pbr(wood, { r: 0.55, n: 0.8 }), transparent: true, opacity: g ? 0.6 : 1 }} />
       ))}
-      {/* çatı */}
-      <Box size={[W + 0.8, 0.3, D + 0.8]} position={[0, T + 0.15, 0]} color="#8f4a3c" />
+      <Box size={[0.15, T, D - 0.3]} position={[0, T / 2 + 0.1, 0]} color="#e7e2d6" mat={{ transparent: true, opacity: g ? 0.18 : 1 }} />
+      {/* balkonlar */}
+      {[1, 2, 3].map((f) => (
+        <group key={f} position={[0, f * FH + 0.1, D / 2 + 0.55]}>
+          <Box size={[W - 0.6, 0.14, 1.1]} color="#d4d3cd" mat={pbr(conc, { r: 0.9 })} />
+          <Box size={[W - 0.6, 0.05, 0.05]} position={[0, 1.0, 0.5]} color="#2b2f33" />
+          {Array.from({ length: 17 }, (_, i) => <Box key={i} size={[0.03, 0.95, 0.03]} position={[-(W - 0.6) / 2 + 0.1 + i * ((W - 0.8) / 16), 0.5, 0.5]} color="#2b2f33" shadow={false} />)}
+        </group>
+      ))}
+      {/* çatı ve korkuluk */}
+      <Box size={[W + 0.2, 0.25, D + 0.2]} position={[0, T + 0.2, 0]} color="#fff" mat={{ ...pbr(conc, { r: 0.95 }), transparent: true, opacity: g ? 0.2 : 1 }} />
+      {[[0, D / 2 + 0.05, W + 0.3, 0.2], [0, -D / 2 - 0.05, W + 0.3, 0.2]].map(([x, z, w], i) => <Box key={i} size={[w, 0.6, 0.2]} position={[x, T + 0.6, z]} color="#fff" mat={{ ...pbr(facade, { r: 0.92 }), transparent: true, opacity: g ? 0.2 : 1 }} />)}
+      {[-W / 2 - 0.05, W / 2 + 0.05].map((x, i) => <Box key={i} size={[0.2, 0.6, D + 0.1]} position={[x, T + 0.6, 0]} color="#fff" mat={{ ...pbr(facade, { r: 0.92 }), transparent: true, opacity: g ? 0.2 : 1 }} />)}
     </group>
   );
 }
@@ -53,10 +121,8 @@ function Flats() {
         {/* tavan lambası */}
         <Cyl r={0.2} h={0.05} position={[0, 2.7, 0]} color="#fff1c9" mat={{ emissive: on ? '#ffd36a' : '#000', emissiveIntensity: on ? 2.4 : 0 }} seg={24} />
         {on && !s.noLights && <pointLight position={[0, 2.3, 0]} intensity={9} distance={7} decay={2} color="#ffe0b0" />}
-        {/* ön pencere */}
-        <Box size={[1.6, 1.2, 0.06]} position={[0, 1.5, 2.3]} color="#a9d4f5" mat={{ transparent: true, opacity: 0.5, emissive: on ? '#ffd9a0' : '#000', emissiveIntensity: on ? 0.8 : 0, roughness: 0.05 }} shadow={false} />
         {sel && <Box size={[3.4, 0.05, 4.4]} position={[0, 0.12, 0]} color="#e8c547" mat={{ emissive: '#e8c547', emissiveIntensity: 1, transparent: true, opacity: 0.6 }} shadow={false} />}
-        {s.labels && <Label position={[0, 2.2, 0]}>{`${f.name} · ${f.phase}`}</Label>}
+        {s.labels && <Label position={[0, 2.2, 0]}>{`D${i + 1} · ${f.phase}`}</Label>}
         {/* kat girişinden daireye bağlantı kablosu */}
         <Cable pts={[[(x < 0 ? 1.6 : -1.6) - x * 0, 0.5, -2.2 - z], [(x < 0 ? 0.9 : -0.9), 0.5, -2.2 - z], [x < 0 ? -0.2 : 0.2, 1.2, -1 - z]]} r={0.015} color={PHASE_COL[f.phase]} mat={{ transparent: true, opacity: on ? 1 : 0.4 }} />
       </group>
@@ -112,6 +178,7 @@ function MeterRoom() {
         <Box size={[0.08, 0.14, 0.05]} position={[0, s.mainOn ? 0.1 : -0.1, 0.1]} color={s.mainOn ? '#23272d' : '#ef4444'} shadow={false} />
         <Tag position={[0, -0.22, 0.1]} size={0.05}>{`${s.mainA} A`}</Tag>
       </Hot>
+      <pointLight position={[0, 2.5, 1.2]} intensity={s.mainOn ? 7 : 2} distance={9} decay={2} color="#fff3dc" />
       {s.labels && <Label position={[-1.2, 2.5, 0.2]}>Sayaç panosu</Label>}
       {s.labels && <Label position={[1.7, 2.1, 0.2]}>Ana şalter</Label>}
     </group>
@@ -147,6 +214,7 @@ export default function AptScene({ controlsRef }) {
   const road = useMemo(() => TEX.asphalt(10, 1), []);
   return (
     <>
+      <AnchorTracker anchor={s.info?.a} />
       <Ground size={[80, 60]} />
       <Building />
       <Flats />
@@ -155,7 +223,7 @@ export default function AptScene({ controlsRef }) {
       <Grid />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 6]} receiveShadow>
         <planeGeometry args={[60, 3]} />
-        <meshStandardMaterial map={road} roughness={0.95} />
+        <meshStandardMaterial {...pbr(road, { r: 0.95 })} />
       </mesh>
       {[[-9, 4, 1.3], [9, 4, 1.2], [10, -3, 1.4], [-10, -5, 1.1], [7, 9, 1]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}
     </>

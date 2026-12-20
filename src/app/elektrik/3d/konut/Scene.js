@@ -3,8 +3,8 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground } from '../parts';
-import { TEX } from '../textures';
-import { useCameraTo } from '../Stage';
+import { TEX, pbr } from '../textures';
+import { useCameraTo, AnchorTracker } from '../Stage';
 import { useKonut, powered } from './store';
 import { VIEWS, PX, PY, PZ, DEVZ, mcbX } from './data';
 import { calcCircuit } from '../calc';
@@ -15,6 +15,7 @@ const earthMat = (t) => ({ map: t });
 
 function Wall({ from, to, gaps = [] }) {
   const ghost = useKonut((s) => s.ghost);
+  const plaster = useMemo(() => TEX.plaster(2, 1.3), []);
   const horiz = from[1] === to[1];
   const a = horiz ? from[0] : from[1], b = horiz ? to[0] : to[1];
   const segs = [];
@@ -24,8 +25,8 @@ function Wall({ from, to, gaps = [] }) {
   return segs.filter(([s0, s1]) => s1 - s0 > 0.001).map(([s0, s1, h, y0], i) => {
     const len = s1 - s0, mid = (s0 + s1) / 2;
     return (
-      <Box key={i} size={horiz ? [len, h, 0.12] : [0.12, h, len]} position={horiz ? [mid, y0 + h / 2, from[1]] : [from[0], y0 + h / 2, mid]} color="#e7e2d6"
-        mat={{ roughness: 0.92, transparent: true, opacity: ghost ? 0.2 : 1, depthWrite: !ghost }} />
+      <Box key={i} size={horiz ? [len, h, 0.12] : [0.12, h, len]} position={horiz ? [mid, y0 + h / 2, from[1]] : [from[0], y0 + h / 2, mid]} color="#ffffff"
+        mat={{ ...pbr(plaster, { r: 0.92 }), transparent: true, opacity: ghost ? 0.2 : 1, depthWrite: !ghost }} />
     );
   });
 }
@@ -39,7 +40,7 @@ function Floors() {
       {spec.map(([x, z, w, d, map], i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.004, z]} receiveShadow>
           <planeGeometry args={[w, d]} />
-          <meshStandardMaterial map={map} roughness={0.5} />
+          <meshStandardMaterial {...pbr(map, { r: 0.5, n: 1.2 })} />
         </mesh>
       ))}
     </>
@@ -251,6 +252,7 @@ export default function KonutScene({ controlsRef }) {
   const asphalt = useMemo(() => TEX.asphalt(10, 1), []);
   return (
     <>
+      <AnchorTracker anchor={s.info?.a} />
       <Ground size={[60, 50]} />
       <Floors />
       <Wall from={[-4, -3]} to={[4, -3]} />

@@ -12,18 +12,18 @@ export const FLATS0 = [
 ];
 export const VIEWS = {
   genel: { pos: [17, 11.5, 22], tgt: [-1, 5.5, 0] },
-  sayac: { pos: [2.2, 1.9, 0.6], tgt: [0, 1.3, -2.1] },
+  sayac: { pos: [1.2, 2.0, 2.4], tgt: [-0.6, 1.4, -2.1] },
   kolon: { pos: [5, 8, 6], tgt: [0, 6.5, -2.2] },
   kat: { pos: [0, 8.5, 18], tgt: [0, 7, 0] },
   trafo: { pos: [-11, 4, 6], tgt: [-5, 1.8, -1.5] },
   ust: { pos: [0.01, 24, 0.01], tgt: [0, 0, 0] },
 };
 export const INFO = {
-  trafo: { t: 'Dağıtım trafosu', b: 'Orta gerilimi (OG) 400/230 V alçak gerilime (AG) indirir. Apartmana dört iletkenle gelir: üç faz (L1, L2, L3) ve nötr.', tip: 'Faz-faz gerilimi 400 V, faz-nötr 230 V.' },
-  sayac: { t: 'Sayaç panosu', b: 'Her daire kendi sayacı ve sigortasıyla buradan beslenir. Daireler farklı fazlara dağıtılır ki üç faz birbirine yakın yüklensin.', tip: 'Bir daire sigortasına tıklayın: o daire enerjisiz kalır.' },
-  ana: { t: 'Bina ana şalteri (3P+N)', b: 'Kolon hattının girişindeki şalter. Bina içindeki tüm daireleri tek hamlede ayırır. Anma akımı, kolon kablosunun taşıyabileceği akımdan büyük olmamalıdır.', tip: 'Tıklayarak bütün binayı kapatıp açın.' },
-  kolon: { t: 'Kolon hattı', b: 'Zemin kattan üst katlara çıkan, 3 faz + nötr + koruma iletkeni taşıyan dikey ana hat. Her katta kat sigortası üzerinden dairelere dağıtım yapılır. Kesit toplam yüke ve gerilim düşümüne göre seçilir.', tip: 'Kesiti hesap kartında değiştirin.' },
-  daire: { t: 'Daire', b: 'Her daire tek fazlıdır: bir faz ve nötr ile beslenir. Dairelerin güçleri farklıdır; hangi faza bağlandıkları dengeyi belirler.', tip: 'Faz seçimini hesap kartında değiştirin.' },
+  trafo: { a: [-6.4, 2.4, -1], t: 'Dağıtım trafosu', b: 'Orta gerilimi (OG) 400/230 V alçak gerilime (AG) indirir. Apartmana dört iletkenle gelir: üç faz (L1, L2, L3) ve nötr.', tip: 'Faz-faz gerilimi 400 V, faz-nötr 230 V.' },
+  sayac: { a: [-1.2, 1.8, -1.8], t: 'Sayaç panosu', b: 'Her daire kendi sayacı ve sigortasıyla buradan beslenir. Daireler farklı fazlara dağıtılır ki üç faz birbirine yakın yüklensin.', tip: 'Bir daire sigortasına tıklayın: o daire enerjisiz kalır.' },
+  ana: { a: [1.7, 1.8, -1.8], t: 'Bina ana şalteri (3P+N)', b: 'Kolon hattının girişindeki şalter. Bina içindeki tüm daireleri tek hamlede ayırır. Anma akımı, kolon kablosunun taşıyabileceği akımdan büyük olmamalıdır.', tip: 'Tıklayarak bütün binayı kapatıp açın.' },
+  kolon: { a: [0.1, 6, -2.3], t: 'Kolon hattı', b: 'Zemin kattan üst katlara çıkan, 3 faz + nötr + koruma iletkeni taşıyan dikey ana hat. Her katta kat sigortası üzerinden dairelere dağıtım yapılır. Kesit toplam yüke ve gerilim düşümüne göre seçilir.', tip: 'Kesiti hesap kartında değiştirin.' },
+  daire: { a: [0, 6, 0], t: 'Daire', b: 'Her daire tek fazlıdır: bir faz ve nötr ile beslenir. Dairelerin güçleri farklıdır; hangi faza bağlandıkları dengeyi belirler.', tip: 'Faz seçimini hesap kartında değiştirin.' },
 };
 export const STEPS = [
   { t: 'Trafo', view: 'trafo', key: 'trafo' },
@@ -33,17 +33,18 @@ export const STEPS = [
   { t: 'Daireler', view: 'kat', key: 'daire' },
 ];
 
+const CUT = ['kat', 'kolon', 'ust', 'sayac'];
 let tt;
 export const useApt = create((set, get) => ({
   flats: FLATS0, on: FLATS0.map(() => true), mainOn: true, mainA: 63, kolonS: 16, kolonL: 14, svcL: 25,
-  sel: 0, ghost: true, labels: true, calcOpen: false,
+  sel: 0, ghost: false, labels: true, calcOpen: false,
   view: 'genel', nonce: 0, step: -1, info: null, hint: null, toast: null,
   setHint: (hint) => set({ hint }),
   say: (msg, bad = false) => { clearTimeout(tt); set({ toast: { msg, bad } }); tt = setTimeout(() => set({ toast: null }), 3600); },
-  show: (key) => set({ info: INFO[key] ? { key, ...INFO[key] } : null }),
+  show: (key) => { const st = get().step; set({ info: INFO[key] ? { key, ...INFO[key], step: st >= 0 && STEPS[st].key === key ? `Adım ${st + 1}/${STEPS.length} · ${STEPS[st].t}` : null } : null }); },
   closeInfo: () => set({ info: null }),
-  goTo: (view) => set((s) => ({ view, nonce: s.nonce + 1 })),
-  goStep: (i) => { const n = STEPS.length, k = ((i % n) + n) % n; set((s) => ({ step: k, view: STEPS[k].view, nonce: s.nonce + 1 })); get().show(STEPS[k].key); },
+  goTo: (view) => set((s) => ({ view, ghost: CUT.includes(view) ? true : s.ghost && !['genel','trafo'].includes(view) ? s.ghost : false, nonce: s.nonce + 1 })),
+  goStep: (i) => { const n = STEPS.length, k = ((i % n) + n) % n; set((s) => ({ step: k, view: STEPS[k].view, ghost: CUT.includes(STEPS[k].view), nonce: s.nonce + 1 })); get().show(STEPS[k].key); },
   toggle: (k) => set((s) => ({ [k]: !s[k] })),
   select: (id, openCalc = true) => set((s) => ({ sel: id, calcOpen: openCalc ? true : s.calcOpen })),
   patch: (id, p) => set((s) => ({ flats: s.flats.map((f) => (f.id === id ? { ...f, ...p } : f)) })),

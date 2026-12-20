@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Stage from '../Stage';
 import Scene from './Scene';
 import Hud from './Hud';
+import Shell from '../Shell';
 import { useKonut } from './store';
 
 export default function KonutClient() {
@@ -18,11 +19,11 @@ export default function KonutClient() {
     a.click();
   };
   return (
-    <div className="relative h-[calc(100svh-4rem)] min-h-[560px] w-full overflow-hidden bg-[#0e1b12]">
+    <Shell>
       <Stage controlsRef={controls} camera={[1.4, 8.2, 13.2]}>
         <Scene controlsRef={controls} />
       </Stage>
       {!clean && <Hud shot={shot} />}
-    </div>
+    </Shell>
   );
 }

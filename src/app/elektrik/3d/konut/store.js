@@ -20,7 +20,7 @@ export const useKonut = create((set, get) => ({
     set({ toast: { msg, bad } });
     toastTimer = setTimeout(() => set({ toast: null }), 3600);
   },
-  show: (key) => set({ info: INFO[key] ? { key, ...INFO[key] } : null }),
+  show: (key) => { const st = get().step; set({ info: INFO[key] ? { key, ...INFO[key], step: st >= 0 && STEPS[st].key === key ? `Adım ${st + 1}/${STEPS.length} · ${STEPS[st].t}` : null } : null }); },
   closeInfo: () => set({ info: null }),
   goTo: (view) => set((s) => ({ view, nonce: s.nonce + 1 })),
   goStep: (i) => {

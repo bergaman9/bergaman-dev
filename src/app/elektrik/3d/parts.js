@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { CanvasTexture, CatmullRomCurve3, SRGBColorSpace, Vector3 } from 'three';
 import { useCursor } from '@react-three/drei';
-import { TEX } from './textures';
+import { TEX, pbr } from './textures';
 
 /** Tıklanabilir bölge: imleç, ipucu ve tıklama tek yerde. */
 export function Hot({ onClick, hint, onHint, children, ...p }) {
@@ -111,10 +111,10 @@ function labelTexture(text, room) {
 export function Label({ children, position, room = false }) {
   const text = Array.isArray(children) ? children.join('') : String(children);
   const { t, ratio } = useMemo(() => labelTexture(text, room), [text, room]);
-  const h = room ? 0.04 : 0.028;
+  const h = room ? 0.024 : 0.016;
   return (
     <sprite position={position} scale={[h * ratio, h, 1]} renderOrder={10}>
-      <spriteMaterial map={t} sizeAttenuation={false} depthTest={false} transparent toneMapped={false} />
+      <spriteMaterial map={t} sizeAttenuation={false} depthTest transparent toneMapped={false} />
     </sprite>
   );
 }
@@ -142,7 +142,7 @@ export function Ground({ size = [60, 50], y = 0 }) {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.002, 0]} receiveShadow>
       <planeGeometry args={size} />
-      <meshStandardMaterial map={grass} bumpMap={grass} bumpScale={0.8} roughness={1} />
+      <meshStandardMaterial {...pbr(grass, { r: 1, n: 1.4 })} />
     </mesh>
   );
 }
