@@ -2,7 +2,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
-import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground } from '../parts';
+import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground, Prop, Round } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
 import { Street, Lamp, Car, carColor, Block, Fence, PoleLine } from '../world';
@@ -50,15 +50,41 @@ function Floors() {
 }
 
 function Furniture() {
+  const rug = useMemo(() => TEX.plaster(1, 1), []);
   return (
     <>
-      <Box size={[0.62, 0.9, 3]} position={[-3.66, 0.45, -1.4]} color="#9aa89a" />
-      <Box size={[0.64, 0.04, 3.04]} position={[-3.66, 0.92, -1.4]} color="#f5f5f0" />
-      <Box size={[0.7, 1.7, 0.65]} position={[-1.3, 0.85, -2.6]} color="#f5f5f0" />
-      <Box size={[1, 0.42, 2.2]} position={[2.9, 0.21, 1.9]} color="#6f7f9a" />
-      <Box size={[1, 0.45, 0.2]} position={[3.35, 0.65, 1.9]} color="#6f7f9a" />
-      <Box size={[1.7, 0.5, 0.75]} position={[-2.7, 0.25, 2.55]} color="#f5f5f0" />
-      <Box size={[1.2, 0.04, 0.7]} position={[1.6, 0.4, 0.7]} color="#6f7f9a" />
+      {/* SALON: koltuk, sehpa, TV ünitesi, halı */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.0, 0.012, 0.2]} receiveShadow>
+        <planeGeometry args={[2.6, 1.9]} />
+        <meshStandardMaterial color="#8a6f5a" roughness={1} map={rug} />
+      </mesh>
+      <Prop id="sofa_02" position={[0.85, 0, 0.2]} rotation={[0, Math.PI / 2, 0]} height={0.85} />
+      <Prop id="modern_coffee_table_01" position={[2.0, 0, 0.2]} rotation={[0, Math.PI / 2, 0]} height={0.42} />
+      <Prop id="modern_wooden_cabinet" position={[3.65, 0, 0.2]} rotation={[0, -Math.PI / 2, 0]} height={0.55} />
+      <Prop id="Television_01" position={[3.65, 0.55, 0.2]} rotation={[0, -Math.PI / 2, 0]} height={0.6} />
+      <Prop id="side_table_01" position={[0.9, 0, -1.2]} height={0.5} />
+      {/* MUTFAK: tezgâh, ocak, buzdolabı, yemek masası */}
+      <Round size={[0.62, 0.86, 1.35]} position={[-3.66, 0.43, -2.2]} color="#e8e2d4" radius={0.02} />
+      <Round size={[0.62, 0.86, 0.9]} position={[-3.66, 0.43, -0.55]} color="#e8e2d4" radius={0.02} />
+      <Round size={[0.66, 0.04, 2.9]} position={[-3.64, 0.88, -1.4]} color="#3b3f44" radius={0.01} mat={{ roughness: 0.3, metalness: 0.2 }} />
+      <Prop id="electric_stove" position={[-3.62, 0, -1.2]} rotation={[0, Math.PI / 2, 0]} height={0.9} />
+      <Round size={[0.7, 1.75, 0.68]} position={[-1.3, 0.875, -2.6]} color="#eceef0" radius={0.04} mat={{ metalness: 0.35, roughness: 0.3 }} />
+      <Box size={[0.02, 0.5, 0.03]} position={[-0.94, 1.15, -2.45]} color="#a9aeb3" mat={{ metalness: 0.8 }} shadow={false} />
+      <Prop id="dining_table" position={[-2.2, 0, -1.0]} height={0.75} />
+      <Prop id="dining_chair_02" position={[-2.2, 0, -0.2]} rotation={[0, Math.PI, 0]} height={0.9} />
+      <Prop id="dining_chair_02" position={[-2.2, 0, -1.8]} height={0.9} />
+      {/* BANYO: küvet, klozet, lavabo, ayna */}
+      <Round size={[1.7, 0.55, 0.78]} position={[-3.0, 0.275, 2.55]} color="#f6f6f2" radius={0.12} mat={{ roughness: 0.15 }} />
+      <Round size={[1.46, 0.1, 0.56]} position={[-3.0, 0.53, 2.55]} color="#cfd8de" radius={0.08} mat={{ roughness: 0.1 }} shadow={false} />
+      <Cyl r={0.04} h={0.12} position={[-3.78, 0.85, 2.55]} color="#c9ced3" mat={{ metalness: 0.9, roughness: 0.2 }} />
+      <group position={[-1.1, 0, 1.3]} rotation={[0, -Math.PI / 2, 0]}>
+        <Round size={[0.38, 0.4, 0.52]} position={[0, 0.2, 0]} color="#f8f8f5" radius={0.1} mat={{ roughness: 0.12 }} />
+        <Round size={[0.4, 0.38, 0.16]} position={[0, 0.65, -0.3]} color="#f8f8f5" radius={0.05} mat={{ roughness: 0.12 }} />
+      </group>
+      <Round size={[0.55, 0.14, 0.42]} position={[-3.45, 0.86, 0.35]} color="#f8f8f5" radius={0.06} mat={{ roughness: 0.12 }} />
+      <Cyl r={0.07} rb={0.09} h={0.82} position={[-3.45, 0.41, 0.35]} color="#f1f1ee" />
+      <Box size={[0.5, 0.7, 0.03]} position={[-3.45, 1.55, 0.1]} color="#cfe3ee" mat={{ metalness: 0.9, roughness: 0.05 }} shadow={false} />
+      {/* pencere */}
       <Box size={[1.2, 1, 0.14]} position={[2.6, 1.55, -3]} color="#a9d4f5" mat={{ transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.1, depthWrite: false }} shadow={false} />
     </>
   );
@@ -251,7 +277,7 @@ function Circuits() {
       {[[-1.2, 0.5], [-2.4, 1.1], [-3.4, 1.1]].map(([x, y]) => <group key={x}>{sock(2, x, y, -2.93)}{drop(2, x, y, PZ)}</group>)}
       {cab(3, [[mx(3), PY + 0.14, PZ], [mx(3), YC.c4, PZ], [-1.2, YC.c4, PZ], [-1.2, YC.c4, 0.8], [-3.84, YC.c4, 0.8], [-3.84, YC.c4, 2.2]])}
       <Hot position={[-3.82, 1.85, 0.8]} onClick={() => { s.select('c4'); s.show('outlets'); }} onHint={hint} hint="C4 · Banyo ve termosifon: hesabı göstermek için tıklayın">
-        <Box size={[0.28, 0.5, 0.2]} color="#f5f5f0" />
+        <Cyl r={0.2} h={0.55} color="#f5f5f0" mat={{ roughness: 0.3 }} />
       </Hot>
       {drop(3, -3.84, 1.62, 0.8)}
       {sock(3, -3.93, 1.15, 2.2, Math.PI / 2)}{drop(3, -3.84, 1.15, 2.2)}

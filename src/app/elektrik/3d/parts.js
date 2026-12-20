@@ -1,8 +1,8 @@
 'use client';
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CanvasTexture, CatmullRomCurve3, SRGBColorSpace, Vector3 } from 'three';
-import { useCursor } from '@react-three/drei';
+import { Box3, CanvasTexture, CatmullRomCurve3, SRGBColorSpace, Vector3 } from 'three';
+import { RoundedBox, useCursor, useGLTF } from '@react-three/drei';
 import { TEX, pbr } from './textures';
 
 /** Tıklanabilir bölge: imleç, ipucu ve tıklama tek yerde. */
@@ -149,5 +149,34 @@ export function Ground({ size = [60, 50], y = 0 }) {
       <planeGeometry args={size} />
       <meshStandardMaterial {...pbr(grass, { r: 1, n: 1.4 })} color="#7fbf62" />
     </mesh>
+  );
+}
+
+/** Poly Haven (CC0) GLB/glTF modeli: yüksekliğe ölçeklenir, zemine oturur, x-z merkezlenir. */
+export function Prop({ id, position = [0, 0, 0], rotation = [0, 0, 0], height, width, tint }) {
+  const { scene } = useGLTF(`/elektrik/models/${id}/${id}_1k.gltf`);
+  const obj = useMemo(() => {
+    const c = scene.clone(true);
+    c.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (tint) { o.material = o.material.clone(); o.material.color.set(tint); } } });
+    const box = new Box3().setFromObject(c), size = box.getSize(new Vector3());
+    const k = height ? height / size.y : width ? width / size.x : 1;
+    c.scale.setScalar(k); c.updateMatrixWorld(true);
+    const b2 = new Box3().setFromObject(c), ctr = b2.getCenter(new Vector3());
+    c.position.set(-ctr.x, -b2.min.y, -ctr.z);
+    return c;
+  }, [scene, height, width, tint]);
+  return (
+    <group position={position} rotation={rotation}>
+      <primitive object={obj} />
+    </group>
+  );
+}
+
+/** Yuvarlatılmış kenarlı kutu (dolap, tezgâh, küvet). */
+export function Round({ size, position, rotation, color = '#ffffff', radius = 0.03, mat = {}, shadow = true }) {
+  return (
+    <RoundedBox args={size} radius={radius} smoothness={4} position={position} rotation={rotation} castShadow={shadow} receiveShadow>
+      <meshStandardMaterial color={color} roughness={0.5} {...mat} />
+    </RoundedBox>
   );
 }
