@@ -42,7 +42,7 @@ function Floors() {
       {spec.map(([x, z, w, d, map], i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.004, z]} receiveShadow>
           <planeGeometry args={[w, d]} />
-          <meshStandardMaterial {...pbr(map, { r: 0.5, n: 1.2 })} />
+          <meshStandardMaterial {...pbr(map, { r: 0.5, n: 1.2 })} color={map.userData.tint ?? '#ffffff'} />
         </mesh>
       ))}
     </>

@@ -147,7 +147,7 @@ export function Ground({ size = [60, 50], y = 0 }) {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.002, 0]} receiveShadow>
       <planeGeometry args={size} />
-      <meshStandardMaterial {...pbr(grass, { r: 1, n: 1.4 })} />
+      <meshStandardMaterial {...pbr(grass, { r: 1, n: 1.4 })} color="#7fbf62" />
     </mesh>
   );
 }

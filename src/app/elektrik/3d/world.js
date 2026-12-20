@@ -6,7 +6,7 @@ import { TEX, pbr } from './textures';
 /** Asfalt yol: kaldırım, bordür, şerit çizgileri. Yol x ekseni boyunca uzanır, z merkezli. */
 export function Street({ z = 0, length = 90, width = 7 }) {
   const asphalt = useMemo(() => TEX.asphalt(length / 4, width / 4), [length, width]);
-  const walk = useMemo(() => TEX.concrete(length / 2, 1), [length]);
+  const walk = useMemo(() => TEX.pavement(length / 2, 1), [length]);
   const dashes = Math.floor(length / 4);
   return (
     <group position={[0, 0, z]}>

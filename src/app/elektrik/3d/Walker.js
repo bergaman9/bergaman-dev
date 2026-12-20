@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils } from 'three';
-import { Box } from './parts';
 
 const keys = new Set();
 const norm = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -13,7 +13,14 @@ const norm = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
  */
 export default function Walker({ active, controlsRef, start = [0, 0, 10], obstacles = [], bounds = 40, onExit }) {
   const { gl } = useThree();
-  const root = useRef(), legL = useRef(), legR = useRef(), armL = useRef(), armR = useRef();
+  const root = useRef(), model = useRef();
+  const { scene, animations } = useGLTF('/elektrik/models/Xbot.glb');
+  const { actions } = useAnimations(animations, model);
+  const cur = useRef('idle');
+  useEffect(() => {
+    scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    actions.idle?.reset().fadeIn(0.2).play();
+  }, [scene, actions]);
   const st = useRef({ x: start[0], z: start[2], face: Math.PI, yaw: 0, pitch: 0.28, t: 0, v: 0 });
 
   useEffect(() => {
@@ -64,8 +71,12 @@ export default function Walker({ active, controlsRef, start = [0, 0, 10], obstac
     s.x = MathUtils.clamp(s.x, -bounds, bounds); s.z = MathUtils.clamp(s.z, -bounds, bounds);
     root.current.position.set(s.x, 0, s.z);
     root.current.rotation.y = s.face;
-    const sw = Math.sin(s.t) * Math.min(1, s.v / 3) * 0.7;
-    if (legL.current) { legL.current.rotation.x = sw; legR.current.rotation.x = -sw; armL.current.rotation.x = -sw; armR.current.rotation.x = sw; }
+    const want = len === 0 ? 'idle' : speed > 5 ? 'run' : 'walk';
+    if (want !== cur.current && actions[want]) {
+      actions[cur.current]?.fadeOut(0.25);
+      actions[want].reset().fadeIn(0.25).play();
+      cur.current = want;
+    }
     // kamera: karakterin arkasında
     const dist = 6.5;
     const cx = s.x + Math.sin(s.yaw) * Math.cos(s.pitch) * dist, cz = s.z + Math.cos(s.yaw) * Math.cos(s.pitch) * dist;
@@ -75,13 +86,9 @@ export default function Walker({ active, controlsRef, start = [0, 0, 10], obstac
 
   return (
     <group ref={root} visible={false}>
-      <group ref={legL} position={[-0.12, 0.85, 0]}><Box size={[0.17, 0.85, 0.2]} position={[0, -0.42, 0]} color="#2b3445" /></group>
-      <group ref={legR} position={[0.12, 0.85, 0]}><Box size={[0.17, 0.85, 0.2]} position={[0, -0.42, 0]} color="#2b3445" /></group>
-      <Box size={[0.52, 0.65, 0.28]} position={[0, 1.2, 0]} color="#c8503c" />
-      <group ref={armL} position={[-0.36, 1.45, 0]}><Box size={[0.14, 0.6, 0.16]} position={[0, -0.28, 0]} color="#c8503c" /></group>
-      <group ref={armR} position={[0.36, 1.45, 0]}><Box size={[0.14, 0.6, 0.16]} position={[0, -0.28, 0]} color="#c8503c" /></group>
-      <Box size={[0.24, 0.26, 0.24]} position={[0, 1.7, 0]} color="#e0b08c" />
-      <Box size={[0.26, 0.1, 0.26]} position={[0, 1.85, 0]} color="#2a1d14" />
+      <group ref={model}><primitive object={scene} /></group>
     </group>
   );
 }
+
+useGLTF.preload('/elektrik/models/Xbot.glb');
