@@ -85,14 +85,14 @@ export function SliderField({ label, value, onChange, min, max, step = 1, unit }
   );
 }
 
-export function Row({ ok, children, value }) {
+export function Row({ ok, warn, children, value }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-[#3e503e]/40 py-1.5 text-sm last:border-0">
       <span className="flex items-center gap-2 text-gray-300">
-        {ok !== undefined && <span className={cn('size-2 shrink-0 rounded-full', ok ? 'bg-emerald-400' : 'bg-red-400')} />}
+        {(ok !== undefined || warn) && <span className={cn('size-2 shrink-0 rounded-full', warn ? 'bg-amber-400' : ok ? 'bg-emerald-400' : 'bg-red-400')} />}
         {children}
       </span>
-      <b className={cn('shrink-0', ok === undefined ? 'text-gray-100' : ok ? 'text-emerald-300' : 'text-red-300')}>{value}</b>
+      <b className={cn('shrink-0 text-right', warn ? 'text-amber-300' : ok === undefined ? 'text-gray-100' : ok ? 'text-emerald-300' : 'text-red-300')}>{value}</b>
     </div>
   );
 }

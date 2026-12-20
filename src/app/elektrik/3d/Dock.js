@@ -5,7 +5,7 @@ import { Panel, Hint } from './ui';
 import { cn } from './cn';
 import { QUALITY, useSettings } from './settings';
 
-function Icon({ label, active, onClick, children, wide }) {
+export function Icon({ label, active, onClick, children, wide }) {
   return (
     <Hint label={label}>
       <button

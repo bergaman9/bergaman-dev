@@ -28,7 +28,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Güç üçgeni, cosφ, trafo yüklenmesi, motor kalkış akımı ve gerilim düşümü, reaktif ceza oranı',
   },
   {
-    href: '/elektrik/tdp-tali-dagitim-panosu.html',
+    href: '/elektrik/tali-dagitim-panosu',
     image: '/elektrik/gorsel/tdp.webp',
     alt: 'Tali dağıtım ve aydınlatma panosunun 3B görünüşü',
     level: '1 · Temel',
@@ -37,7 +37,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Linye gücü, kablo uzunluğu ve kesitiyle Ib ≤ In ≤ Iz, gerilim düşümü ve otomatik açma kontrolü',
   },
   {
-    href: '/elektrik/mkp-motor-kumanda-panosu.html',
+    href: '/elektrik/motor-kumanda-panosu',
     image: '/elektrik/gorsel/mkp.webp',
     alt: 'DOL, ileri-geri ve yıldız-üçgen motor panosunun 3B görünüşü',
     level: '2 · Orta',
@@ -46,7 +46,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Motor gücü ve yol verme tipine göre MKŞ, kontaktör, termik ayarı ve kalkış gerilim düşümü',
   },
   {
-    href: '/elektrik/hcp-hidrofor-ve-cctv-panosu.html',
+    href: '/elektrik/hidrofor-ve-cctv-panosu',
     image: '/elektrik/gorsel/hcp.webp',
     alt: 'Çift pompalı hidrofor ve direk üstü CCTV/UPS panolarının 3B görünüşü',
     level: '3 · Saha',
@@ -55,7 +55,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Hat uzunluğu, UPS otonomisi ve toprak özdirenciyle linye, akü Ah ve topraklama direnci',
   },
   {
-    href: '/elektrik/kap-kompanzasyon-ve-ats-panosu.html',
+    href: '/elektrik/kompanzasyon-ve-ats-panosu',
     image: '/elektrik/gorsel/kap.webp',
     alt: 'Otomatik kompanzasyon ve ATS panosunun 3B görünüşü',
     level: '4 · Orta-İleri',
@@ -64,7 +64,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Aktif güç ve cosφ ile Qc, kondansatör gerilimi, kademe planı ve EPDK reaktif oranları',
   },
   {
-    href: '/elektrik/vpo-vfd-plc-otomasyon-panosu.html',
+    href: '/elektrik/vfd-plc-otomasyon-panosu',
     image: '/elektrik/gorsel/vpo.webp',
     alt: 'VFD ve PLC otomasyon panosunun 3B görünüşü',
     level: '5 · İleri',
@@ -73,7 +73,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Motor gücü ve ortam sıcaklığıyla sürücü akımları, pano ısı yükü ve fan debisi',
   },
   {
-    href: '/elektrik/ogh-og-hucre-ve-trafo.html',
+    href: '/elektrik/og-hucre-ve-trafo',
     image: '/elektrik/gorsel/ogh.webp',
     alt: 'Modüler OG hücreler ve 1000 kVA trafonun 3B görünüşü',
     level: '6 · OG Kritik',
@@ -82,7 +82,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Kısa devre gücü ve röle ayarlarıyla IEC eğrisi açma süreleri ve seçicilik',
   },
   {
-    href: '/elektrik/ges-toplama-panosu.html',
+    href: '/elektrik/ges-toplama-panosu',
     image: '/elektrik/gorsel/ges.webp',
     alt: '50 kWp çatı GES toplama ve izleme panosunun 3B görünüşü',
     level: '7 · Hibrit',
@@ -91,7 +91,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Modül sayısı ve sıcaklıkla Voc, Vmp, MPPT uygunluğu, DC gerilim düşümü ve yıllık üretim',
   },
   {
-    href: '/elektrik/ygs-yg-salt-sahasi.html',
+    href: '/elektrik/yg-salt-sahasi',
     image: '/elektrik/gorsel/ygs.webp',
     alt: '154 kV şalt sahası ve kilitleme mantığının 3B görünüşü',
     level: '8 · Üst Seviye',
@@ -100,7 +100,7 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Kesici ve ayırıcı konumlarına göre 37 kilitleme kuralı; mesafe koruma bölgeleri',
   },
   {
-    href: '/elektrik/evs-ev-sarj-panosu.html',
+    href: '/elektrik/ev-sarj-panosu',
     image: '/elektrik/gorsel/evs.webp',
     alt: 'Elektrikli araç şarj panosu ve dinamik yük yönetiminin 3B görünüşü',
     level: 'Ek proje',

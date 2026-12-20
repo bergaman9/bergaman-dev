@@ -82,6 +82,51 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/elektrik/tdp-tali-dagitim-panosu.html',
+        destination: '/elektrik/tali-dagitim-panosu',
+        permanent: true,
+      },
+      {
+        source: '/elektrik/mkp-motor-kumanda-panosu.html',
+        destination: '/elektrik/motor-kumanda-panosu',
+        permanent: true,
+      },
+      {
+        source: '/elektrik/hcp-hidrofor-ve-cctv-panosu.html',
+        destination: '/elektrik/hidrofor-ve-cctv-panosu',
+        permanent: true,
+      },
+      {
+        source: '/elektrik/kap-kompanzasyon-ve-ats-panosu.html',
+        destination: '/elektrik/kompanzasyon-ve-ats-panosu',
+        permanent: true,
+      },
+      {
+        source: '/elektrik/vpo-vfd-plc-otomasyon-panosu.html',
+        destination: '/elektrik/vfd-plc-otomasyon-panosu',
+        permanent: true,
+      },
+      {
+        source: '/elektrik/ogh-og-hucre-ve-trafo.html',
+        destination: '/elektrik/og-hucre-ve-trafo',
+        permanent: true,
+      },
+      {
+        source: '/elektrik/ges-toplama-panosu.html',
+        destination: '/elektrik/ges-toplama-panosu',
+        permanent: true,
+      },
+      {
+        source: '/elektrik/ygs-yg-salt-sahasi.html',
+        destination: '/elektrik/yg-salt-sahasi',
+        permanent: true,
+      },
+      {
+        source: '/elektrik/evs-ev-sarj-panosu.html',
+        destination: '/elektrik/ev-sarj-panosu',
+        permanent: true,
+      },
+      {
         source: '/suggestions',
         destination: '/picks',
         permanent: true,

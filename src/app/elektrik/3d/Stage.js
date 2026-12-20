@@ -8,7 +8,7 @@ import { ACESFilmicToneMapping, Vector3 } from 'three';
 import { QUALITY, useSettings } from './settings';
 
 /** Ortak 3B sahne kabuğu: gökyüzü, ışık, gölge, bloom ve kamera denetimi. */
-export default function Stage({ controlsRef, children, camera = [10, 8, 12], night = false }) {
+export default function Stage({ controlsRef, children, camera = [10, 8, 12], night = false, studio = false, far = 400 }) {
   const qk = useSettings((s) => s.quality);
   const q = QUALITY[qk];
   const fx = [q.ao && <N8AO key="ao" aoRadius={0.6} distanceFalloff={1} intensity={2} quality="low" halfRes />, q.bloom && <Bloom key="bl" intensity={0.5} luminanceThreshold={1.4} mipmapBlur />, <SMAA key="aa" />, <Vignette key="vg" eskil={false} offset={0.25} darkness={0.4} />, <ToneMapping key="tm" mode={ToneMappingMode.ACES_FILMIC} />].filter(Boolean);
@@ -16,13 +16,13 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
     <Canvas
       shadows="soft"
       dpr={q.dpr}
-      camera={{ position: camera, fov: 36, near: 0.05, far: 400 }}
+      camera={{ position: camera, fov: 36, near: studio ? 0.01 : 0.05, far }}
       gl={{ antialias: false, toneMapping: ACESFilmicToneMapping, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
       className="!absolute inset-0"
     >
-      <color attach="background" args={[night ? '#101826' : '#7fa8d4']} />
-      <fog attach="fog" args={[night ? '#101826' : '#a7c3de', 90, 260]} />
-      <Sky distance={4500} sunPosition={night ? [-20, 2, -50] : [30, 22, 20]} turbidity={night ? 12 : 6} rayleigh={night ? 0.4 : 2.4} mieCoefficient={0.004} mieDirectionalG={0.8} />
+      <color attach="background" args={[studio ? '#161c22' : night ? '#101826' : '#7fa8d4']} />
+      {!studio && <fog attach="fog" args={[night ? '#101826' : '#a7c3de', 90, 260]} />}
+      {!studio && <Sky distance={4500} sunPosition={night ? [-20, 2, -50] : [30, 22, 20]} turbidity={night ? 12 : 6} rayleigh={night ? 0.4 : 2.4} mieCoefficient={0.004} mieDirectionalG={0.8} />}
       <Suspense fallback={null}>
         <Environment resolution={256} frames={1} background={false}>
           <Lightformer form="rect" intensity={2.4} position={[8, 10, 6]} scale={[14, 6, 1]} color="#fff1d6" />
@@ -38,15 +38,15 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
         intensity={2.6}
         color="#fff1d8"
         shadow-mapSize={[q.shadow, q.shadow]}
-        shadow-camera-left={-16}
-        shadow-camera-right={16}
-        shadow-camera-top={16}
-        shadow-camera-bottom={-16}
+        shadow-camera-left={studio ? -6 : -16}
+        shadow-camera-right={studio ? 6 : 16}
+        shadow-camera-top={studio ? 6 : 16}
+        shadow-camera-bottom={studio ? -6 : -16}
         shadow-camera-far={60}
         shadow-bias={-0.0003}
         shadow-normalBias={0.03}
       />
-      <CameraControls ref={controlsRef} makeDefault minDistance={0.3} maxDistance={40} maxPolarAngle={Math.PI * 0.49} smoothTime={0.35} />
+      <CameraControls ref={controlsRef} makeDefault minDistance={0.3} maxDistance={studio ? 60 : 40} maxPolarAngle={Math.PI * 0.49} smoothTime={0.35} />
       <PerformanceMonitor onDecline={() => useSettings.getState().lower()} flipflops={2} />
       <AdaptiveDpr pixelated />
       <Suspense fallback={null}>{children}</Suspense>
