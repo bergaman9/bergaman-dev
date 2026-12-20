@@ -1,5 +1,5 @@
 'use client';
-import { ChevronLeft, ChevronRight, Camera } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Camera, Footprints } from 'lucide-react';
 import { HudButton, Panel, SelectField, SliderField, Row, InfoCard, Toast } from '../ui';
 import { calcCircuit, fmt, K_TEMP, U0 } from '../calc';
 import { useKonut } from './store';
@@ -59,6 +59,7 @@ export default function Hud({ shot }) {
       <Toast toast={s.toast} />
       {s.hint && <Panel className="absolute bottom-[5.5rem] right-3 px-3 py-1.5 text-xs font-semibold">{s.hint}</Panel>}
       {s.calcOpen && <CalcCard />}
+      {s.walk && <Panel className="absolute left-1/2 top-3 -translate-x-1/2 px-4 py-2 text-xs font-semibold">WASD veya oklar: yürü · Shift: koş · sürükle: etrafa bak · Esc: çık</Panel>}
       <div className="pointer-events-auto absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-center gap-2">
         <Panel className="flex items-center gap-1 p-1">
           <HudButton aria-label="Önceki adım" onClick={() => s.goStep(s.step < 0 ? STEPS.length - 1 : s.step - 1)}><ChevronLeft size={16} /></HudButton>
@@ -70,6 +71,7 @@ export default function Hud({ shot }) {
           <HudButton active={s.ghost} onClick={() => s.toggle('ghost')}>Duvar saydam</HudButton>
           <HudButton active={s.labels} onClick={() => s.toggle('labels')}>Etiket</HudButton>
           <HudButton active={s.calcOpen} onClick={() => s.toggle('calcOpen')}>Hesap</HudButton>
+          <HudButton active={s.walk} onClick={() => s.toggle('walk')}><span className="flex items-center gap-1.5"><Footprints size={15} /> Gez</span></HudButton>
           <HudButton aria-label="Ekran görüntüsü" onClick={shot}><Camera size={16} /></HudButton>
         </Panel>
       </div>

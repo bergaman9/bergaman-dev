@@ -10,7 +10,7 @@ export const useKonut = create((set, get) => ({
   mainOn: true, karOn: true,
   mcbOn: CIRCUITS0.map(() => true),
   tripped: CIRCUITS0.map(() => false),
-  doorOpen: false, ghost: false, labels: true, calcOpen: false, spin: false,
+  doorOpen: false, walk: false, ghost: false, labels: true, calcOpen: false, spin: false,
   view: 'genel', nonce: 0, step: -1,
   info: null, hint: null, toast: null,
 

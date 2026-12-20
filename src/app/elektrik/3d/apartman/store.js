@@ -37,7 +37,7 @@ const CUT = ['kat', 'kolon', 'ust', 'sayac'];
 let tt;
 export const useApt = create((set, get) => ({
   flats: FLATS0, on: FLATS0.map(() => true), mainOn: true, mainA: 63, kolonS: 16, kolonL: 14, svcL: 25,
-  sel: 0, ghost: false, labels: true, calcOpen: false,
+  sel: 0, walk: false, ghost: false, labels: true, calcOpen: false,
   view: 'genel', nonce: 0, step: -1, info: null, hint: null, toast: null,
   setHint: (hint) => set({ hint }),
   say: (msg, bad = false) => { clearTimeout(tt); set({ toast: { msg, bad } }); tt = setTimeout(() => set({ toast: null }), 3600); },

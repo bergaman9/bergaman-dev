@@ -3,6 +3,8 @@ import { useMemo } from 'react';
 import { Box, Cyl, Cable, Hot, Label, Tree, Ground, Tag } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
+import { Street, Lamp, Car, carColor, Block, Fence, PoleLine } from '../world';
+import Walker from '../Walker';
 import { useApt, VIEWS, PHASE_COL } from './store';
 
 const FH = 3, FLOORS = 4;
@@ -29,7 +31,7 @@ function StoreyWall({ axis, fixed, f, openings, tex, ghost }) {
     const l = c - a, mid = (a + c) / 2, h = h1 - h0;
     const size = axis === 'x' ? [l, h, 0.25] : [0.25, h, l];
     const pos = axis === 'x' ? [mid, y + 0.1 + h0 + h / 2, fixed] : [fixed, y + 0.1 + h0 + h / 2, mid];
-    return <Box key={i} size={size} position={pos} color="#ffffff" mat={{ ...pbr(tex, { n: 1.2, r: 0.92 }), transparent: true, opacity: ghost ? 0.15 : 1, depthWrite: !ghost }} />;
+    return <Box key={i} size={size} position={pos} color="#ffffff" mat={{ ...pbr(tex, { n: 1.2, r: 0.92 }), transparent: ghost, opacity: ghost ? 0.15 : 1, depthWrite: !ghost }} />;
   });
 }
 
@@ -44,7 +46,7 @@ function Building() {
     ? [{ c: 0, w: 1.4, y0: 0, y1: 2.3 }, { c: -2.7, w: 1.2, y0: 0.95, y1: 2.0 }, { c: 2.7, w: 1.2, y0: 0.95, y1: 2.0 }]
     : [{ c: -2.1, w: WIN.w, y0: WIN.y0, y1: WIN.y1 }, { c: 2.1, w: WIN.w, y0: WIN.y0, y1: WIN.y1 }]);
   const back = (f) => (f === 0 ? [] : [{ c: -2.1, w: 1, y0: 1.2, y1: 2.0 }, { c: 2.1, w: 1, y0: 1.2, y1: 2.0 }]);
-  const glass = { transparent: true, opacity: 0.35, roughness: 0.03, metalness: 0.2, envMapIntensity: 2 };
+  const glass = { transparent: true, opacity: 0.35, roughness: 0.03, metalness: 0.2, envMapIntensity: 2, depthWrite: false };
   const frame = '#2b2f33';
   return (
     <group>
@@ -122,7 +124,7 @@ function Flats() {
         <Cyl r={0.2} h={0.05} position={[0, 2.7, 0]} color="#fff1c9" mat={{ emissive: on ? '#ffd36a' : '#000', emissiveIntensity: on ? 2.4 : 0 }} seg={24} />
         {on && !s.noLights && <pointLight position={[0, 2.3, 0]} intensity={9} distance={7} decay={2} color="#ffe0b0" />}
         {sel && <Box size={[3.4, 0.05, 4.4]} position={[0, 0.12, 0]} color="#e8c547" mat={{ emissive: '#e8c547', emissiveIntensity: 1, transparent: true, opacity: 0.6 }} shadow={false} />}
-        {s.labels && <Label position={[0, 2.2, 0]}>{`D${i + 1} · ${f.phase}`}</Label>}
+        {s.labels && <Label position={[0, 2.2, 0]} near={20}>{`D${i + 1} · ${f.phase}`}</Label>}
         {/* kat girişinden daireye bağlantı kablosu */}
         <Cable pts={[[(x < 0 ? 1.6 : -1.6) - x * 0, 0.5, -2.2 - z], [(x < 0 ? 0.9 : -0.9), 0.5, -2.2 - z], [x < 0 ? -0.2 : 0.2, 1.2, -1 - z]]} r={0.015} color={PHASE_COL[f.phase]} mat={{ transparent: true, opacity: on ? 1 : 0.4 }} />
       </group>
@@ -146,7 +148,7 @@ function Riser() {
         const y = Math.floor(i / 2 + 1) * FH + 0.8, x = i % 2 === 0 ? -1.6 : 1.6;
         return <Cable key={i} pts={[[0.1, y, -2.25], [x * 0.5, y, -2.1], [x, 0.6 + y - 0.8 + 0.2, -1.8]]} r={0.012} color={PHASE_COL[f.phase]} mat={{ transparent: true, opacity: s.on[i] && on ? 1 : 0.35 }} />;
       })}
-      {s.labels && <Label position={[0.1, T + 0.6, -2.3]}>Kolon hattı</Label>}
+      {s.labels && <Label position={[0.1, T + 0.6, -2.3]} near={26}>Kolon hattı</Label>}
     </group>
   );
 }
@@ -179,8 +181,8 @@ function MeterRoom() {
         <Tag position={[0, -0.22, 0.1]} size={0.05}>{`${s.mainA} A`}</Tag>
       </Hot>
       <pointLight position={[0, 2.5, 1.2]} intensity={s.mainOn ? 7 : 2} distance={9} decay={2} color="#fff3dc" />
-      {s.labels && <Label position={[-1.2, 2.5, 0.2]}>Sayaç panosu</Label>}
-      {s.labels && <Label position={[1.7, 2.1, 0.2]}>Ana şalter</Label>}
+      {s.labels && <Label position={[-1.2, 2.5, 0.2]} near={8}>Sayaç panosu</Label>}
+      {s.labels && <Label position={[1.7, 2.1, 0.2]} near={8}>Ana şalter</Label>}
     </group>
   );
 }
@@ -203,29 +205,52 @@ function Grid() {
         <Cable key={ph} pts={[[-6.4 + (i - 1) * 0.5, 2.7, -1], [-5, 3, -3], [-3, 2.4, -3.2], [-0.4 + i * 0.1, 1.9, -2.3]]} r={0.02} color={c} mat={mat} />
       ))}
       <Cable pts={[[-6.4, 0.5, -0.3], [-6.4, 0.05, 0.5], [-4, 0.05, 0.5], [-4, 0.05, -2.2], [0.1, 0.05, -2.2], [0.35, 1.9, -2.2]]} r={0.02} color="#3b82f6" mat={mat} />
-      {s.labels && <Label position={[-6.4, 3.2, -1]}>Trafo 400/230 V</Label>}
+      {s.labels && <Label position={[-6.4, 3.2, -1]} near={18}>Trafo 400/230 V</Label>}
     </group>
   );
 }
 
+function Neighborhood() {
+  return (
+    <group>
+      <Street z={13} width={7} />
+      <Street z={-14} width={7} />
+      <PoleLine xs={[-36, -18, 0, 18, 36]} z={-9.4} h={8} />
+      <Fence from={[-8.5, -8]} to={[8.5, -8]} /><Fence from={[-8.5, -8]} to={[-8.5, 8]} /><Fence from={[8.5, -8]} to={[8.5, 8]} />
+      <Fence from={[-8.5, 8]} to={[-2, 8]} /><Fence from={[2, 8]} to={[8.5, 8]} />
+      <Block position={[-16, 0, 0]} size={[9, 12, 6]} floors={4} color="#d4c8b0" roof="#6b4a3c" seed={1} />
+      <Block position={[16, 0, 0]} size={[9, 9, 6]} floors={3} color="#c9c2b2" roof="#4b4f55" seed={2} />
+      <Block position={[-14, 0, 25]} size={[10, 12, 7]} floors={4} color="#cfc6b4" seed={3} />
+      <Block position={[16, 0, 25]} size={[9, 9, 7]} floors={3} color="#d9cdb5" roof="#8f4a3c" seed={4} />
+      <Block position={[-32, 0, 3]} size={[8, 6, 6]} floors={2} color="#d6d0c2" seed={5} />
+      {[-24, -8, 8, 24].map((x) => <Lamp key={x} position={[x, 0, 9.3]} rot={-Math.PI / 2} />)}
+      {[-28, -10, 6, 24].map((x) => <Lamp key={x} position={[x, 0, -10.3]} rot={Math.PI / 2} />)}
+      {[[-14, 11.2, 0], [-2, 11.2, 0], [9, 11.2, 0], [4, 14.8, Math.PI], [-20, 14.8, Math.PI], [20, 14.8, Math.PI]].map(([x, z, r], i) => <Car key={i} position={[x, 0, z]} rotation={r} color={carColor(i)} />)}
+      {[[-9, 10, 1.2], [10, 10.6, 1.1], [-26, 10, 1.3], [26, 10, 1.2], [-22, -6, 1.3], [24, -6, 1.2]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}
+    </group>
+  );
+}
+
+const OBST = [
+  { x0: -4.4, x1: 4.4, z0: -2.7, z1: 3.8 }, { x0: -20.6, x1: -11.4, z0: -3, z1: 3 }, { x0: 11.4, x1: 20.6, z0: -3, z1: 3 },
+  { x0: -19, x1: -9, z0: 21.5, z1: 28.5 }, { x0: 11.5, x1: 20.5, z0: 21.5, z1: 28.5 }, { x0: -36, x1: -28, z0: 0, z1: 6 },
+  { x0: -8.6, x1: 8.6, z0: -8.1, z1: -7.9 }, { x0: -8.6, x1: -8.4, z0: -8, z1: 8 }, { x0: 8.4, x1: 8.6, z0: -8, z1: 8 },
+];
+
 export default function AptScene({ controlsRef }) {
   const s = useApt();
   useCameraTo(controlsRef, VIEWS, s.view, s.nonce);
-  const road = useMemo(() => TEX.asphalt(10, 1), []);
   return (
     <>
       <AnchorTracker anchor={s.info?.a} />
-      <Ground size={[80, 60]} />
+      <Ground size={[160, 120]} />
       <Building />
       <Flats />
       <Riser />
       <MeterRoom />
       <Grid />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 6]} receiveShadow>
-        <planeGeometry args={[60, 3]} />
-        <meshStandardMaterial {...pbr(road, { r: 0.95 })} />
-      </mesh>
-      {[[-9, 4, 1.3], [9, 4, 1.2], [10, -3, 1.4], [-10, -5, 1.1], [7, 9, 1]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}
+      <Neighborhood />
+      <Walker active={s.walk} controlsRef={controlsRef} start={[0, 0, 13]} obstacles={OBST} onExit={() => useApt.setState({ walk: false })} />
     </>
   );
 }

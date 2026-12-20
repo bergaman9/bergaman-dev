@@ -5,6 +5,8 @@ import { MathUtils } from 'three';
 import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
+import { Street, Lamp, Car, carColor, Block, Fence, PoleLine } from '../world';
+import Walker from '../Walker';
 import { useKonut, powered } from './store';
 import { VIEWS, PX, PY, PZ, DEVZ, mcbX } from './data';
 import { calcCircuit } from '../calc';
@@ -26,7 +28,7 @@ function Wall({ from, to, gaps = [] }) {
     const len = s1 - s0, mid = (s0 + s1) / 2;
     return (
       <Box key={i} size={horiz ? [len, h, 0.12] : [0.12, h, len]} position={horiz ? [mid, y0 + h / 2, from[1]] : [from[0], y0 + h / 2, mid]} color="#ffffff"
-        mat={{ ...pbr(plaster, { r: 0.92 }), transparent: true, opacity: ghost ? 0.2 : 1, depthWrite: !ghost }} />
+        mat={{ ...pbr(plaster, { r: 0.92 }), transparent: ghost, opacity: ghost ? 0.2 : 1, depthWrite: !ghost }} />
     );
   });
 }
@@ -57,7 +59,7 @@ function Furniture() {
       <Box size={[1, 0.45, 0.2]} position={[3.35, 0.65, 1.9]} color="#6f7f9a" />
       <Box size={[1.7, 0.5, 0.75]} position={[-2.7, 0.25, 2.55]} color="#f5f5f0" />
       <Box size={[1.2, 0.04, 0.7]} position={[1.6, 0.4, 0.7]} color="#6f7f9a" />
-      <Box size={[1.2, 1, 0.14]} position={[2.6, 1.55, -3]} color="#a9d4f5" mat={{ transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.1 }} shadow={false} />
+      <Box size={[1.2, 1, 0.14]} position={[2.6, 1.55, -3]} color="#a9d4f5" mat={{ transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.1, depthWrite: false }} shadow={false} />
     </>
   );
 }
@@ -139,9 +141,7 @@ function Panel() {
       </Hot>
       {s.labels && (
         <>
-          <Label position={[PX - 0.2, PY - 0.2, PZ + 0.05]}>Ana şalter</Label>
-          <Label position={[PX - 0.1, PY - 0.2, PZ + 0.05]}>KAR 30 mA</Label>
-          {s.circuits.map((c, i) => <Label key={c.id} position={[mcbX(i), PY + 0.2, PZ + 0.05]}>{c.tag}</Label>)}
+          {s.circuits.map((c, i) => <Label key={c.id} position={[mcbX(i), PY + 0.2, PZ + 0.05]} near={2.6}>{c.tag}</Label>)}
         </>
       )}
     </group>
@@ -151,32 +151,57 @@ function Panel() {
 function Service() {
   const s = useKonut();
   const hint = s.setHint;
-  const conc = useMemo(() => TEX.concrete(1, 3), []);
+  const SZ = -8.6;
   return (
     <group>
-      <Hot onClick={() => s.show('service')} onHint={hint} hint="Şebeke girişi: bilgi için tıklayın">
-        <Cyl r={0.09} rb={0.13} h={5} position={[0, 2.5, -4.9]} color="#aaaca8" mat={{ map: conc, roughness: 0.95 }} seg={16} />
-        <Box size={[1.2, 0.07, 0.07]} position={[0, 4.7, -4.9]} color="#8a8d90" mat={{ metalness: 0.4 }} />
-      </Hot>
-      {[-0.5, 0, 0.5].map((x) => <Cyl key={x} r={0.03} h={0.1} position={[x, 4.78, -4.9]} color="#cfc9bd" mat={{ roughness: 0.3 }} seg={12} />)}
-      <Cable pts={[[0, 4.7, -4.9], [0, 4.2, -4.3], [0, 3.6, -3.4], [0, 3, -3], [0, 2.9, PZ], [0, 1.8, PZ]]} r={0.011} color="#1f2328" />
-      <Cable pts={[[-0.5, 4.78, -4.9], [-5, 4.4, -4.9]]} r={0.01} color="#1f2328" />
-      <Cable pts={[[0.5, 4.78, -4.9], [5, 4.4, -4.9]]} r={0.01} color="#1f2328" />
+      <PoleLine xs={[-24, -12, 0, 12, 24]} z={SZ} h={8} onPole={() => s.show('service')} onHint={hint} />
+      {/* abone hattı: direkten sayaca faz + nötr */}
+      <Cable pts={[[-0.06, 7.7, SZ], [-0.05, 6.2, -6.5], [-0.04, 4.2, -4.4], [-0.03, 3.0, PZ], [-0.03, 1.8, PZ]]} r={0.011} color="#23262a" />
+      <Cable pts={[[0.06, 7.7, SZ], [0.05, 6.2, -6.5], [0.04, 4.2, -4.4], [0.03, 3.0, PZ], [0.03, 1.8, PZ]]} r={0.011} color="#3a4a8c" />
       <Hot position={[0, 1.55, PZ]} onClick={() => s.show('meter')} onHint={hint} hint="Elektrik sayacı: bilgi için tıklayın">
         <Box size={[0.3, 0.42, 0.12]} position={[0, 0, 0]} color="#d2d8dd" mat={{ metalness: 0.25, roughness: 0.45 }} />
         <Box size={[0.2, 0.09, 0.01]} position={[0, 0.09, 0.065]} color="#a8f0b4" mat={{ emissive: '#2fbf56', emissiveIntensity: 1.2 }} shadow={false} />
-        <Box size={[0.23, 0.22, 0.004]} position={[0, -0.03, 0.063]} color="#aad6ff" mat={{ transparent: true, opacity: 0.35, roughness: 0.05 }} shadow={false} />
+        <Box size={[0.23, 0.22, 0.004]} position={[0, -0.03, 0.063]} color="#aad6ff" mat={{ transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false }} shadow={false} />
         <Tag position={[0, -0.14, 0.07]} size={0.03} color="#fff">kWh</Tag>
       </Hot>
       {s.labels && (
         <>
-          <Label position={[0, 5.1, -4.9]}>Şebeke 230 V</Label>
-          <Label position={[0, 1.95, PZ]}>Sayaç</Label>
+          <Label position={[0, 8.6, SZ]} near={30}>Şebeke 3 faz + nötr</Label>
+          <Label position={[0, 1.95, PZ]} near={7}>Sayaç</Label>
         </>
       )}
     </group>
   );
 }
+
+function Neighborhood() {
+  return (
+    <group>
+      <Street z={-13} width={7} />
+      <Street z={13} width={7} />
+      {/* parsel çitleri */}
+      <Fence from={[-9, -7]} to={[9, -7]} /><Fence from={[-9, 7]} to={[9, 7]} />
+      <Fence from={[-9, -7]} to={[-9, 7]} /><Fence from={[9, -7]} to={[9, 7]} />
+      {/* komşu evler */}
+      <Block position={[-17, 0, 0]} size={[7, 3, 6]} floors={1} seed={1} />
+      <Block position={[18, 0, -1]} size={[8, 6, 6.5]} floors={2} color="#cdbfa6" roof="#6f4a3a" seed={2} />
+      <Block position={[-17, 0, -24]} size={[9, 6, 7]} floors={2} color="#d6d0c2" seed={3} />
+      <Block position={[16, 0, 24]} size={[8, 9, 7]} floors={3} color="#c9c2b2" roof="#4b4f55" seed={4} />
+      <Block position={[-14, 0, 24]} size={[8, 6, 7]} floors={2} color="#d9cdb5" seed={5} />
+      {/* sokak lambaları ve araçlar */}
+      {[-20, -4, 12, 28].map((x) => <Lamp key={x} position={[x, 0, -9.3]} rot={Math.PI / 2} />)}
+      {[-26, -10, 6, 22].map((x) => <Lamp key={x} position={[x, 0, 9.3]} rot={-Math.PI / 2} />)}
+      {[[-14, 10.8, 0], [-3, 10.8, 0], [10, 10.8, 0], [4, 15.2, Math.PI], [-18, 15.2, Math.PI]].map(([x, z, r], i) => <Car key={i} position={[x, 0, z]} rotation={r} color={carColor(i)} />)}
+      {[[-8, -10.8, Math.PI], [14, -15.2, 0]].map(([x, z, r], i) => <Car key={`b${i}`} position={[x, 0, z]} rotation={r} color={carColor(i + 2)} />)}
+      {[[-7, -5, 1.2], [7, -5.5, 1], [-8, 3, 1.1], [8, 4, 1.3], [-25, 6, 1.2], [26, 5, 1.1], [-26, -7, 1.3], [27, -9, 1.2]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}
+    </group>
+  );
+}
+
+const OBST = [
+  { x0: -4.1, x1: 4.1, z0: -3.1, z1: 3.1 }, { x0: -20.5, x1: -13.5, z0: -3, z1: 3 }, { x0: 14, x1: 22, z0: -4.3, z1: 2.3 },
+  { x0: -9.2, x1: 9.2, z0: -7.1, z1: -6.9 }, { x0: -9.2, x1: 9.2, z0: 6.9, z1: 7.1 }, { x0: -9.1, x1: -8.9, z0: -7, z1: 7 }, { x0: 8.9, x1: 9.1, z0: -7, z1: 7 },
+];
 
 function Circuits() {
   const s = useKonut();
@@ -241,7 +266,7 @@ function Circuits() {
         <Cyl r={0.022} h={1.7} position={[0, -0.85, 0]} color="#b87333" mat={{ metalness: 0.95, roughness: 0.3 }} seg={14} />
         <Box size={[0.12, 0.05, 0.12]} position={[0, 0.02, 0]} color="#b87333" mat={{ metalness: 0.95, roughness: 0.3 }} />
       </Hot>
-      {s.labels && <Label position={[PX - 0.2, -0.3, -3.9]}>Toprak çubuğu</Label>}
+      {s.labels && <Label position={[PX - 0.2, -0.3, -3.9]} near={8}>Toprak çubuğu</Label>}
     </group>
   );
 }
@@ -249,11 +274,10 @@ function Circuits() {
 export default function KonutScene({ controlsRef }) {
   const s = useKonut();
   useCameraTo(controlsRef, VIEWS, s.view, s.nonce);
-  const asphalt = useMemo(() => TEX.asphalt(10, 1), []);
-  return (
+    return (
     <>
       <AnchorTracker anchor={s.info?.a} />
-      <Ground size={[60, 50]} />
+      <Ground size={[140, 110]} />
       <Floors />
       <Wall from={[-4, -3]} to={[4, -3]} />
       <Wall from={[-4, -3]} to={[-4, 3]} />
@@ -264,16 +288,13 @@ export default function KonutScene({ controlsRef }) {
       <Service />
       <Panel />
       <Circuits />
-      {[[-7, -5, 1.2], [6.5, -5.5, 1], [-8.5, 1, 1.1], [8, 2.5, 1.3], [-6.5, 5, 0.9], [7, -1.5, 0.9], [-9, -3, 1.4]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 6.3]} receiveShadow>
-        <planeGeometry args={[40, 2.2]} />
-        <meshStandardMaterial map={asphalt} roughness={0.95} />
-      </mesh>
+      <Neighborhood />
+      <Walker active={s.walk} controlsRef={controlsRef} start={[0, 0, 10.4]} obstacles={OBST} onExit={() => useKonut.setState({ walk: false })} />
       {s.labels && (
         <>
-          <Label position={[2, 0.05, 2.4]} room>Salon</Label>
-          <Label position={[-2.2, 0.05, -2.4]} room>Mutfak</Label>
-          <Label position={[-2.2, 0.05, 2.4]} room>Banyo</Label>
+          <Label position={[2, 0.05, 2.4]} room near={26}>Salon</Label>
+          <Label position={[-2.2, 0.05, -2.4]} room near={26}>Mutfak</Label>
+          <Label position={[-2.2, 0.05, 2.4]} room near={26}>Banyo</Label>
         </>
       )}
     </>

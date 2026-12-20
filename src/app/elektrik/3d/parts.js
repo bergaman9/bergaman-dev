@@ -1,5 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, CatmullRomCurve3, SRGBColorSpace, Vector3 } from 'three';
 import { useCursor } from '@react-three/drei';
 import { TEX, pbr } from './textures';
@@ -108,12 +109,16 @@ function labelTexture(text, room) {
   labelCache.set(key, out);
   return out;
 }
-export function Label({ children, position, room = false }) {
+export function Label({ children, position, room = false, near = 12 }) {
   const text = Array.isArray(children) ? children.join('') : String(children);
   const { t, ratio } = useMemo(() => labelTexture(text, room), [text, room]);
   const h = room ? 0.024 : 0.016;
+  const ref = useRef();
+  const pos = useMemo(() => new Vector3(...position), [position]);
+  // Uzaktayken gizle: üst üste binen etiketleri önler
+  useFrame(({ camera }) => { if (ref.current) ref.current.visible = camera.position.distanceTo(pos) < near; });
   return (
-    <sprite position={position} scale={[h * ratio, h, 1]} renderOrder={10}>
+    <sprite ref={ref} position={position} scale={[h * ratio, h, 1]} renderOrder={10}>
       <spriteMaterial map={t} sizeAttenuation={false} depthTest transparent toneMapped={false} />
     </sprite>
   );

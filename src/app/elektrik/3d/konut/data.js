@@ -11,18 +11,18 @@ export const MCB_X0 = PX - 0.2, MCB_STEP = 0.055;
 export const mcbX = (i) => MCB_X0 + i * MCB_STEP;
 
 export const VIEWS = {
-  genel: { pos: [1.4, 8.2, 13.2], tgt: [0, 0.4, -0.9] },
+  genel: { pos: [5, 9, 18], tgt: [0, 0.6, -1] },
   pano: { pos: [1.5, 1.6, -1.5], tgt: [PX - 0.02, PY, PZ] },
   sayac: { pos: [0.3, 1.8, -1.6], tgt: [0.1, 1.6, PZ] },
   mutfak: { pos: [-2.0, 2.3, 1.0], tgt: [-2.5, 0.9, -2.5] },
   banyo: { pos: [-1.0, 2.5, 3.4], tgt: [-3.0, 1.0, 1.2] },
   toprak: { pos: [2.6, 1.0, -6.0], tgt: [PX - 0.2, -0.3, -3.9] },
-  direk: { pos: [3.5, 3.6, -7.2], tgt: [0, 3.0, -4.0] },
+  direk: { pos: [7, 6.5, -2], tgt: [0, 6, -8.6] },
   ust: { pos: [0.01, 12.5, 0.01], tgt: [0, 0, 0] },
 };
 
 export const INFO = {
-  service: { a: [0, 3.4, -3.4], t: 'Şebeke girişi', b: 'Direkten gelen hat sayaca iner. Tek fazlı dairede faz ve nötr vardır; aralarında yaklaşık 230 V.', tip: 'Şebeke tarafında çalışma yalnızca yetkili ekiplerindir.' },
+  service: { a: [0, 7.6, -8.6], t: 'Şebeke girişi', b: 'Sokaktaki betonarme direkten üç faz ve bir nötr (4 iletken) geçer. Tek fazlı daire bunlardan yalnızca birini ve nötrü alır; aralarında yaklaşık 230 V vardır. Üç fazlı binalar dördünü de kullanır.', tip: 'Şebeke tarafında çalışma yalnızca yetkili ekiplerindir.' },
   meter: { a: [0, 1.8, PZ + 0.1], t: 'Elektrik sayacı', b: 'Dağıtım şirketinin ölçü cihazı. Tükettiğiniz enerjiyi (kWh) sayar. Sayaçtan önceki bölüm şirkete aittir.', tip: 'Plombalıdır; kurcalamayın.' },
   main: { a: [PX - 0.2, PY - 0.1, PZ + 0.07], t: 'Ana şalter (2P)', b: 'Bütün daireyi tek hamlede ayırır. Anma akımı abonelik gücüne ve besleme kablosuna uygun seçilir.', tip: 'Tıklayın: şalteri kapatıp açın.' },
   kar: { a: [PX - 0.1, PY - 0.1, PZ + 0.07], t: 'Kaçak akım rölesi (30 mA)', b: 'Akım faz-nötr dışında bir yoldan (örneğin vücuttan) akarsa milisaniyeler içinde keser. Aşırı akıma karşı korumaz.', tip: 'Sarı TEST düğmesine tıklayın, röle atar. Kola tıklayıp sıfırlayın.' },

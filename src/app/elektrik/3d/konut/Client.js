@@ -20,7 +20,7 @@ export default function KonutClient() {
   };
   return (
     <Shell>
-      <Stage controlsRef={controls} camera={[1.4, 8.2, 13.2]}>
+      <Stage controlsRef={controls} camera={[5, 9, 18]}>
         <Scene controlsRef={controls} />
       </Stage>
       {!clean && <Hud shot={shot} />}
