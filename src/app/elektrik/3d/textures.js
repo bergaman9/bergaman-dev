@@ -57,7 +57,7 @@ export const TEX = {
   soil: (rx = 6, ry = 1) => make(512, 5, (g, s, r) => { g.fillStyle = '#4a3a2c'; g.fillRect(0, 0, s, s); speckle(g, 7000, s, r, ['#3b2e22', '#5a4636', '#654f3d', '#33281e'], 4); }, rx, ry),
   plaster: (rx = 1, ry = 1) => photo('facade', rx, ry),
   facade: (rx = 1, ry = 1) => photo('facade', rx, ry),
-  wood: (rx = 2, ry = 2) => photo('wood', rx, ry, '#f0d2a8'),
+  wood: (rx = 2, ry = 2) => photo('wood', rx, ry),
   tile: (rx = 2, ry = 2) => photo('tile', rx, ry),
   kitchen: (rx = 2, ry = 2) => photo('tile', rx, ry),
   concrete: (rx = 4, ry = 4) => photo('concrete', rx / 2, ry / 2),
