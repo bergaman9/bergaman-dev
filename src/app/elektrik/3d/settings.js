@@ -3,7 +3,7 @@ import { create } from 'zustand';
 /** Kalite ve ses tercihleri (iki simülasyon da paylaşır). */
 export const QUALITY = {
   low: { label: 'Düşük', dpr: [1, 1], shadow: 1024, ao: false, bloom: false },
-  med: { label: 'Orta', dpr: [1, 1.5], shadow: 2048, ao: true, bloom: false },
+  med: { label: 'Orta', dpr: [1, 1.5], shadow: 2048, ao: false, bloom: false },
   high: { label: 'Yüksek', dpr: [1, 2], shadow: 4096, ao: true, bloom: true },
 };
 const ORDER = ['low', 'med', 'high'];
