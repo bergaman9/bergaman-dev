@@ -19,6 +19,15 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Faz akımları, nötr akımı, faz dengesizliği, kolon kesiti ve gerilim düşümü; fazları tek tuşla dengeleme',
   },
   {
+    href: '/elektrik/sanayi-tesisi',
+    image: '/elektrik/gorsel/sanayi.webp',
+    alt: 'Trafo, ana pano, kompanzasyon panosu ve asenkron motorlarıyla sanayi tesisinin 3B görünüşü',
+    level: 'Rehber · Sanayi',
+    title: 'Sanayi Tesisi: Motor ve Reaktif Kompanzasyon',
+    spec: '400/230 V · trafo, ana pano, 6 kademeli kondansatör bankı, üç motor · motorlara, ana kesiciye ve röleye tıklayarak kullanılır',
+    calc: 'Güç üçgeni, cosφ, trafo yüklenmesi, motor kalkış akımı ve gerilim düşümü, reaktif ceza oranı',
+  },
+  {
     href: '/elektrik/tdp-tali-dagitim-panosu.html',
     image: '/elektrik/gorsel/tdp.webp',
     alt: 'Tali dağıtım ve aydınlatma panosunun 3B görünüşü',
