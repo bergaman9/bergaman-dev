@@ -77,6 +77,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/elektrik/tesisat-101.html',
+        destination: '/elektrik/konut-tesisati',
+        permanent: true,
+      },
+      {
         source: '/suggestions',
         destination: '/picks',
         permanent: true,

@@ -9,6 +9,8 @@ export default async function sitemap() {
     { path: '/about', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/portfolio', changeFrequency: 'weekly', priority: 0.9 },
     { path: '/elektrik', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/elektrik/konut-tesisati', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/elektrik/apartman-tesisati', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/blog', changeFrequency: 'weekly', priority: 0.9 },
     { path: '/picks', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/contact', changeFrequency: 'monthly', priority: 0.6 },

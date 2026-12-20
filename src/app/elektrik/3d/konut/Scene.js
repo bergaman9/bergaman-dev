@@ -1,0 +1,279 @@
+'use client';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { MathUtils } from 'three';
+import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground } from '../parts';
+import { TEX } from '../textures';
+import { useCameraTo } from '../Stage';
+import { useKonut, powered } from './store';
+import { VIEWS, PX, PY, PZ, DEVZ, mcbX } from './data';
+import { calcCircuit } from '../calc';
+
+const H = 2.6;
+const YC = { c1: 2.5, c2: 2.46, c3: 2.42, c4: 2.38, c5: 2.34 };
+const earthMat = (t) => ({ map: t });
+
+function Wall({ from, to, gaps = [] }) {
+  const ghost = useKonut((s) => s.ghost);
+  const horiz = from[1] === to[1];
+  const a = horiz ? from[0] : from[1], b = horiz ? to[0] : to[1];
+  const segs = [];
+  let cur = a;
+  [...gaps].sort((p, q) => p[0] - q[0]).forEach(([g0, g1]) => { segs.push([cur, g0, H, 0]); segs.push([g0, g1, H - 2.05, 2.05]); cur = g1; });
+  segs.push([cur, b, H, 0]);
+  return segs.filter(([s0, s1]) => s1 - s0 > 0.001).map(([s0, s1, h, y0], i) => {
+    const len = s1 - s0, mid = (s0 + s1) / 2;
+    return (
+      <Box key={i} size={horiz ? [len, h, 0.12] : [0.12, h, len]} position={horiz ? [mid, y0 + h / 2, from[1]] : [from[0], y0 + h / 2, mid]} color="#e7e2d6"
+        mat={{ roughness: 0.92, transparent: true, opacity: ghost ? 0.2 : 1, depthWrite: !ghost }} />
+    );
+  });
+}
+
+function Floors() {
+  const t = useMemo(() => ({ k: TEX.kitchen(1.75, 1.5), b: TEX.tile(1.75, 1.5), s: TEX.wood(2.2, 3) }), []);
+  const spec = [[-2.25, -1.5, 3.4, 2.9, t.k], [-2.25, 1.5, 3.4, 2.9, t.b], [1.75, 0, 4.4, 5.9, t.s]];
+  return (
+    <>
+      <Box size={[8.5, 0.16, 6.5]} position={[0, -0.08, 0]} color="#aaaca8" mat={{ map: TEX.concrete(4, 3), roughness: 0.95 }} />
+      {spec.map(([x, z, w, d, map], i) => (
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.004, z]} receiveShadow>
+          <planeGeometry args={[w, d]} />
+          <meshStandardMaterial map={map} roughness={0.5} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+function Furniture() {
+  return (
+    <>
+      <Box size={[0.62, 0.9, 3]} position={[-3.66, 0.45, -1.4]} color="#9aa89a" />
+      <Box size={[0.64, 0.04, 3.04]} position={[-3.66, 0.92, -1.4]} color="#f5f5f0" />
+      <Box size={[0.7, 1.7, 0.65]} position={[-1.3, 0.85, -2.6]} color="#f5f5f0" />
+      <Box size={[1, 0.42, 2.2]} position={[2.9, 0.21, 1.9]} color="#6f7f9a" />
+      <Box size={[1, 0.45, 0.2]} position={[3.35, 0.65, 1.9]} color="#6f7f9a" />
+      <Box size={[1.7, 0.5, 0.75]} position={[-2.7, 0.25, 2.55]} color="#f5f5f0" />
+      <Box size={[1.2, 0.04, 0.7]} position={[1.6, 0.4, 0.7]} color="#6f7f9a" />
+      <Box size={[1.2, 1, 0.14]} position={[2.6, 1.55, -3]} color="#a9d4f5" mat={{ transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.1 }} shadow={false} />
+    </>
+  );
+}
+
+function Lever({ on, trip, pos, w = 0.032, h = 0.03 }) {
+  return <Box size={[w, h, 0.02]} position={[pos[0], on ? pos[1] + 0.016 : trip ? pos[1] + 0.004 : pos[1] - 0.016, pos[2]]} color={trip ? '#ef4444' : on ? '#23272d' : '#8a8f96'} shadow={false} />;
+}
+
+function Panel() {
+  const s = useKonut();
+  const door = useRef();
+  const cur = useRef(0);
+  useFrame(() => {
+    cur.current += ((s.doorOpen ? 120 : 0) - cur.current) * 0.12;
+    if (door.current) door.current.rotation.y = -MathUtils.degToRad(cur.current);
+  });
+  const stripe = useMemo(() => TEX.earthStripe(), []);
+  const hint = s.setHint;
+  return (
+    <group>
+      <Box size={[0.62, 0.52, 0.11]} position={[PX, PY, PZ]} color="#e9ebe9" mat={{ roughness: 0.42, metalness: 0.3 }} />
+      <Box size={[0.58, 0.48, 0.02]} position={[PX, PY, PZ - 0.04]} color="#9aa29a" shadow={false} />
+      {[0.1, -0.1].map((o) => <Box key={o} size={[0.54, 0.03, 0.012]} position={[PX, PY + o, PZ - 0.02]} color="#cfd2d6" mat={{ metalness: 0.9, roughness: 0.3 }} shadow={false} />)}
+      <Box size={[0.5, 0.012, 0.012]} position={[PX, PY + 0.17, PZ]} color="#7a4a24" shadow={false} />
+      <Box size={[0.5, 0.012, 0.012]} position={[PX, PY + 0.19, PZ]} color="#2f6fd1" shadow={false} />
+      <Box size={[0.5, 0.014, 0.012]} position={[PX, PY - 0.2, PZ]} color="#fff" mat={earthMat(stripe)} shadow={false} />
+
+      {/* ana şalter */}
+      <group position={[PX - 0.2, PY - 0.1, DEVZ]}>
+        <Box size={[0.09, 0.1, 0.05]} position={[0, 0, 0]} color="#f3f3ef" />
+        <Lever on={s.mainOn} pos={[0, 0, 0.035]} />
+        <Tag position={[0, -0.022, 0.0262]}>{`${s.mainA} A\n2P`}</Tag>
+        <Hot position={[0, 0, 0.03]} onClick={s.clickMain} onHint={hint} hint={s.mainOn ? 'Ana şalter: kapatmak için tıklayın' : 'Ana şalter: açmak için tıklayın'}>
+          <mesh visible={false}><boxGeometry args={[0.1, 0.11, 0.08]} /></mesh>
+        </Hot>
+      </group>
+      {/* KAR */}
+      <group position={[PX - 0.1, PY - 0.1, DEVZ]}>
+        <Box size={[0.09, 0.1, 0.05]} color="#dadee3" />
+        <Lever on={s.karOn} trip={!s.karOn} pos={[-0.02, 0, 0.035]} />
+        <Box size={[0.022, 0.018, 0.012]} position={[0.025, 0.027, 0.03]} color="#ffd23f" mat={{ emissive: '#7a5a00', emissiveIntensity: 0.4 }} shadow={false} />
+        <Box size={[0.01, 0.01, 0.008]} position={[0.025, 0.012, 0.03]} color={s.karOn ? '#22c55e' : '#ef4444'} mat={{ emissive: s.karOn ? '#22c55e' : '#ef4444', emissiveIntensity: 2 }} shadow={false} />
+        <Tag position={[0, -0.022, 0.0262]}>{`30 mA\n${s.karA} A`}</Tag>
+        <Hot position={[-0.02, 0.016, 0.03]} onClick={s.resetKar} onHint={hint} hint={s.karOn ? 'KAR kolu (açık)' : 'KAR kolu: sıfırlamak için tıklayın'}>
+          <mesh visible={false}><boxGeometry args={[0.04, 0.05, 0.08]} /></mesh>
+        </Hot>
+        <Hot position={[0.025, 0.027, 0.03]} onClick={s.testKar} onHint={hint} hint="KAR TEST düğmesi: tıklayıp rölenin atmasını izleyin">
+          <mesh visible={false}><boxGeometry args={[0.035, 0.035, 0.08]} /></mesh>
+        </Hot>
+      </group>
+      {/* MCB */}
+      {s.circuits.map((c, i) => (
+        <group key={c.id} position={[mcbX(i), PY + 0.1, DEVZ]}>
+          <Box size={[0.045, 0.09, 0.05]} color="#f3f3ef" />
+          <Box size={[0.045, 0.012, 0.004]} position={[0, -0.037, 0.026]} color={c.color} shadow={false} />
+          <Lever on={s.mcbOn[i]} trip={s.tripped[i]} pos={[0, 0, 0.035]} w={0.02} h={0.028} />
+          <Tag position={[0, -0.012, 0.0262]} size={0.014}>{`${c.curve}${c.In}`}</Tag>
+          <Hot onClick={() => s.clickMcb(i)} onHint={hint} hint={`${c.tag} sigortası: ${s.mcbOn[i] ? 'kapatmak' : 'açmak'} için tıklayın`} position={[0, 0, 0.03]}>
+            <mesh visible={false}><boxGeometry args={[0.05, 0.1, 0.08]} /></mesh>
+          </Hot>
+        </group>
+      ))}
+      {/* iç kablolar */}
+      <Cable pts={[[0, 1.35, PZ], [0, 1.12, PZ], [PX - 0.25, 1.12, PZ], [PX - 0.25, PY - 0.14, DEVZ]]} color="#1f2328" />
+      <Cable pts={[[PX - 0.2, PY - 0.05, DEVZ + 0.02], [PX - 0.2, PY, DEVZ + 0.03], [PX - 0.1, PY, DEVZ + 0.03], [PX - 0.1, PY - 0.05, DEVZ + 0.02]]} r={0.005} color="#7a4a24" />
+      <Cable pts={[[PX - 0.1, PY - 0.05, DEVZ + 0.02], [PX - 0.1, PY + 0.17, DEVZ + 0.02], [PX - 0.06, PY + 0.17, DEVZ + 0.02]]} r={0.005} color="#7a4a24" />
+      <Cable pts={[[PX - 0.12, PY - 0.05, DEVZ + 0.02], [PX - 0.12, PY + 0.19, DEVZ + 0.02], [PX - 0.04, PY + 0.19, DEVZ + 0.02]]} r={0.005} color="#2f6fd1" />
+      {/* kapak */}
+      <group ref={door} position={[PX - 0.31, PY, PZ + 0.056]}>
+        <Box size={[0.62, 0.52, 0.012]} position={[0.31, 0, 0.006]} color="#e9ebe9" mat={{ roughness: 0.42, metalness: 0.3 }} />
+        <Box size={[0.04, 0.018, 0.012]} position={[0.55, 0, 0.018]} color="#23272d" shadow={false} />
+        <Tag position={[0.31, 0.2, 0.0125]} size={0.03}>DAİRE PANOSU</Tag>
+        <Hot position={[0.31, 0, 0.012]} onClick={s.toggleDoor} onHint={hint} hint={s.doorOpen ? 'Pano kapağı: kapatmak için tıklayın' : 'Pano kapağı: açmak için tıklayın'}>
+          <mesh visible={false}><boxGeometry args={[0.62, 0.52, 0.03]} /></mesh>
+        </Hot>
+      </group>
+      <Hot position={[PX, PY, PZ]} onClick={s.toggleDoor} onHint={hint} hint="Pano kapağı">
+        <mesh visible={false}><boxGeometry args={[0.62, 0.52, 0.11]} /></mesh>
+      </Hot>
+      {s.labels && (
+        <>
+          <Label position={[PX - 0.2, PY - 0.2, PZ + 0.05]}>Ana şalter</Label>
+          <Label position={[PX - 0.1, PY - 0.2, PZ + 0.05]}>KAR 30 mA</Label>
+          {s.circuits.map((c, i) => <Label key={c.id} position={[mcbX(i), PY + 0.2, PZ + 0.05]}>{c.tag}</Label>)}
+        </>
+      )}
+    </group>
+  );
+}
+
+function Service() {
+  const s = useKonut();
+  const hint = s.setHint;
+  const conc = useMemo(() => TEX.concrete(1, 3), []);
+  return (
+    <group>
+      <Hot onClick={() => s.show('service')} onHint={hint} hint="Şebeke girişi: bilgi için tıklayın">
+        <Cyl r={0.09} rb={0.13} h={5} position={[0, 2.5, -4.9]} color="#aaaca8" mat={{ map: conc, roughness: 0.95 }} seg={16} />
+        <Box size={[1.2, 0.07, 0.07]} position={[0, 4.7, -4.9]} color="#8a8d90" mat={{ metalness: 0.4 }} />
+      </Hot>
+      {[-0.5, 0, 0.5].map((x) => <Cyl key={x} r={0.03} h={0.1} position={[x, 4.78, -4.9]} color="#cfc9bd" mat={{ roughness: 0.3 }} seg={12} />)}
+      <Cable pts={[[0, 4.7, -4.9], [0, 4.2, -4.3], [0, 3.6, -3.4], [0, 3, -3], [0, 2.9, PZ], [0, 1.8, PZ]]} r={0.011} color="#1f2328" />
+      <Cable pts={[[-0.5, 4.78, -4.9], [-5, 4.4, -4.9]]} r={0.01} color="#1f2328" />
+      <Cable pts={[[0.5, 4.78, -4.9], [5, 4.4, -4.9]]} r={0.01} color="#1f2328" />
+      <Hot position={[0, 1.55, PZ]} onClick={() => s.show('meter')} onHint={hint} hint="Elektrik sayacı: bilgi için tıklayın">
+        <Box size={[0.3, 0.42, 0.12]} position={[0, 0, 0]} color="#d2d8dd" mat={{ metalness: 0.25, roughness: 0.45 }} />
+        <Box size={[0.2, 0.09, 0.01]} position={[0, 0.09, 0.065]} color="#a8f0b4" mat={{ emissive: '#2fbf56', emissiveIntensity: 1.2 }} shadow={false} />
+        <Box size={[0.23, 0.22, 0.004]} position={[0, -0.03, 0.063]} color="#aad6ff" mat={{ transparent: true, opacity: 0.35, roughness: 0.05 }} shadow={false} />
+        <Tag position={[0, -0.14, 0.07]} size={0.03} color="#fff">kWh</Tag>
+      </Hot>
+      {s.labels && (
+        <>
+          <Label position={[0, 5.1, -4.9]}>Şebeke 230 V</Label>
+          <Label position={[0, 1.95, PZ]}>Sayaç</Label>
+        </>
+      )}
+    </group>
+  );
+}
+
+function Circuits() {
+  const s = useKonut();
+  const hint = s.setHint;
+  const stripe = useMemo(() => TEX.earthStripe(), []);
+  const pass = (c) => calcCircuit(c, s.temp).pass;
+  const props = (c, i) => {
+    const pw = powered(s, i), sel = s.sel === c.id, col = pw ? (pass(c) ? c.color : '#ef4444') : '#44484c';
+    return {
+      color: col,
+      mat: { transparent: true, opacity: pw ? (sel ? 1 : 0.75) : 0.5, emissive: pw && sel ? col : '#000', emissiveIntensity: pw && sel ? 0.6 : 0 },
+      onClick: () => { s.select(c.id); s.show(c.id === 'c1' ? 'outlets' : 'cables'); },
+      onHint: hint, hint: `${c.tag} · ${c.name}: hesabı göstermek için tıklayın`,
+    };
+  };
+  const C = (k) => s.circuits[k];
+  const sock = (i, x, y, z, ry = 0) => (
+    <Hot key={`${i}-${x}-${y}-${z}`} position={[x, y, z]} rotation={[0, ry, 0]} onClick={() => { s.select(C(i).id); s.show('outlets'); }} onHint={hint} hint={`${C(i).tag} · ${C(i).name}: hesabı göstermek için tıklayın`}>
+      <Box size={[0.09, 0.09, 0.02]} color="#f5f5f0" />
+      <Cyl r={0.022} h={0.012} position={[0, 0, 0.012]} rotation={[Math.PI / 2, 0, 0]} color="#23272d" seg={16} />
+      <Box size={[0.012, 0.012, 0.012]} position={[-0.028, 0, 0.012]} color="#b87333" mat={{ metalness: 0.95, roughness: 0.3 }} shadow={false} />
+      <Box size={[0.012, 0.012, 0.012]} position={[0.028, 0, 0.012]} color="#b87333" mat={{ metalness: 0.95, roughness: 0.3 }} shadow={false} />
+    </Hot>
+  );
+  const drop = (i, x, yb, z) => <Cable pts={[[x, YC[C(i).id] ?? 2.4, z], [x, ((YC[C(i).id] ?? 2.4) + yb) / 2, z], [x, yb + 0.04, z]]} r={0.0075} {...props(C(i), i)} />;
+  const lampOn = powered(s, 0);
+  const lamps = [[1.2, -0.8], [2.8, -0.8], [2, 1.8], [-2.2, -1.5], [-2.2, 1.5]];
+  const mx = (i) => mcbX(i);
+  const cab = (i, pts) => <Cable pts={pts} {...props(C(i), i)} />;
+  return (
+    <group>
+      {lamps.map(([x, z], i) => (
+        <Hot key={i} position={[x, 2.52, z]} onClick={() => { s.select('c1'); s.show('outlets'); }} onHint={hint} hint="C1 · Aydınlatma: hesabı göstermek için tıklayın">
+          <Cyl r={0.17} h={0.05} color="#fff1c9" mat={{ emissive: lampOn ? '#ffd36a' : '#000', emissiveIntensity: lampOn ? 2.2 : 0 }} seg={28} />
+          <Cyl r={0.19} h={0.015} position={[0, 0.03, 0]} color="#f5f5f0" seg={28} />
+          {lampOn && <pointLight position={[0, -0.3, 0]} intensity={5} distance={6} decay={2} color="#ffe0b0" />}
+        </Hot>
+      ))}
+      {cab(0, [[mx(0), PY + 0.14, PZ], [mx(0), YC.c1, PZ], [1.2, YC.c1, PZ], [1.2, YC.c1, -0.8], [2.8, YC.c1, -0.8], [2.8, YC.c1, 0.5], [2, YC.c1, 1.8]])}
+      {cab(0, [[1.2, YC.c1, -0.8], [-0.5, YC.c1, -0.8], [-2.2, YC.c1, -1.5]])}
+      {cab(0, [[-2.2, YC.c1, -1.5], [-2.2, YC.c1, 0.2], [-2.2, YC.c1, 1.5]])}
+      {cab(1, [[mx(1), PY + 0.14, PZ], [mx(1), YC.c2, PZ], [3.84, YC.c2, PZ], [3.84, YC.c2, -1.2], [3.84, YC.c2, 1.5]])}
+      {sock(1, 2.6, 0.3, -2.93)}{drop(1, 2.6, 0.3, PZ)}
+      {sock(1, 3.93, 0.3, -1.2, -Math.PI / 2)}{drop(1, 3.84, 0.3, -1.2)}
+      {sock(1, 3.93, 0.3, 1.5, -Math.PI / 2)}{drop(1, 3.84, 0.3, 1.5)}
+      {cab(2, [[mx(2), PY + 0.14, PZ], [mx(2), YC.c3, PZ], [-3.6, YC.c3, PZ]])}
+      {[[-1.2, 0.5], [-2.4, 1.1], [-3.4, 1.1]].map(([x, y]) => <group key={x}>{sock(2, x, y, -2.93)}{drop(2, x, y, PZ)}</group>)}
+      {cab(3, [[mx(3), PY + 0.14, PZ], [mx(3), YC.c4, PZ], [-1.2, YC.c4, PZ], [-1.2, YC.c4, 0.8], [-3.84, YC.c4, 0.8], [-3.84, YC.c4, 2.2]])}
+      <Hot position={[-3.82, 1.85, 0.8]} onClick={() => { s.select('c4'); s.show('outlets'); }} onHint={hint} hint="C4 · Banyo ve termosifon: hesabı göstermek için tıklayın">
+        <Box size={[0.28, 0.5, 0.2]} color="#f5f5f0" />
+      </Hot>
+      {drop(3, -3.84, 1.62, 0.8)}
+      {sock(3, -3.93, 1.15, 2.2, Math.PI / 2)}{drop(3, -3.84, 1.15, 2.2)}
+      {cab(4, [[mx(4), PY + 0.14, PZ], [mx(4), YC.c5, PZ], [3.7, YC.c5, PZ], [3.7, YC.c5, -1.5], [3.78, 2.12, -1.5]])}
+      <Hot position={[3.84, 2.12, -1.5]} onClick={() => { s.select('c5'); s.show('outlets'); }} onHint={hint} hint="C5 · Klima: hesabı göstermek için tıklayın">
+        <Box size={[0.22, 0.3, 0.95]} color="#f5f5f0" />
+        <Box size={[0.04, 0.05, 0.8]} position={[-0.12, -0.12, 0]} color="#23272d" shadow={false} />
+      </Hot>
+      {/* topraklama */}
+      <Cable pts={[[PX - 0.2, PY - 0.2, PZ], [PX - 0.2, PY - 0.3, PZ], [PX - 0.2, 0.12, PZ], [PX - 0.2, 0.1, -3.2], [PX - 0.2, 0.1, -3.9], [PX - 0.2, -0.05, -3.9]]} r={0.009} color="#fff" mat={{ map: stripe }} />
+      <Hot position={[PX - 0.2, 0, -3.9]} onClick={() => s.show('earth')} onHint={hint} hint="Topraklama çubuğu: bilgi için tıklayın">
+        <Cyl r={0.022} h={1.7} position={[0, -0.85, 0]} color="#b87333" mat={{ metalness: 0.95, roughness: 0.3 }} seg={14} />
+        <Box size={[0.12, 0.05, 0.12]} position={[0, 0.02, 0]} color="#b87333" mat={{ metalness: 0.95, roughness: 0.3 }} />
+      </Hot>
+      {s.labels && <Label position={[PX - 0.2, -0.3, -3.9]}>Toprak çubuğu</Label>}
+    </group>
+  );
+}
+
+export default function KonutScene({ controlsRef }) {
+  const s = useKonut();
+  useCameraTo(controlsRef, VIEWS, s.view, s.nonce);
+  const asphalt = useMemo(() => TEX.asphalt(10, 1), []);
+  return (
+    <>
+      <Ground size={[60, 50]} />
+      <Floors />
+      <Wall from={[-4, -3]} to={[4, -3]} />
+      <Wall from={[-4, -3]} to={[-4, 3]} />
+      <Wall from={[4, -3]} to={[4, 3]} />
+      <Wall from={[-0.5, -3]} to={[-0.5, 3]} gaps={[[-1.6, -0.6], [1, 2]]} />
+      <Wall from={[-4, 0]} to={[-0.5, 0]} />
+      <Furniture />
+      <Service />
+      <Panel />
+      <Circuits />
+      {[[-7, -5, 1.2], [6.5, -5.5, 1], [-8.5, 1, 1.1], [8, 2.5, 1.3], [-6.5, 5, 0.9], [7, -1.5, 0.9], [-9, -3, 1.4]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 6.3]} receiveShadow>
+        <planeGeometry args={[40, 2.2]} />
+        <meshStandardMaterial map={asphalt} roughness={0.95} />
+      </mesh>
+      {s.labels && (
+        <>
+          <Label position={[2, 0.05, 2.4]} room>Salon</Label>
+          <Label position={[-2.2, 0.05, -2.4]} room>Mutfak</Label>
+          <Label position={[-2.2, 0.05, 2.4]} room>Banyo</Label>
+        </>
+      )}
+    </>
+  );
+}

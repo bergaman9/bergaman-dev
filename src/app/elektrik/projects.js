@@ -1,13 +1,22 @@
 // Elektrik portföyü projeleri. Her biri public/elektrik altında bağımsız bir 3B sayfadır.
 export const ELEKTRIK_PROJELERI = [
   {
-    href: '/elektrik/tesisat-101.html',
+    href: '/elektrik/konut-tesisati',
     image: '/elektrik/gorsel/t101.webp',
     alt: 'Tek fazlı bir dairenin kesit 3B modeli: sayaç, pano, kablolar, prizler ve topraklama',
-    level: 'Rehber · Temel',
-    title: 'Elektrik Tesisatı 101',
-    spec: 'Sayaç, ana şalter, 30 mA KAR, MCB, devreler, priz ve topraklama · panoya, şalterlere ve sigortalara tıklayarak kullanılır',
+    level: 'Rehber · Konut',
+    title: 'Konut Elektrik Tesisatı: Sayaçtan Prize',
+    spec: 'Tek faz · sayaç, ana şalter, 30 mA KAR, MCB, beş devre, priz ve topraklama · panoya, şalterlere ve sigortalara tıklayarak kullanılır',
     calc: 'Devre seçip yük, kesit, uzunluk ve sıcaklıkla Ib ≤ In ≤ Iz, gerilim düşümü, otomatik açma ve topraklama kontrolü',
+  },
+  {
+    href: '/elektrik/apartman-tesisati',
+    image: '/elektrik/gorsel/apartman.webp',
+    alt: 'Üç fazlı bir apartmanın trafo, sayaç panosu, kolon hattı ve altı daireyle 3B görünüşü',
+    level: 'Rehber · Apartman',
+    title: 'Apartman Elektrik Tesisatı: Üç Faz ve Kolon',
+    spec: '400/230 V · trafo, sayaç panosu, kolon hattı, altı daire · daire sigortalarına ve ana şaltere tıklayarak kullanılır',
+    calc: 'Faz akımları, nötr akımı, faz dengesizliği, kolon kesiti ve gerilim düşümü; fazları tek tuşla dengeleme',
   },
   {
     href: '/elektrik/tdp-tali-dagitim-panosu.html',
