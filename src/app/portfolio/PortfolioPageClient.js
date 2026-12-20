@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import Button from '../components/Button';
 import ProjectCard from '../components/ProjectCard';
 import PageHeader from '../components/PageHeader';
@@ -82,7 +83,7 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
       )}
 
       <section aria-labelledby="electrical-portfolio" className="mb-14">
-        <a
+        <Link
           href="/elektrik"
           className="group flex flex-col gap-4 rounded-xl border border-[#3e503e]/60 bg-[#1a2e1a]/30 p-6 transition-colors hover:border-[#e8c547]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547] sm:flex-row sm:items-center sm:justify-between"
         >
@@ -96,7 +97,7 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
             </div>
           </div>
           <span className="shrink-0 text-sm font-semibold text-[#e8c547] group-hover:underline">Projeleri incele</span>
-        </a>
+        </Link>
       </section>
 
       <section aria-labelledby="all-projects">
