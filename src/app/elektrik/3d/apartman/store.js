@@ -1,7 +1,8 @@
 import { create } from 'zustand';
+import { sfx } from '../audio';
 import { phaseLoads, fmt } from '../calc';
 
-export const PHASE_COL = { L1: '#8b5a2b', L2: '#1f2328', L3: '#9aa0a6' };
+export const PHASE_COL = { L1: '#d62828', L2: '#d9b81f', L3: '#2d5fd0' };
 export const FLATS0 = [
   { id: 0, name: 'Zemin üstü 1 · sol', P: 3200, phase: 'L1' },
   { id: 1, name: 'Zemin üstü 1 · sağ', P: 2400, phase: 'L2' },
@@ -49,9 +50,9 @@ export const useApt = create((set, get) => ({
   select: (id, openCalc = true) => set((s) => ({ sel: id, calcOpen: openCalc ? true : s.calcOpen })),
   patch: (id, p) => set((s) => ({ flats: s.flats.map((f) => (f.id === id ? { ...f, ...p } : f)) })),
   set: (p) => set(p),
-  clickMain: () => { const on = !get().mainOn; set({ mainOn: on }); get().show('ana'); get().say(on ? 'Bina ana şalteri açıldı.' : 'Bina ana şalteri kapandı: bütün daireler enerjisiz.', !on); },
+  clickMain: () => { sfx.click(); const on = !get().mainOn; set({ mainOn: on }); get().show('ana'); get().say(on ? 'Bina ana şalteri açıldı.' : 'Bina ana şalteri kapandı: bütün daireler enerjisiz.', !on); },
   clickFlat: (i) => {
-    const s = get(), on = !s.on[i];
+    const s = get(), on = !s.on[i]; sfx.click();
     set({ on: s.on.map((v, j) => (j === i ? on : v)), sel: i });
     get().say(`${s.flats[i].name} ${on ? 'enerjilendi' : 'sigortası kapatıldı: daire enerjisiz'}.`, !on);
   },

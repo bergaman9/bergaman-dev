@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { CIRCUITS0, INFO, STEPS } from './data';
 import { calcCircuit, fmt } from '../calc';
+import { sfx } from '../audio';
 
 let toastTimer;
 export const useKonut = create((set, get) => ({
@@ -29,7 +30,7 @@ export const useKonut = create((set, get) => ({
     get().show(st.key);
   },
   toggle: (k) => set((s) => ({ [k]: !s[k] })),
-  toggleDoor: () => set((s) => ({ doorOpen: !s.doorOpen })),
+  toggleDoor: () => { sfx.click(); set((s) => ({ doorOpen: !s.doorOpen })); },
 
   select: (id, openCalc = true) => set((s) => ({ sel: id, calcOpen: openCalc ? true : s.calcOpen })),
   setGlobal: (patch) => { set(patch); get().evaluate(); },
@@ -44,23 +45,24 @@ export const useKonut = create((set, get) => ({
       const r = calcCircuit(c, s.temp);
       if (s.mcbOn[i] && r.overload && s.mainOn && s.karOn) {
         set((st) => ({ mcbOn: st.mcbOn.map((v, j) => (j === i ? false : v)), tripped: st.tripped.map((v, j) => (j === i ? true : v)) }));
+        sfx.trip();
         get().say(`${c.tag} sigortası attı: yük akımı ${fmt(r.Ib)} A, sigorta ${c.In} A. Yükü azaltıp kolu tekrar açın.`, true);
       }
     });
   },
   clickMain: () => {
-    const on = !get().mainOn;
+    const on = !get().mainOn; sfx.click();
     set({ mainOn: on }); get().show('main');
     get().say(on ? 'Ana şalter açıldı: daire enerjilendi.' : 'Ana şalter kapatıldı: bütün daire enerjisiz.', !on);
   },
   testKar: () => {
     get().show('kar');
-    if (get().karOn) { set({ karOn: false }); get().say('KAR test düğmesine basıldı: röle attı, daire enerjisiz. Kola tıklayarak sıfırlayın.', true); }
+    if (get().karOn) { sfx.trip(); set({ karOn: false }); get().say('KAR test düğmesine basıldı: röle attı, daire enerjisiz. Kola tıklayarak sıfırlayın.', true); }
     else get().say('KAR zaten atmış durumda.', true);
   },
-  resetKar: () => { if (!get().karOn) { set({ karOn: true }); get().say('KAR sıfırlandı.'); } get().show('kar'); },
+  resetKar: () => { if (!get().karOn) { sfx.click(); set({ karOn: true }); get().say('KAR sıfırlandı.'); } get().show('kar'); },
   clickMcb: (i) => {
-    const s = get(), c = s.circuits[i], on = !s.mcbOn[i];
+    const s = get(), c = s.circuits[i], on = !s.mcbOn[i]; sfx.click();
     set({ mcbOn: s.mcbOn.map((v, j) => (j === i ? on : v)), tripped: s.tripped.map((v, j) => (j === i ? false : v)), sel: c.id });
     get().show('mcb');
     get().say(`${c.tag} sigortası ${on ? 'açıldı' : 'kapatıldı: ' + c.name.toLowerCase() + ' enerjisiz'}.`, !on);

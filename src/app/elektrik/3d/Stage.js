@@ -1,23 +1,27 @@
 'use client';
 import { Suspense, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { CameraControls, Environment, Lightformer, Sky, ContactShadows, AdaptiveDpr } from '@react-three/drei';
+import { CameraControls, Environment, Lightformer, Sky, ContactShadows, AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
 import { EffectComposer, Bloom, SMAA, ToneMapping, N8AO, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { ACESFilmicToneMapping, Vector3 } from 'three';
+import { QUALITY, useSettings } from './settings';
 
 /** Ortak 3B sahne kabuğu: gökyüzü, ışık, gölge, bloom ve kamera denetimi. */
 export default function Stage({ controlsRef, children, camera = [10, 8, 12], night = false }) {
+  const qk = useSettings((s) => s.quality);
+  const q = QUALITY[qk];
+  const fx = [q.ao && <N8AO key="ao" aoRadius={0.6} distanceFalloff={1} intensity={2} quality="low" halfRes />, q.bloom && <Bloom key="bl" intensity={0.5} luminanceThreshold={1.4} mipmapBlur />, <SMAA key="aa" />, <Vignette key="vg" eskil={false} offset={0.25} darkness={0.4} />, <ToneMapping key="tm" mode={ToneMappingMode.ACES_FILMIC} />].filter(Boolean);
   return (
     <Canvas
       shadows="soft"
-      dpr={[1, 2]}
+      dpr={q.dpr}
       camera={{ position: camera, fov: 36, near: 0.05, far: 400 }}
-      gl={{ antialias: false, toneMapping: ACESFilmicToneMapping, preserveDrawingBuffer: true }}
+      gl={{ antialias: false, toneMapping: ACESFilmicToneMapping, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
       className="!absolute inset-0"
     >
       <color attach="background" args={[night ? '#101826' : '#7fa8d4']} />
-      <fog attach="fog" args={[night ? '#101826' : '#a7c3de', 70, 220]} />
+      <fog attach="fog" args={[night ? '#101826' : '#a7c3de', 90, 260]} />
       <Sky distance={4500} sunPosition={night ? [-20, 2, -50] : [30, 22, 20]} turbidity={night ? 12 : 6} rayleigh={night ? 0.4 : 2.4} mieCoefficient={0.004} mieDirectionalG={0.8} />
       <Suspense fallback={null}>
         <Environment resolution={256} frames={1} background={false}>
@@ -28,11 +32,12 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
       </Suspense>
       <hemisphereLight args={['#cfe2ff', '#3a3d2c', 0.35]} />
       <directionalLight
+        key={`sun-${qk}`}
         castShadow
         position={[10, 14, 8]}
         intensity={2.6}
         color="#fff1d8"
-        shadow-mapSize={[4096, 4096]}
+        shadow-mapSize={[q.shadow, q.shadow]}
         shadow-camera-left={-16}
         shadow-camera-right={16}
         shadow-camera-top={16}
@@ -42,16 +47,11 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
         shadow-normalBias={0.03}
       />
       <CameraControls ref={controlsRef} makeDefault minDistance={0.3} maxDistance={40} maxPolarAngle={Math.PI * 0.49} smoothTime={0.35} />
+      <PerformanceMonitor onDecline={() => useSettings.getState().lower()} flipflops={2} />
       <AdaptiveDpr pixelated />
       <Suspense fallback={null}>{children}</Suspense>
       <ContactShadows position={[0, 0.01, 0]} opacity={0.35} scale={40} blur={2.4} far={6} />
-      <EffectComposer multisampling={0}>
-        <N8AO aoRadius={0.6} distanceFalloff={1} intensity={2.2} quality="medium" halfRes />
-        <Bloom intensity={0.5} luminanceThreshold={1.4} mipmapBlur />
-        <Vignette eskil={false} offset={0.25} darkness={0.45} />
-        <SMAA />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      </EffectComposer>
+      <EffectComposer key={`fx-${qk}`} multisampling={0}>{fx}</EffectComposer>
     </Canvas>
   );
 }

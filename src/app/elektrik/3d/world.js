@@ -4,10 +4,10 @@ import { Box, Cyl, Cable, Hot } from './parts';
 import { TEX, pbr } from './textures';
 
 /** Asfalt yol: kaldırım, bordür, şerit çizgileri. Yol x ekseni boyunca uzanır, z merkezli. */
-export function Street({ z = 0, length = 90, width = 7 }) {
+export function Street({ z = 0, length = 320, width = 7 }) {
   const asphalt = useMemo(() => TEX.asphalt(length / 4, width / 4), [length, width]);
   const walk = useMemo(() => TEX.pavement(length / 2, 1), [length]);
-  const dashes = Math.floor(length / 4);
+  const dashes = Math.floor(length / 5);
   return (
     <group position={[0, 0, z]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} receiveShadow>
@@ -22,7 +22,7 @@ export function Street({ z = 0, length = 90, width = 7 }) {
         </group>
       ))}
       {Array.from({ length: dashes }, (_, i) => (
-        <Box key={i} size={[2, 0.012, 0.14]} position={[-length / 2 + 2 + i * 4, 0.02, 0]} color="#efe9c9" shadow={false} />
+        <Box key={i} size={[2, 0.012, 0.14]} position={[-length / 2 + 2.5 + i * 5, 0.02, 0]} color="#efe9c9" shadow={false} />
       ))}
     </group>
   );
@@ -93,7 +93,7 @@ export function Fence({ from, to, h = 1.2 }) {
 export function PoleLine({ xs, z, h = 8, onPole, onHint }) {
   const conc = useMemo(() => TEX.concrete(1, 4), []);
   const offs = [-0.55, -0.18, 0.18, 0.55];
-  const cols = ['#23262a', '#23262a', '#23262a', '#3a4a8c'];
+  const cols = ['#d62828', '#d9b81f', '#2d5fd0', '#15181c']; // L1 kırmızı, L2 sarı, L3 mavi, nötr siyah
   return (
     <group>
       {xs.map((x) => (
@@ -109,3 +109,33 @@ export function PoleLine({ xs, z, h = 8, onPole, onHint }) {
     </group>
   );
 }
+
+/** Yol/kaldırım yüksekliği: karakterin ayağı kaldırıma gömülmesin diye. streets: [{z, width}] */
+export function makeGround(streets) {
+  return (x, z) => {
+    for (const st of streets) {
+      const d = Math.abs(z - st.z) - st.width / 2;
+      if (d > -0.001 && d < 0) return 0.012;
+      if (d >= 0 && d < 0.18) return 0.16;
+      if (d >= 0.18 && d < 2.58) return 0.14;
+    }
+    return 0;
+  };
+}
+
+/** İki ayrı çit parçası ve kapı direkleri: from-to arası kapı boşluğu bırakır. */
+export function GateFence({ from, to, gap = [-1, 1], h = 1.2 }) {
+  const horiz = from[1] === to[1];
+  const a = horiz ? from[0] : from[1], b = horiz ? to[0] : to[1], c = horiz ? from[1] : from[0];
+  const pt = (v) => (horiz ? [v, c] : [c, v]);
+  return (
+    <group>
+      <Fence from={pt(a)} to={pt(gap[0])} h={h} />
+      <Fence from={pt(gap[1])} to={pt(b)} h={h} />
+      {gap.map((g) => <Box key={g} size={[0.14, h + 0.35, 0.14]} position={[pt(g)[0], (h + 0.35) / 2, pt(g)[1]]} color="#8d9096" mat={{ roughness: 0.8 }} />)}
+    </group>
+  );
+}
+
+/** Dikdörtgen engel: merkez + boyut. */
+export const obs = (cx, cz, w, d) => ({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2 });

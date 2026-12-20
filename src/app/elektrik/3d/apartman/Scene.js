@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { Box, Cyl, Cable, Hot, Label, Tree, Ground, Tag } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
-import { Street, Lamp, Car, carColor, Block, Fence, PoleLine } from '../world';
+import { Street, Lamp, Car, carColor, Block, Fence, PoleLine, makeGround, obs } from '../world';
 import Walker from '../Walker';
 import { useApt, VIEWS, PHASE_COL } from './store';
 
@@ -135,13 +135,14 @@ function Flats() {
 function Riser() {
   const s = useApt();
   const on = s.mainOn;
+  const stripe = useMemo(() => TEX.earthStripe(), []);
   const col = (c) => ({ color: c, mat: { transparent: true, opacity: on ? 1 : 0.4 } });
   const T = FH * FLOORS;
   return (
     <group>
       {Object.entries(PHASE_COL).map(([ph, c], i) => <Cable key={ph} pts={[[-0.15 + i * 0.1, 1.9, -2.3], [-0.15 + i * 0.1, T - 0.3, -2.3]]} r={0.04} {...col(c)} onClick={() => s.show('kolon')} onHint={s.setHint} hint={`Kolon hattı ${ph}: bilgi için tıklayın`} />)}
-      <Cable pts={[[0.25, 1.9, -2.3], [0.25, T - 0.3, -2.3]]} r={0.04} {...col('#3b82f6')} />
-      <Cable pts={[[0.35, 1.9, -2.3], [0.35, T - 0.3, -2.3]]} r={0.025} {...col('#d4c83a')} />
+      <Cable pts={[[0.25, 1.9, -2.3], [0.25, T - 0.3, -2.3]]} r={0.04} {...col('#15181c')} />
+      <Cable pts={[[0.35, 1.9, -2.3], [0.35, T - 0.3, -2.3]]} r={0.025} color="#fff" mat={{ map: stripe }} />
       {[1, 2, 3].map((f) => <Box key={f} size={[0.7, 0.5, 0.15]} position={[0.1, f * FH + 0.8, -2.3]} color="#d2d8dd" mat={{ metalness: 0.3 }} />)}
       {/* kat besleme: kolondan daireye faz kablosu */}
       {s.flats.map((f, i) => {
@@ -204,7 +205,7 @@ function Grid() {
       {Object.entries(PHASE_COL).map(([ph, c], i) => (
         <Cable key={ph} pts={[[-6.4 + (i - 1) * 0.5, 2.7, -1], [-5, 3, -3], [-3, 2.4, -3.2], [-0.4 + i * 0.1, 1.9, -2.3]]} r={0.02} color={c} mat={mat} />
       ))}
-      <Cable pts={[[-6.4, 0.5, -0.3], [-6.4, 0.05, 0.5], [-4, 0.05, 0.5], [-4, 0.05, -2.2], [0.1, 0.05, -2.2], [0.35, 1.9, -2.2]]} r={0.02} color="#3b82f6" mat={mat} />
+      <Cable pts={[[-6.4, 0.5, -0.3], [-6.4, 0.05, 0.5], [-4, 0.05, 0.5], [-4, 0.05, -2.2], [0.1, 0.05, -2.2], [0.35, 1.9, -2.2]]} r={0.02} color="#15181c" mat={mat} />
       {s.labels && <Label position={[-6.4, 3.2, -1]} near={18}>Trafo 400/230 V</Label>}
     </group>
   );
@@ -231,7 +232,9 @@ function Neighborhood() {
   );
 }
 
+const GROUND = makeGround([{ z: -14, width: 7 }, { z: 13, width: 7 }]);
 const OBST = [
+  ...[[-14, 11.2], [-2, 11.2], [9, 11.2], [4, 14.8], [-20, 14.8], [20, 14.8]].map(([x, z]) => obs(x, z, 4.4, 1.9)),
   { x0: -4.4, x1: 4.4, z0: -2.7, z1: 3.8 }, { x0: -20.6, x1: -11.4, z0: -3, z1: 3 }, { x0: 11.4, x1: 20.6, z0: -3, z1: 3 },
   { x0: -19, x1: -9, z0: 21.5, z1: 28.5 }, { x0: 11.5, x1: 20.5, z0: 21.5, z1: 28.5 }, { x0: -36, x1: -28, z0: 0, z1: 6 },
   { x0: -8.6, x1: 8.6, z0: -8.1, z1: -7.9 }, { x0: -8.6, x1: -8.4, z0: -8, z1: 8 }, { x0: 8.4, x1: 8.6, z0: -8, z1: 8 },
@@ -243,14 +246,14 @@ export default function AptScene({ controlsRef }) {
   return (
     <>
       <AnchorTracker anchor={s.info?.a} />
-      <Ground size={[160, 120]} />
+      <Ground size={[640, 640]} />
       <Building />
       <Flats />
       <Riser />
       <MeterRoom />
       <Grid />
       <Neighborhood />
-      <Walker active={s.walk} controlsRef={controlsRef} start={[0, 0, 13]} obstacles={OBST} onExit={() => useApt.setState({ walk: false })} />
+      <Walker active={s.walk} controlsRef={controlsRef} start={[0, 0, 13]} obstacles={OBST} ground={GROUND} onExit={() => useApt.setState({ walk: false })} />
     </>
   );
 }

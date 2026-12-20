@@ -1,6 +1,6 @@
 'use client';
-import { ChevronLeft, ChevronRight, Camera, Footprints } from 'lucide-react';
-import { HudButton, Panel, SelectField, SliderField, Row, InfoCard, Toast } from '../ui';
+import Dock from '../Dock';
+import { Panel, SelectField, SliderField, Row, InfoCard, Toast } from '../ui';
 import { calcCircuit, fmt, K_TEMP, U0 } from '../calc';
 import { useKonut } from './store';
 import { STEPS } from './data';
@@ -48,33 +48,28 @@ function CalcCard() {
 
 export default function Hud({ shot }) {
   const s = useKonut();
-  const st = s.step >= 0 ? STEPS[s.step] : null;
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
-      <Panel className="pointer-events-auto absolute left-3 top-3 px-4 py-2.5">
-        <h1 className="text-base font-bold text-white">Konut Elektrik Tesisatı</h1>
-        <p className="text-xs text-gray-400">Sayaçtan prize · tek fazlı daire. Modele tıklayarak kullanın.</p>
+      <Panel className="pointer-events-auto absolute left-3 top-3 flex items-center gap-3 rounded-2xl px-4 py-2.5">
+        <span className="size-2.5 rounded-full bg-[#e8c547] shadow-[0_0_10px_#e8c547]" />
+        <div className="leading-tight">
+          <h1 className="text-sm font-bold text-white">Konut Elektrik Tesisatı</h1>
+          <p className="hidden text-xs text-gray-400 sm:block">Sayaçtan prize · tek fazlı daire · tıklayarak kullanın</p>
+        </div>
       </Panel>
       <InfoCard info={s.info} onClose={s.closeInfo} />
       <Toast toast={s.toast} />
       {s.hint && <Panel className="absolute bottom-[5.5rem] right-3 px-3 py-1.5 text-xs font-semibold">{s.hint}</Panel>}
       {s.calcOpen && <CalcCard />}
       {s.walk && <Panel className="absolute left-1/2 top-3 -translate-x-1/2 px-4 py-2 text-xs font-semibold">WASD veya oklar: yürü · Shift: koş · sürükle: etrafa bak · Esc: çık</Panel>}
-      <div className="pointer-events-auto absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-center gap-2">
-        <Panel className="flex items-center gap-1 p-1">
-          <HudButton aria-label="Önceki adım" onClick={() => s.goStep(s.step < 0 ? STEPS.length - 1 : s.step - 1)}><ChevronLeft size={16} /></HudButton>
-          <span className="min-w-28 px-2 text-center text-sm font-bold">{st ? `${s.step + 1}/${STEPS.length} · ${st.t}` : 'Adım adım'}</span>
-          <HudButton aria-label="Sonraki adım" onClick={() => s.goStep(s.step + 1)}><ChevronRight size={16} /></HudButton>
-        </Panel>
-        <Panel className="flex flex-wrap items-center justify-center gap-1 p-1">
-          {VIEWS.map(([k, t]) => <HudButton key={k} active={s.view === k} onClick={() => { if (k === 'pano') useKonut.setState({ doorOpen: true }); s.goTo(k); }}>{t}</HudButton>)}
-          <HudButton active={s.ghost} onClick={() => s.toggle('ghost')}>Duvar saydam</HudButton>
-          <HudButton active={s.labels} onClick={() => s.toggle('labels')}>Etiket</HudButton>
-          <HudButton active={s.calcOpen} onClick={() => s.toggle('calcOpen')}>Hesap</HudButton>
-          <HudButton active={s.walk} onClick={() => s.toggle('walk')}><span className="flex items-center gap-1.5"><Footprints size={15} /> Gez</span></HudButton>
-          <HudButton aria-label="Ekran görüntüsü" onClick={shot}><Camera size={16} /></HudButton>
-        </Panel>
-      </div>
+      <Dock
+        steps={STEPS} step={s.step} onStep={s.goStep}
+        views={VIEWS} view={s.view} onView={s.goTo}
+        xray={s.ghost} onXray={() => s.toggle('ghost')}
+        labels={s.labels} onLabels={() => s.toggle('labels')}
+        calc={s.calcOpen} onCalc={() => s.toggle('calcOpen')}
+        walk={s.walk} onWalk={() => s.toggle('walk')} shot={shot}
+      />
     </div>
   );
 }

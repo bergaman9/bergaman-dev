@@ -5,7 +5,7 @@ import { MathUtils } from 'three';
 import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground, Prop, Round } from '../parts';
 import { TEX, pbr } from '../textures';
 import { useCameraTo, AnchorTracker } from '../Stage';
-import { Street, Lamp, Car, carColor, Block, Fence, PoleLine } from '../world';
+import { Street, Lamp, Car, carColor, Block, Fence, GateFence, PoleLine, makeGround, obs } from '../world';
 import Walker from '../Walker';
 import { useKonut, powered } from './store';
 import { VIEWS, PX, PY, PZ, DEVZ, mcbX } from './data';
@@ -13,7 +13,6 @@ import { calcCircuit } from '../calc';
 
 const H = 2.6;
 const YC = { c1: 2.5, c2: 2.46, c3: 2.42, c4: 2.38, c5: 2.34 };
-const earthMat = (t) => ({ map: t });
 
 function Wall({ from, to, gaps = [] }) {
   const ghost = useKonut((s) => s.ghost);
@@ -94,6 +93,17 @@ function Lever({ on, trip, pos, w = 0.032, h = 0.03 }) {
   return <Box size={[w, h, 0.02]} position={[pos[0], on ? pos[1] + 0.016 : trip ? pos[1] + 0.004 : pos[1] - 0.016, pos[2]]} color={trip ? '#ef4444' : on ? '#23272d' : '#8a8f96'} shadow={false} />;
 }
 
+function TermBar({ pos, n, base, stripe, w = 0.2 }) {
+  return (
+    <group position={pos}>
+      <Box size={[w, 0.022, 0.026]} color={base ?? '#fff'} mat={base ? { roughness: 0.5 } : { map: stripe }} shadow={false} />
+      {Array.from({ length: n }).map((_, k) => (
+        <Cyl key={k} r={0.006} h={0.004} position={[-w / 2 + 0.02 + k * ((w - 0.04) / Math.max(1, n - 1)), 0, 0.015]} rotation={[Math.PI / 2, 0, 0]} color="#b87333" mat={{ metalness: 0.95, roughness: 0.3 }} seg={8} />
+      ))}
+    </group>
+  );
+}
+
 function Panel() {
   const s = useKonut();
   const door = useRef();
@@ -106,12 +116,27 @@ function Panel() {
   const hint = s.setHint;
   return (
     <group>
-      <Box size={[0.62, 0.52, 0.11]} position={[PX, PY, PZ]} color="#e9ebe9" mat={{ roughness: 0.42, metalness: 0.3 }} />
-      <Box size={[0.58, 0.48, 0.02]} position={[PX, PY, PZ - 0.04]} color="#9aa29a" shadow={false} />
-      {[0.1, -0.1].map((o) => <Box key={o} size={[0.54, 0.03, 0.012]} position={[PX, PY + o, PZ - 0.02]} color="#cfd2d6" mat={{ metalness: 0.9, roughness: 0.3 }} shadow={false} />)}
-      <Box size={[0.5, 0.012, 0.012]} position={[PX, PY + 0.17, PZ]} color="#7a4a24" shadow={false} />
-      <Box size={[0.5, 0.012, 0.012]} position={[PX, PY + 0.19, PZ]} color="#2f6fd1" shadow={false} />
-      <Box size={[0.5, 0.014, 0.012]} position={[PX, PY - 0.2, PZ]} color="#fff" mat={earthMat(stripe)} shadow={false} />
+      {/* içi boş pano gövdesi: dört yan, arka levha, montaj plakası, flanş */}
+      <Box size={[0.62, 0.016, 0.11]} position={[PX, PY + 0.252, PZ]} color="#e9ebe9" mat={{ roughness: 0.4 }} />
+      <Box size={[0.62, 0.016, 0.11]} position={[PX, PY - 0.252, PZ]} color="#e9ebe9" mat={{ roughness: 0.4 }} />
+      <Box size={[0.016, 0.52, 0.11]} position={[PX - 0.302, PY, PZ]} color="#e9ebe9" mat={{ roughness: 0.4 }} />
+      <Box size={[0.016, 0.52, 0.11]} position={[PX + 0.302, PY, PZ]} color="#e9ebe9" mat={{ roughness: 0.4 }} />
+      <Box size={[0.6, 0.5, 0.01]} position={[PX, PY, PZ - 0.05]} color="#2a2e33" shadow={false} />
+      <Box size={[0.56, 0.46, 0.006]} position={[PX, PY, PZ - 0.04]} color="#c9ccd0" mat={{ metalness: 0.7, roughness: 0.35 }} shadow={false} />
+      {[0.1, -0.1].map((o) => <Box key={o} size={[0.54, 0.035, 0.008]} position={[PX, PY + o, PZ - 0.002]} color="#cfd2d6" mat={{ metalness: 0.9, roughness: 0.3 }} shadow={false} />)}
+      {/* kablo kanalları (üst ve alt) */}
+      {[0.225, -0.232].map((o) => (
+        <group key={o}>
+          <Box size={[0.52, 0.032, 0.04]} position={[PX, PY + o, PZ - 0.005]} color="#7d8590" shadow={false} />
+          {Array.from({ length: 13 }).map((_, k) => <Box key={k} size={[0.006, 0.02, 0.002]} position={[PX - 0.24 + k * 0.04, PY + o, PZ + 0.017]} color="#2d3238" shadow={false} />)}
+        </group>
+      ))}
+      {/* klemens barası: faz (kırmızı), nötr (siyah), toprak (sarı-yeşil) */}
+      <TermBar pos={[PX + 0.16, PY + 0.18, PZ + 0.02]} n={5} base="#d62828" />
+      <TermBar pos={[PX + 0.16, PY + 0.14, PZ + 0.02]} n={5} base="#111418" />
+      <TermBar pos={[PX + 0.15, PY - 0.2, PZ + 0.02]} n={6} base={null} stripe={stripe} />
+      {/* faz tarağı (busbar) ve cihaz uçları */}
+      <Box size={[0.32, 0.01, 0.01]} position={[PX - 0.045, PY + 0.158, DEVZ + 0.02]} color="#c33" mat={{ metalness: 0.5, roughness: 0.4 }} shadow={false} />
 
       {/* ana şalter */}
       <group position={[PX - 0.2, PY - 0.1, DEVZ]}>
@@ -149,10 +174,10 @@ function Panel() {
         </group>
       ))}
       {/* iç kablolar */}
-      <Cable pts={[[0, 1.35, PZ], [0, 1.12, PZ], [PX - 0.25, 1.12, PZ], [PX - 0.25, PY - 0.14, DEVZ]]} color="#1f2328" />
-      <Cable pts={[[PX - 0.2, PY - 0.05, DEVZ + 0.02], [PX - 0.2, PY, DEVZ + 0.03], [PX - 0.1, PY, DEVZ + 0.03], [PX - 0.1, PY - 0.05, DEVZ + 0.02]]} r={0.005} color="#7a4a24" />
-      <Cable pts={[[PX - 0.1, PY - 0.05, DEVZ + 0.02], [PX - 0.1, PY + 0.17, DEVZ + 0.02], [PX - 0.06, PY + 0.17, DEVZ + 0.02]]} r={0.005} color="#7a4a24" />
-      <Cable pts={[[PX - 0.12, PY - 0.05, DEVZ + 0.02], [PX - 0.12, PY + 0.19, DEVZ + 0.02], [PX - 0.04, PY + 0.19, DEVZ + 0.02]]} r={0.005} color="#2f6fd1" />
+      <Cable pts={[[0, 1.35, PZ], [0, 1.12, PZ], [PX - 0.25, 1.12, PZ], [PX - 0.25, PY - 0.14, DEVZ]]} color="#d62828" />
+      <Cable pts={[[PX - 0.2, PY - 0.05, DEVZ + 0.02], [PX - 0.2, PY, DEVZ + 0.03], [PX - 0.1, PY, DEVZ + 0.03], [PX - 0.1, PY - 0.05, DEVZ + 0.02]]} r={0.005} color="#d62828" />
+      <Cable pts={[[PX - 0.1, PY - 0.05, DEVZ + 0.02], [PX - 0.1, PY + 0.17, DEVZ + 0.02], [PX - 0.06, PY + 0.17, DEVZ + 0.02]]} r={0.005} color="#d62828" />
+      <Cable pts={[[PX - 0.12, PY - 0.05, DEVZ + 0.02], [PX - 0.12, PY + 0.19, DEVZ + 0.02], [PX - 0.04, PY + 0.19, DEVZ + 0.02]]} r={0.005} color="#15181c" />
       {/* kapak */}
       <group ref={door} position={[PX - 0.31, PY, PZ + 0.056]}>
         <Box size={[0.62, 0.52, 0.012]} position={[0.31, 0, 0.006]} color="#e9ebe9" mat={{ roughness: 0.42, metalness: 0.3 }} />
@@ -182,8 +207,8 @@ function Service() {
     <group>
       <PoleLine xs={[-24, -12, 0, 12, 24]} z={SZ} h={8} onPole={() => s.show('service')} onHint={hint} />
       {/* abone hattı: direkten sayaca faz + nötr */}
-      <Cable pts={[[-0.06, 7.7, SZ], [-0.05, 6.2, -6.5], [-0.04, 4.2, -4.4], [-0.03, 3.0, PZ], [-0.03, 1.8, PZ]]} r={0.011} color="#23262a" />
-      <Cable pts={[[0.06, 7.7, SZ], [0.05, 6.2, -6.5], [0.04, 4.2, -4.4], [0.03, 3.0, PZ], [0.03, 1.8, PZ]]} r={0.011} color="#3a4a8c" />
+      <Cable pts={[[-0.06, 7.7, SZ], [-0.05, 6.2, -6.5], [-0.04, 4.2, -4.4], [-0.03, 3.0, PZ], [-0.03, 1.8, PZ]]} r={0.011} color="#d62828" />
+      <Cable pts={[[0.06, 7.7, SZ], [0.05, 6.2, -6.5], [0.04, 4.2, -4.4], [0.03, 3.0, PZ], [0.03, 1.8, PZ]]} r={0.011} color="#15181c" />
       <Hot position={[0, 1.55, PZ]} onClick={() => s.show('meter')} onHint={hint} hint="Elektrik sayacı: bilgi için tıklayın">
         <Box size={[0.3, 0.42, 0.12]} position={[0, 0, 0]} color="#d2d8dd" mat={{ metalness: 0.25, roughness: 0.45 }} />
         <Box size={[0.2, 0.09, 0.01]} position={[0, 0.09, 0.065]} color="#a8f0b4" mat={{ emissive: '#2fbf56', emissiveIntensity: 1.2 }} shadow={false} />
@@ -206,7 +231,7 @@ function Neighborhood() {
       <Street z={-13} width={7} />
       <Street z={13} width={7} />
       {/* parsel çitleri */}
-      <Fence from={[-9, -7]} to={[9, -7]} /><Fence from={[-9, 7]} to={[9, 7]} />
+      <Fence from={[-9, -7]} to={[9, -7]} /><GateFence from={[-9, 7]} to={[9, 7]} gap={[-1.2, 1.2]} />
       <Fence from={[-9, -7]} to={[-9, 7]} /><Fence from={[9, -7]} to={[9, 7]} />
       {/* komşu evler */}
       <Block position={[-17, 0, 0]} size={[7, 3, 6]} floors={1} seed={1} />
@@ -224,9 +249,21 @@ function Neighborhood() {
   );
 }
 
+const GROUND = makeGround([{ z: -13, width: 7 }, { z: 13, width: 7 }]);
+const CARS = [[-14, 10.8], [-3, 10.8], [10, 10.8], [4, 15.2], [-18, 15.2], [-8, -10.8], [14, -15.2]];
 const OBST = [
-  { x0: -4.1, x1: 4.1, z0: -3.1, z1: 3.1 }, { x0: -20.5, x1: -13.5, z0: -3, z1: 3 }, { x0: 14, x1: 22, z0: -4.3, z1: 2.3 },
-  { x0: -9.2, x1: 9.2, z0: -7.1, z1: -6.9 }, { x0: -9.2, x1: 9.2, z0: 6.9, z1: 7.1 }, { x0: -9.1, x1: -8.9, z0: -7, z1: 7 }, { x0: 8.9, x1: 9.1, z0: -7, z1: 7 },
+  // ev duvarları (güney yüzü açık; kapı boşlukları serbest)
+  obs(0, -3, 8.12, 0.14), obs(-4, 0, 0.14, 6.12), obs(4, 0, 0.14, 6.12),
+  obs(-0.5, -2.3, 0.14, 1.4), obs(-0.5, 0.2, 0.14, 1.6), obs(-0.5, 2.5, 0.14, 1.0), obs(-2.25, 0, 3.5, 0.14),
+  // mobilya
+  obs(0.85, 0.2, 0.95, 2.0), obs(2.0, 0.2, 1.0, 0.8), obs(3.65, 0.2, 0.5, 1.2), obs(-3.66, -1.4, 0.7, 2.9), obs(-1.3, -2.6, 0.75, 0.75),
+  obs(-2.2, -1.0, 1.2, 1.0), obs(-3.0, 2.55, 1.75, 0.8),
+  // komşu evler
+  { x0: -20.5, x1: -13.5, z0: -3, z1: 3 }, { x0: 14, x1: 22, z0: -4.3, z1: 2.3 }, { x0: -21.5, x1: -12.5, z0: -27.5, z1: -20.5 },
+  { x0: 12, x1: 20, z0: 20.5, z1: 27.5 }, { x0: -18, x1: -10, z0: 20.5, z1: 27.5 },
+  // parsel çiti (güneyde kapı var)
+  obs(0, -7, 18.2, 0.2), obs(-5.1, 7, 7.8, 0.2), obs(5.1, 7, 7.8, 0.2), obs(-9, 0, 0.2, 14), obs(9, 0, 0.2, 14),
+  ...CARS.map(([x, z]) => obs(x, z, 4.4, 1.9)),
 ];
 
 function Circuits() {
@@ -235,10 +272,10 @@ function Circuits() {
   const stripe = useMemo(() => TEX.earthStripe(), []);
   const pass = (c) => calcCircuit(c, s.temp).pass;
   const props = (c, i) => {
-    const pw = powered(s, i), sel = s.sel === c.id, col = pw ? (pass(c) ? c.color : '#ef4444') : '#44484c';
+    const pw = powered(s, i), sel = s.sel === c.id, col = pw ? (pass(c) ? '#d62828' : '#ff9f1c') : '#4a4d52';
     return {
       color: col,
-      mat: { transparent: true, opacity: pw ? (sel ? 1 : 0.75) : 0.5, emissive: pw && sel ? col : '#000', emissiveIntensity: pw && sel ? 0.6 : 0 },
+      mat: { transparent: true, opacity: pw ? (sel ? 1 : 0.75) : 0.5, emissive: pw && sel ? '#ffffff' : '#000', emissiveIntensity: pw && sel ? 0.5 : 0 },
       onClick: () => { s.select(c.id); s.show(c.id === 'c1' ? 'outlets' : 'cables'); },
       onHint: hint, hint: `${c.tag} · ${c.name}: hesabı göstermek için tıklayın`,
     };
@@ -252,11 +289,25 @@ function Circuits() {
       <Box size={[0.012, 0.012, 0.012]} position={[0.028, 0, 0.012]} color="#b87333" mat={{ metalness: 0.95, roughness: 0.3 }} shadow={false} />
     </Hot>
   );
-  const drop = (i, x, yb, z) => <Cable pts={[[x, YC[C(i).id] ?? 2.4, z], [x, ((YC[C(i).id] ?? 2.4) + yb) / 2, z], [x, yb + 0.04, z]]} r={0.0075} {...props(C(i), i)} />;
+  const xr = s.ghost;
+  /** Röntgen: kablonun etrafındaki turuncu oluklu boru (sıva altı) */
+  const conduit = (pts, r) => xr && <Cable pts={pts} r={r} color="#ee7d1a" mat={{ transparent: true, opacity: 0.4, roughness: 0.7, depthWrite: false }} />;
+  /** Röntgen: buat (bağlantı kutusu) */
+  const buat = (x, y, z, key) => xr && <Box key={key} size={[0.08, 0.08, 0.05]} position={[x, y, z]} color="#b9c0c7" mat={{ transparent: true, opacity: 0.8 }} shadow={false} />;
+  const drop = (i, x, yb, z) => {
+    const pts = [[x, YC[C(i).id] ?? 2.4, z], [x, ((YC[C(i).id] ?? 2.4) + yb) / 2, z], [x, yb + 0.04, z]];
+    return <group key={`d${i}${x}${yb}${z}`}>{conduit(pts, 0.014)}<Cable pts={pts} r={0.0075} {...props(C(i), i)} />{buat(x, yb, z)}</group>;
+  };
   const lampOn = powered(s, 0);
   const lamps = [[1.2, -0.8], [2.8, -0.8], [2, 1.8], [-2.2, -1.5], [-2.2, 1.5]];
   const mx = (i) => mcbX(i);
-  const cab = (i, pts) => <Cable pts={pts} {...props(C(i), i)} />;
+  const cab = (i, pts) => (
+    <group>
+      {conduit(pts, 0.017)}
+      <Cable pts={pts} {...props(C(i), i)} />
+      {pts.slice(1, -1).map((p, k) => buat(p[0], p[1], p[2], k))}
+    </group>
+  );
   return (
     <group>
       {lamps.map(([x, z], i) => (
@@ -303,7 +354,7 @@ export default function KonutScene({ controlsRef }) {
     return (
     <>
       <AnchorTracker anchor={s.info?.a} />
-      <Ground size={[140, 110]} />
+      <Ground size={[640, 640]} />
       <Floors />
       <Wall from={[-4, -3]} to={[4, -3]} />
       <Wall from={[-4, -3]} to={[-4, 3]} />
@@ -315,7 +366,7 @@ export default function KonutScene({ controlsRef }) {
       <Panel />
       <Circuits />
       <Neighborhood />
-      <Walker active={s.walk} controlsRef={controlsRef} start={[0, 0, 10.4]} obstacles={OBST} onExit={() => useKonut.setState({ walk: false })} />
+      <Walker active={s.walk} controlsRef={controlsRef} start={[0, 0, 10.4]} obstacles={OBST} ground={GROUND} onExit={() => useKonut.setState({ walk: false })} />
       {s.labels && (
         <>
           <Label position={[2, 0.05, 2.4]} room near={26}>Salon</Label>

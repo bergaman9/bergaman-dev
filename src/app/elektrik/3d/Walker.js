@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils } from 'three';
+import { sfx } from './audio';
 
 const keys = new Set();
 const norm = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -11,7 +12,7 @@ const norm = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
  * Üçüncü şahıs yürüyüş: WASD/oklar, Shift koşar, sürükleyerek bakış, Esc çıkar.
  * obstacles: [{x0,x1,z0,z1}] dikdörtgen engeller.
  */
-export default function Walker({ active, controlsRef, start = [0, 0, 10], obstacles = [], bounds = 40, onExit }) {
+export default function Walker({ active, controlsRef, start = [0, 0, 10], obstacles = [], bounds = 55, ground = () => 0, onExit }) {
   const { gl } = useThree();
   const root = useRef(), model = useRef();
   const { scene, animations } = useGLTF('/elektrik/models/Xbot.glb');
@@ -21,7 +22,7 @@ export default function Walker({ active, controlsRef, start = [0, 0, 10], obstac
     scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     actions.idle?.reset().fadeIn(0.2).play();
   }, [scene, actions]);
-  const st = useRef({ x: start[0], z: start[2], face: Math.PI, yaw: 0, pitch: 0.28, t: 0, v: 0 });
+  const st = useRef({ x: start[0], z: start[2], face: Math.PI, yaw: 0, pitch: 0.28, t: 0, v: 0, y: 0, vy: 0, step: 0 });
 
   useEffect(() => {
     if (!active) return undefined;
@@ -69,9 +70,18 @@ export default function Walker({ active, controlsRef, start = [0, 0, 10], obstac
       }
     });
     s.x = MathUtils.clamp(s.x, -bounds, bounds); s.z = MathUtils.clamp(s.z, -bounds, bounds);
-    root.current.position.set(s.x, 0, s.z);
+    // zıplama ve zemin yüksekliği (kaldırım/bordür)
+    const gy = ground(s.x, s.z);
+    if (keys.has(' ') && s.y <= gy + 0.02 && s.vy <= 0) { s.vy = 5.2; sfx.jump(); }
+    const wasAir = s.y > gy + 0.05;
+    s.vy -= 16 * d; s.y += s.vy * d;
+    if (s.y <= gy) { if (wasAir && s.vy < -2) sfx.land(); s.y = gy; s.vy = 0; }
+    const air = s.y > gy + 0.05;
+    // ayak sesi
+    if (len > 0 && !air) { s.step += d * speed; if (s.step > 1.9) { s.step = 0; sfx.step(); } }
+    root.current.position.set(s.x, s.y, s.z);
     root.current.rotation.y = s.face;
-    const want = len === 0 ? 'idle' : speed > 5 ? 'run' : 'walk';
+    const want = len === 0 || air ? (air && len > 0 ? (speed > 5 ? 'run' : 'walk') : 'idle') : speed > 5 ? 'run' : 'walk';
     if (want !== cur.current && actions[want]) {
       actions[cur.current]?.fadeOut(0.25);
       actions[want].reset().fadeIn(0.25).play();
@@ -81,7 +91,7 @@ export default function Walker({ active, controlsRef, start = [0, 0, 10], obstac
     const dist = 6.5;
     const cx = s.x + Math.sin(s.yaw) * Math.cos(s.pitch) * dist, cz = s.z + Math.cos(s.yaw) * Math.cos(s.pitch) * dist;
     const cyy = 1.5 + Math.sin(s.pitch) * dist;
-    if (c) c.setLookAt(cx, cyy, cz, s.x, 1.35, s.z, false);
+    if (c) c.setLookAt(cx, cyy + s.y, cz, s.x, 1.35 + s.y, s.z, false);
   });
 
   return (
