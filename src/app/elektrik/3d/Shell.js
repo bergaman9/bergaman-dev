@@ -22,7 +22,7 @@ export default function Shell({ children }) {
     return () => { document.documentElement.style.overflow = prev; document.body.style.overflow = ''; };
   }, []);
   return (
-    <div className="fixed inset-0 z-[100] overflow-hidden bg-[#0e1b12]">
+    <div lang="tr" className="fixed inset-0 z-[100] overflow-hidden bg-[#0e1b12]">
       {children}
       <Link href="/elektrik" aria-label="Portföye dön" className="absolute right-3 top-3 z-30 flex h-10 items-center gap-1.5 rounded-2xl border border-[#3e503e]/80 bg-[#0e1b12]/85 px-3 text-sm font-semibold text-gray-100 backdrop-blur-md hover:border-[#e8c547]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]">
         <X size={16} /> Portföy

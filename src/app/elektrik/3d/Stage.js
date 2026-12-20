@@ -47,7 +47,7 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
       </Suspense>
       <hemisphereLight args={['#cfe2ff', '#3a3d2c', 0.35]} />
       <directionalLight
-        key={`sun-${qk}`}
+        key={`sun-${qk}-${studio}`}
         castShadow
         position={studio ? [10, 14, 8] : [22, 34, 20]}
         intensity={2.6}

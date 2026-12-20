@@ -93,7 +93,7 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
             </span>
             <div>
               <h2 id="electrical-portfolio" className="text-xl font-bold text-white">Elektrik mühendisliği portföyü</h2>
-              <p className="mt-1 max-w-2xl text-gray-400">Konut, apartman ve sanayi tesisatından 154 kV şalt sahasına on iki proje. Her biri 3B model ve canlı hesaplarla.</p>
+              <p className="mt-1 max-w-2xl text-gray-400">Trafo tiplerinden konut tesisatına ve 154 kV şalt sahasına on üç proje. Her biri 3B model ve canlı hesaplarla.</p>
             </div>
           </div>
           <span className="shrink-0 text-sm font-semibold text-[#e8c547] group-hover:underline">Projeleri incele</span>

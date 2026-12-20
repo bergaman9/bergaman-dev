@@ -73,7 +73,7 @@ export function SliderField({ label, value, onChange, min, max, step = 1, unit }
     <div className="grid gap-1.5 text-xs font-medium text-gray-400">
       <div className="flex justify-between">
         <span>{label}</span>
-        <b className="text-[#e8c547]">{value} {unit}</b>
+        <b className="text-[#e8c547]">{String(value).replace('.', ',')} {unit}</b>
       </div>
       <Slider.Root value={[value]} min={min} max={max} step={step} onValueChange={([v]) => onChange(v)} className="relative flex h-5 touch-none select-none items-center">
         <Slider.Track className="relative h-1.5 grow rounded-full bg-[#3e503e]">

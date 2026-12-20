@@ -4,7 +4,7 @@ import { ELEKTRIK_PROJELERI } from './projects';
 
 export const metadata = {
   title: 'Elektrik Mühendisliği Portföyü',
-  description: 'Konut, apartman ve sanayi tesisatından 154 kV şalt sahasına on iki elektrik projesi. Her biri gezilebilir ya da döndürülebilir 3B model ve canlı hesaplarla birlikte.',
+  description: 'Trafo tiplerinden konut tesisatına ve 154 kV şalt sahasına on üç elektrik projesi. Her biri gezilebilir ya da döndürülebilir 3B model ve canlı hesaplarla birlikte.',
   alternates: { canonical: 'https://www.bergaman.dev/elektrik' },
 };
 
@@ -13,7 +13,7 @@ export default function ElektrikPage() {
     <PageContainer className="page-scrollbar">
       <PageHeader
         title="Elektrik Mühendisliği Portföyü"
-        subtitle="On iki proje: konut, apartman ve sanayi tesisatı ile dokuz pano ve şalt. Tesisat sahnelerinde çevrede yürüyebilir, şalterlere tıklayabilir ve röntgen görünümüyle duvar içini görebilirsiniz; panolarda kapağı açıp değerleri değiştirerek hesap sonuçlarını izleyebilirsiniz."
+        subtitle="On üç proje: trafo tipleri rehberi, konut, apartman ve sanayi tesisatı ile dokuz pano ve şalt. Tesisat sahnelerinde çevrede yürüyebilir, şalterlere tıklayabilir ve röntgen görünümüyle duvar içini görebilirsiniz; panolarda kapağı açıp değerleri değiştirerek hesap sonuçlarını izleyebilirsiniz."
         icon="fas fa-bolt"
         variant="large"
       />

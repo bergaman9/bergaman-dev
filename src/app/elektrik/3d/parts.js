@@ -108,7 +108,7 @@ function labelTexture(text, room) {
   labelCache.set(key, out);
   return out;
 }
-export function Label({ children, position, room = false, near = 12 }) {
+export function Label({ children, position, room = false, near = 12, front = room }) {
   const text = Array.isArray(children) ? children.join('') : String(children);
   const { t, ratio } = useMemo(() => labelTexture(text, room), [text, room]);
   const h = room ? 0.024 : 0.016;
@@ -118,7 +118,7 @@ export function Label({ children, position, room = false, near = 12 }) {
   useFrame(({ camera }) => { if (ref.current) ref.current.visible = camera.position.distanceTo(pos) < near && (!room || camera.position.y > 3.6); });
   return (
     <sprite ref={ref} position={position} scale={[h * ratio, h, 1]} renderOrder={10}>
-      <spriteMaterial map={t} sizeAttenuation={false} depthTest={!room} transparent toneMapped={false} />
+      <spriteMaterial map={t} sizeAttenuation={false} depthTest={!front} transparent toneMapped={false} />
     </sprite>
   );
 }

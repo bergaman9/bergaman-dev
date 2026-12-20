@@ -1,6 +1,15 @@
 // Elektrik portföyü projeleri. Her biri public/elektrik altında bağımsız bir 3B sayfadır.
 export const ELEKTRIK_PROJELERI = [
   {
+    href: '/elektrik/trafo-tipleri',
+    image: '/elektrik/gorsel/trafo.webp',
+    alt: 'Yağlı dağıtım trafosunun saydam kazanından görünen çekirdeği ve sargılarıyla 3B görünüşü',
+    level: 'Rehber · Trafo',
+    title: 'Trafo Tipleri: Temelden Dağıtım Trafosuna',
+    spec: 'Sekiz ders · çalışma ilkesi, mantel ve toroid tipler, üç fazlı aktif kısım, yağlı, kuru ve direk üstü trafo, akım trafosu',
+    calc: 'Sarım oranı, akı yoğunluğu, anma ve kısa devre akımı, kayıp ve verim, evlere göre trafo gücü seçimi',
+  },
+  {
     href: '/elektrik/konut-tesisati',
     image: '/elektrik/gorsel/t101.webp',
     alt: 'Tek fazlı bir dairenin kesit 3B modeli: sayaç, pano, kablolar, prizler ve topraklama',
