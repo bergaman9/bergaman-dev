@@ -1,4 +1,5 @@
 "use client";
+import { SCROLL } from '@/lib/scroll';
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -336,7 +337,7 @@ export default function Modal({
         )}
 
         {/* Modal body */}
-        <div className={`px-6 py-4 ${scrollable ? 'overflow-y-auto modal-scrollbar' : ''} ${fullScreen ? 'flex-grow' : ''}`} style={{ maxHeight: fullScreen ? 'none' : 'calc(80vh - 8rem)' }}>
+        <div className={`px-6 py-4 ${scrollable ? `overflow-y-auto ${SCROLL}` : ''} ${fullScreen ? 'flex-grow' : ''}`} style={{ maxHeight: fullScreen ? 'none' : 'calc(80vh - 8rem)' }}>
           {children}
         </div>
 

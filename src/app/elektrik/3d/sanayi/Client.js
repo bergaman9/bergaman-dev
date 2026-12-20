@@ -14,7 +14,7 @@ export default function SanayiClient() {
     a.click();
   };
   return (
-    <Shell>
+    <Shell wind hum={0.35}>
       <Stage controlsRef={controls} camera={[26, 17, 32]}>
         <Scene controlsRef={controls} />
       </Stage>

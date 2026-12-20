@@ -19,7 +19,7 @@ export default function KonutClient() {
     a.click();
   };
   return (
-    <Shell>
+    <Shell wind>
       <Stage controlsRef={controls} camera={[5, 9, 18]}>
         <Scene controlsRef={controls} />
       </Stage>

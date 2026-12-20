@@ -73,9 +73,9 @@ export default function Card({
   const variantClasses = {
     default: "bg-[#2e3d29]/20 backdrop-blur-md border border-[#3e503e]/30",
     outline: "bg-transparent backdrop-blur-md border border-[#3e503e]/50",
-    solid: "bg-[#0e1b12] border border-[#3e503e]/30",
+    solid: "bg-[#0e1b12]/70 backdrop-blur-md border border-[#3e503e]/30",
     glass: "bg-[#2e3d29]/5 backdrop-blur-xl border border-white/10 shadow-lg",
-    dark: "bg-[#0e1b12] border border-[#3e503e]/50",
+    dark: "bg-[#0e1b12]/70 backdrop-blur-md border border-[#3e503e]/50",
     light: "bg-[#e8e8e8] text-[#0e1b12] border border-[#3e503e]/10",
     primary: "bg-[#e8c547]/10 border border-[#e8c547]/30 text-[#e8c547]",
     success: "bg-green-900/10 border border-green-600/30 text-green-500",

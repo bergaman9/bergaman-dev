@@ -35,7 +35,7 @@ function CalcCard() {
       <h3 className="mb-1 mt-4 text-xs font-bold uppercase tracking-wider text-gray-400">Sonuçlar</h3>
       <Row value={`${fmt(r.Ib)} A`}>Yük akımı Ib</Row>
       <Row value={`${fmt(r.Iz)} A`}>Düzeltilmiş Iz</Row>
-      <Row ok={r.ok.load} value={r.ok.load ? 'Uygun' : 'Uygun değil'}>Ib ≤ In ≤ Iz</Row>
+      <Row ok={r.ok.load} value={r.ok.load ? 'Uygun' : 'Uygun değil'}>$I_b \le I_n \le I_z$</Row>
       <Row ok={r.ok.drop} value={`%${fmt(r.dUp)}`}>Gerilim düşümü (sınır %{c.lim})</Row>
       <Row ok={r.ok.trip} value={`${fmt(r.Ik, 0)} / ${fmt(r.Ia, 0)} A`}>Ik ≥ Ia (otomatik açma)</Row>
       <h3 className="mb-1 mt-4 text-xs font-bold uppercase tracking-wider text-gray-400">Daire</h3>

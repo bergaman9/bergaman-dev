@@ -6,15 +6,20 @@ import { Camera, ChevronLeft, ChevronRight, Gauge, Magnet, Maximize2, PanelRight
 import Stage, { AnchorTracker, useCameraTo } from '../Stage';
 import Shell from '../Shell';
 import { Icon } from '../Dock';
-import { InfoCard, Panel, Row, SelectField, SliderField } from '../ui';
+import { Rich } from '../Tex';
+import { HudButton, InfoCard, Panel, Row, SelectField, SliderField, Toast } from '../ui';
 import { QUALITY, useSettings } from '../settings';
 import { cn } from '../cn';
-import { LESSONS, VIEWS, fmt, power, single, sizes, village } from './data';
+import { LESSONS, LINES, VIEWS, fmt, line, power, single, sizes, village } from './data';
 import { useTrafo } from './store';
-import { MODELS } from './models';
+import { MODELS as BASE } from './models';
+import { Kosk } from './kosk';
+import { Hat, Sectioner } from './sebeke';
+
+const MODELS = { ...BASE, kosk: Kosk, hat: Hat, kesici: Sectioner };
 
 const H = ({ children }) => <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-[#e8c547]">{children}</h3>;
-const Note = ({ children }) => <p className="mt-3 text-xs leading-relaxed text-gray-400">{children}</p>;
+const Note = ({ children }) => <p className="mt-3 text-xs leading-relaxed text-gray-400"><Rich>{children}</Rich></p>;
 
 function Single() {
   const s = useTrafo(), r = single(s), sat = r.B > 1.6;
@@ -22,19 +27,19 @@ function Single() {
     <>
       <H>Sarım Sayısıyla Oyna</H>
       <div className="grid gap-3">
-        <SliderField label="Primer gerilimi U1" value={s.V1} min={12} max={400} unit="V" onChange={(V1) => s.set({ V1 })} />
-        <SliderField label="Primer sarım N1" value={s.N1} min={120} max={1200} step={10} unit="sarım" onChange={(N1) => s.set({ N1 })} />
-        <SliderField label="Sekonder sarım N2" value={s.N2} min={30} max={1200} step={2} unit="sarım" onChange={(N2) => s.set({ N2 })} />
+        <SliderField label="Primer gerilimi $U_1$" value={s.V1} min={12} max={400} unit="V" onChange={(V1) => s.set({ V1 })} />
+        <SliderField label="Primer sarım $N_1$" value={s.N1} min={120} max={1200} step={10} unit="sarım" onChange={(N1) => s.set({ N1 })} />
+        <SliderField label="Sekonder sarım $N_2$" value={s.N2} min={30} max={1200} step={2} unit="sarım" onChange={(N2) => s.set({ N2 })} />
         <SliderField label="Yük gücü" value={s.P} min={5} max={200} step={5} unit="W" onChange={(P) => s.set({ P })} />
       </div>
       <H>Sonuçlar</H>
-      <Row value={`${fmt(s.N1 / s.N2, 2)} : 1`}>Dönüştürme oranı N1 / N2</Row>
-      <Row value={`${fmt(r.V2)} V`}>Sekonder gerilimi U2</Row>
-      <Row value={`${fmt(r.I1, 2)} A`}>Primer akımı I1</Row>
-      <Row value={`${fmt(r.I2, 2)} A`}>Sekonder akımı I2</Row>
+      <Row value={`${fmt(s.N1 / s.N2, 2)} : 1`}>Dönüştürme oranı $N_1 / N_2$</Row>
+      <Row value={`${fmt(r.V2)} V`}>Sekonder gerilimi $U_2$</Row>
+      <Row value={`${fmt(r.I1, 2)} A`}>Primer akımı $I_1$</Row>
+      <Row value={`${fmt(r.I2, 2)} A`}>Sekonder akımı $I_2$</Row>
       <Row value={s.N2 === s.N1 ? 'Yalıtım (1:1)' : s.N2 < s.N1 ? 'Düşürücü' : 'Yükseltici'}>Trafo türü</Row>
       <Row ok={!sat} value={`${fmt(r.B, 2)} T`}>{sat ? 'Çekirdek doyar' : 'Akı yoğunluğu (sınır 1,6 T)'}</Row>
-      <Note>Kayıpsız ideal trafo. Akı yoğunluğu U1 = 4,44 · f · N1 · Φ bağıntısıyla, 50 Hz ve 12 cm² çekirdek için hesaplanır. Primer sarımı azaltırsanız çekirdek doyar ve trafo aşırı akım çeker.</Note>
+      <Note>{'Kayıpsız ideal trafo. Akı yoğunluğu $$B = \\dfrac{U_1}{4{,}44 \\cdot f \\cdot N_1 \\cdot A}$$ bağıntısıyla, $f = 50$ Hz ve $A = 12$ cm² çekirdek için hesaplanır. Primer sarımı azaltırsanız çekirdek doyar ve trafo aşırı akım çeker.'}</Note>
     </>
   );
 }
@@ -51,7 +56,7 @@ function Group() {
       <div className="mt-4"><SelectField label="OG gerilimi" value={s.U1} onChange={(v) => s.set({ U1: +v })} options={[[34.5, '34,5 kV'], [33, '33 kV'], [15.8, '15,8 kV'], [10.5, '10,5 kV']]} /></div>
       <H>Bir Fazın Sarımları</H>
       <Row value={`${fmt(s.U1 * 1000, 0)} V`}>OG sargısı (üçgen: hat gerilimi)</Row>
-      <Row value={`${fmt(v2, 0)} V`}>AG sargısı (yıldız: 400 / √3)</Row>
+      <Row value={`${fmt(v2, 0)} V`}>AG sargısı (yıldız: $400 / \sqrt{3}$)</Row>
       <Row value={`${fmt(k, 1)} : 1`}>Sarım oranı</Row>
       <Row value={`${fmt(20 * k, 0)} sarım`}>AG 20 sarımsa OG</Row>
       <Note>Saat benzetmesi: OG gerilimi 12’yi gösterirken AG gerilimi 11’i gösterir. Paralel çalışacak trafoların bağlantı grubu aynı olmalıdır.</Note>
@@ -72,16 +77,16 @@ function Power({ dry }) {
         <SliderField label="Yüklenme" value={s.load} min={5} max={120} unit="%" onChange={(load) => s.set({ load })} />
       </div>
       <H>Sonuçlar</H>
-      <Row value={`${fmt(r.I1)} A`}>OG anma akımı</Row>
-      <Row value={`${fmt(r.I2, 0)} A`}>AG anma akımı</Row>
-      <Row value={`${fmt(r.Ik)} kA`}>AG kısa devre akımı (uk %{r.uk})</Row>
+      <Row value={`${fmt(r.I1)} A`}>{'OG anma akımı $I_{n,OG}$'}</Row>
+      <Row value={`${fmt(r.I2, 0)} A`}>{'AG anma akımı $I_{n,AG}$'}</Row>
+      <Row value={`${fmt(r.Ik)} kA`}>AG kısa devre akımı ($u_k$ %{r.uk})</Row>
       <Row ok={s.load <= 80} warn={s.load > 80 && s.load <= 100} value={s.load <= 80 ? 'Uygun' : s.load <= 100 ? 'Sınırda' : 'Aşırı yük'}>Yüklenme durumu</Row>
-      <Row value={`${fmt(r.P0, 0)} W`}>Boşta kayıp P0 (sürekli)</Row>
+      <Row value={`${fmt(r.P0, 0)} W`}>Boşta kayıp $P_0$ (sürekli)</Row>
       <Row value={`${fmt(r.loss, 0)} W`}>Bu yükte toplam kayıp</Row>
-      <Row value={`%${fmt(r.eff, 2)}`}>Verim (cosφ = 1)</Row>
+      <Row value={`%${fmt(r.eff, 2)}`}>Verim ($\cos\varphi = 1$)</Row>
       <Row value={`%${fmt(r.best, 0)} yükte`}>En yüksek verim</Row>
       <Row value={`${fmt(r.day)} kWh`}>Günlük kayıp enerji</Row>
-      <Note>Kayıplar, AB Ekotasarım Kademe 2 üst sınırlarıdır (Um ≤ 24 kV); 36 kV sınıfında bir miktar yüksektir. Kısa devre akımı sonsuz güçlü şebeke varsayar. Seçimde üreticinin etiket değerleri esastır.</Note>
+      <Note>Kayıplar, AB Ekotasarım Kademe 2 üst sınırlarıdır ($U_m \le 24$ kV); 36 kV sınıfında bir miktar yüksektir. Kısa devre akımı $I_k = I_n / u_k$ ile, sonsuz güçlü şebeke varsayılarak bulunur. Seçimde üreticinin etiket değerleri esastır.</Note>
     </>
   );
 }
@@ -96,7 +101,7 @@ function Village() {
         <SliderField label="Ev başına eş zamanlı güç" value={s.kw} min={1} max={6} step={0.5} unit="kW" onChange={(kw) => s.set({ kw })} />
       </div>
       <H>Sonuçlar</H>
-      <Row value={`${fmt(r.kva, 0)} kVA`}>Toplam güç (cosφ 0,95)</Row>
+      <Row value={`${fmt(r.kva, 0)} kVA`}>{'Toplam güç ($\\cos\\varphi = 0{,}95$)'}</Row>
       <Row value={`${fmt(r.I, 0)} A`}>400 V’ta faz akımı</Row>
       <Row ok={!!r.pick} value={r.pick ? `${r.pick} kVA` : '1600 kVA üstü'}>Seçilen trafo</Row>
       {r.pick && <Row value={`%${fmt(r.use, 0)}`}>Yüklenme</Row>}
@@ -117,13 +122,62 @@ function CT() {
       </div>
       <H>Sonuçlar</H>
       <Row value={`${s.ct / 5}`}>Çarpan (ve sekonder sarım)</Row>
-      <Row value={`${fmt(I2, 2)} A`}>Sekonder akımı</Row>
+      <Row value={`${fmt(I2, 2)} A`}>Sekonder akımı $I_2$</Row>
       <Row ok={!over} value={over ? 'Aşıldı' : 'İçinde'}>Ölçme aralığı (en çok %120)</Row>
       <Note>Sayaçta okunan enerji bu çarpanla çarpılarak gerçek tüketim bulunur.</Note>
     </>
   );
 }
-const CALC = { tek: Single, grup: Group, guc: Power, ev: Village, ct: CT };
+function Line() {
+  const s = useTrafo(), r = line({ P: s.lineP, L: s.lineL, type: s.lineT, U1: s.U1 * 1 });
+  return (
+    <>
+      <H>Hat Seçimi</H>
+      <div className="grid gap-3">
+        <SelectField label="Hat türü" value={s.lineT} onChange={(v) => s.set({ lineT: v })} options={Object.entries(LINES).map(([k, v]) => [k, v.t])} />
+        <SliderField label="İletilen güç $P$" value={s.lineP} min={1} max={25} step={0.5} unit="MW" onChange={(lineP) => s.set({ lineP })} />
+        <SliderField label="Uzunluk $L$" value={s.lineL} min={1} max={40} unit="km" onChange={(lineL) => s.set({ lineL })} />
+      </div>
+      <H>Sonuçlar</H>
+      <Row value={`${fmt(r.I, 0)} A`}>Hat akımı $I$</Row>
+      <Row ok={r.use <= 100} value={`%${fmt(r.use, 0)}`}>Taşıma akımına oranı</Row>
+      <Row ok={r.dU <= 5} warn={r.dU > 5 && r.dU <= 8} value={`%${fmt(r.dU, 2)}`}>{'Gerilim düşümü $\\Delta U$'}</Row>
+      <Row value={`${fmt(r.loss, 0)} kW`}>Hat kayıpları</Row>
+      <Note>{'Tipik hat sabitleri ve $\\cos\\varphi = 0{,}95$ ile yaklaşık hesap. Uzun yeraltı kablolarında kapasitif akım ayrıca hesaba katılır. Gerçek tasarımda iletken üreticisi ve işletme koşulları esastır.'}</Note>
+    </>
+  );
+}
+
+function Switch() {
+  const s = useTrafo(), r = power(s, false), ikOg = r.I1 / (r.uk / 100);
+  const live = s.iso && s.cb, safe = !s.cb && !s.iso && s.es;
+  return (
+    <>
+      <H>Şalteri Çalıştırın</H>
+      <div className="grid grid-cols-2 gap-2">
+        <HudButton active={s.cb} onClick={s.toggleCb}>Kesici: {s.cb ? 'Kapalı' : 'Açık'}</HudButton>
+        <HudButton active={s.iso} onClick={s.toggleIso}>Ayırıcı: {s.iso ? 'Kapalı' : 'Açık'}</HudButton>
+        <HudButton active={s.es} onClick={s.toggleEs}>Topraklama: {s.es ? 'Kapalı' : 'Açık'}</HudButton>
+        <HudButton onClick={s.makeFault}>Arıza oluştur</HudButton>
+      </div>
+      <button type="button" onClick={s.resetSwitch} className="mt-2 text-xs font-semibold text-[#e8c547] underline-offset-2 hover:underline">Sıfırla</button>
+      <H>Durum</H>
+      <Row ok={live} warn={!live && s.tripped} value={live ? 'Enerjili' : s.tripped ? 'Röle attı' : 'Enerjisiz'}>Trafo</Row>
+      <Row ok={safe} warn={!safe} value={safe ? 'Güvenli' : 'Bakıma uygun değil'}>Bakım için</Row>
+      {live && <Row value={`${fmt(r.I1)} A`}>Hat akımı (OG)</Row>}
+      {s.tripped && <Row ok={false} value={`${fmt(ikOg, 0)} A`}>Kısa devre akımı (OG)</Row>}
+      <H>Güvenli Bakım Sırası</H>
+      <Row ok={!s.cb} value={!s.cb ? 'Tamam' : 'Bekliyor'}>1. Kesiciyi aç</Row>
+      <Row ok={!s.iso && !s.cb} value={!s.iso && !s.cb ? 'Tamam' : 'Bekliyor'}>2. Ayırıcıyı aç</Row>
+      <Row ok={s.es && !s.iso} value={s.es && !s.iso ? 'Tamam' : 'Bekliyor'}>3. Topraklamayı kapat</Row>
+      <Note>4. Kilitle ve etiketle. 5. Gerilim olmadığını ölç. Kapatırken ters sıra izlenir. Modelde kilitlemeler gerçek şalttaki gibidir: yanlış sırada işlem reddedilir.</Note>
+    </>
+  );
+}
+const CALC = { tek: Single, grup: Group, guc: Power, ev: Village, ct: CT, hat: Line, kesici: Switch };
+
+/** Uğultu şiddeti: küçük trafolar kısık, dağıtım trafoları yüke ve güce göre değişir. */
+const humLevel = (k, load, S) => ({ temel: 0.12, mantel: 0.15, toroid: 0.1, akim: 0.08 }[k] ?? Math.min(1, 0.22 + 0.5 * (load / 100) ** 2 + 0.2 * Math.min(1, S / 1000)));
 
 const STUDIO = new Color('#39434d');
 function Scene({ controlsRef, lesson }) {
@@ -144,8 +198,8 @@ function Scene({ controlsRef, lesson }) {
       <AnchorTracker anchor={s.info?.a} />
       {!lesson.out && (
         <>
-          <fog attach="fog" args={['#39434d', 10, 30]} />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshStandardMaterial color="#59646e" roughness={0.85} /></mesh>
+          <fog attach="fog" args={['#39434d', ...(lesson.fog ?? [10, 30])]} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshStandardMaterial color="#59646e" roughness={0.85} transparent={!!lesson.under} opacity={lesson.under ? 0.14 : 1} depthWrite={!lesson.under} /></mesh>
         </>
       )}
       <Model key={lesson.k} />
@@ -171,7 +225,7 @@ export default function TrafoClient() {
     a.download = `trafo-${lesson.k}.png`; a.href = document.querySelector('canvas').toDataURL('image/png'); a.click();
   };
   return (
-    <Shell>
+    <Shell hum={humLevel(lesson.k, s.load, s.S)} wind={!!lesson.out}>
       <Stage controlsRef={controls} camera={LESSONS[0].cam.pos} studio={!lesson.out}>
         <Scene controlsRef={controls} lesson={lesson} />
       </Stage>
@@ -199,9 +253,9 @@ export default function TrafoClient() {
             <Panel key={lesson.k} className="pointer-events-auto absolute bottom-20 right-3 top-16 w-[min(23rem,calc(100%-1.5rem))] overflow-auto p-5 max-md:bottom-36 max-md:top-auto max-md:max-h-[42%]">
               <h2 className="text-xl font-bold leading-tight text-white">{lesson.t}</h2>
               <p className="mb-3 mt-1 text-xs text-gray-400">{lesson.real}</p>
-              <div className="grid gap-3 text-sm leading-relaxed text-gray-200">{lesson.p.map((p) => <p key={p}>{p}</p>)}</div>
+              <div className="grid gap-3 text-sm leading-relaxed text-gray-200">{lesson.p.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div>
               <H>Nerede Kullanılır?</H>
-              <p className="text-sm leading-relaxed text-gray-200">{lesson.use}</p>
+              <p className="text-sm leading-relaxed text-gray-200"><Rich>{lesson.use}</Rich></p>
               <Calc dry={lesson.k === 'kuru'} />
             </Panel>
           )}
@@ -226,6 +280,7 @@ export default function TrafoClient() {
               <Icon label="Ekran görüntüsü" onClick={shot}><Camera size={18} /></Icon>
             </Panel>
           </div>
+          <Toast toast={s.toast} />
           {s.hint && <Panel className="absolute bottom-20 left-3 px-3 py-1.5 text-xs font-semibold max-md:hidden">{s.hint}</Panel>}
         </div>
       )}

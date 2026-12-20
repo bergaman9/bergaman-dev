@@ -9,7 +9,7 @@ export const QUALITY = {
 const ORDER = ['low', 'med', 'high'];
 
 export const useSettings = create((set, get) => ({
-  quality: 'med',
+  quality: 'high',
   sound: true,
   cycleQuality: () => set({ quality: ORDER[(ORDER.indexOf(get().quality) + 1) % 3] }),
   lower: () => { const i = ORDER.indexOf(get().quality); if (i > 0) set({ quality: ORDER[i - 1] }); },

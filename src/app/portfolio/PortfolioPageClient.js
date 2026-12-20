@@ -56,7 +56,7 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
   };
 
   return (
-    <PageContainer className="page-scrollbar">
+    <PageContainer>
       <PageHeader
         title={t('selectedWork')}
         subtitle={t('selectedWorkSubtitle')}
@@ -85,7 +85,7 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
       <section aria-labelledby="electrical-portfolio" className="mb-14">
         <Link
           href="/elektrik"
-          className="group flex flex-col gap-4 rounded-xl border border-[#3e503e]/60 bg-[#1a2e1a]/30 p-6 transition-colors hover:border-[#e8c547]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547] sm:flex-row sm:items-center sm:justify-between"
+          className="group flex flex-col gap-4 rounded-xl border border-[#3e503e]/60 bg-[#1a2e1a]/30 backdrop-blur-md p-6 transition-colors hover:border-[#e8c547]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547] sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#3e503e]/70 bg-[#2e3d29]/50 text-[#e8c547]">
@@ -113,7 +113,7 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
                 type="button"
                 aria-pressed={activeCategory === filter.id}
                 onClick={() => setActiveCategory(filter.id)}
-                className={`min-h-11 shrink-0 rounded-lg border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547] ${activeCategory === filter.id ? 'border-[#e8c547] bg-[#e8c547] text-[#0e1b12]' : 'border-[#3e503e] bg-[#1a2e1a]/50 text-gray-300 hover:border-[#e8c547]/60'}`}
+                className={`min-h-11 shrink-0 rounded-lg border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547] ${activeCategory === filter.id ? 'border-[#e8c547] bg-[#e8c547] text-[#0e1b12]' : 'border-[#3e503e] bg-[#1a2e1a]/50 backdrop-blur-md text-gray-300 hover:border-[#e8c547]/60'}`}
               >
                 {filter.label}
               </button>
@@ -126,7 +126,7 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
             {filteredProjects.map((project) => <ProjectCard key={project._id} project={project} />)}
           </div>
         ) : (
-          <div className="rounded-xl border border-[#3e503e]/40 bg-[#1a2e1a]/30 p-10 text-center">
+          <div className="rounded-xl border border-[#3e503e]/40 bg-[#1a2e1a]/30 backdrop-blur-md p-10 text-center">
             <h3 className="text-xl font-bold text-gray-200">{t('noCategoryProjects')}</h3>
             <p className="mt-2 text-gray-400">{t('categoryExpanding')}</p>
             <Button onClick={() => setActiveCategory('all')} variant="secondary" className="mt-5">{t('viewAll')}</Button>

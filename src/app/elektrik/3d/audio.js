@@ -40,17 +40,28 @@ export const sfx = {
   step() { burst({ freq: 220, q: 0.7, dur: 0.07, gain: 0.18, type: 'lowpass' }); },
   jump() { tone(260, 0.16, 0.1, 'sine', 180); },
   land() { burst({ freq: 180, q: 0.7, dur: 0.1, gain: 0.25, type: 'lowpass' }); },
-  /** Trafo/pano uğultusu: 50 Hz ve harmoniği. */
-  hum(active) {
+  /**
+   * Trafo uğultusu: manyetik büzülme nedeniyle şebeke frekansının iki katında (100 Hz) ve harmoniklerinde duyulur.
+   * level 0 ile 1 arasındadır: yük arttıkça uğultu hem güçlenir hem de üst harmonikler belirginleşir.
+   */
+  hum(level) {
     const c = ac(); if (!c) return;
-    if (active && on()) {
-      if (hum) return;
-      const g = c.createGain(); g.gain.value = 0.015; g.connect(c.destination);
-      const a = c.createOscillator(), b = c.createOscillator();
-      a.frequency.value = 50; b.frequency.value = 100; b.type = 'sawtooth';
-      const bg = c.createGain(); bg.gain.value = 0.35; b.connect(bg); bg.connect(g); a.connect(g); a.start(); b.start();
-      hum = { g, a, b };
-    } else if (hum) { try { hum.a.stop(); hum.b.stop(); } catch { /* zaten durdu */ } hum.g.disconnect(); hum = null; }
+    const lv = on() ? Math.max(0, Math.min(1, level || 0)) : 0;
+    if (lv <= 0.001) {
+      if (hum) { const h = hum; hum = null; h.g.gain.setTargetAtTime(0, c.currentTime, 0.2); setTimeout(() => { try { h.osc.forEach((o) => o.stop()); } catch { /* zaten durdu */ } h.g.disconnect(); }, 900); }
+      return;
+    }
+    if (!hum) {
+      const g = c.createGain(); g.gain.value = 0; g.connect(c.destination);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; lp.connect(g);
+      const mk = (f, amp) => { const o = c.createOscillator(), a = c.createGain(); o.frequency.value = f; a.gain.value = amp; o.connect(a); a.connect(lp); o.start(); return { o, a }; };
+      const parts = [mk(100, 1), mk(200, 0.45), mk(300, 0.3), mk(400, 0.15)];
+      hum = { g, lp, osc: parts.map((q) => q.o), amps: parts.map((q) => q.a) };
+    }
+    const t = c.currentTime;
+    hum.g.gain.setTargetAtTime(0.01 + 0.05 * lv, t, 0.25);
+    hum.lp.frequency.setTargetAtTime(350 + 900 * lv, t, 0.25);
+    hum.amps.forEach((a, i) => a.gain.setTargetAtTime([1, 0.35, 0.2, 0.1][i] * (0.4 + 0.6 * lv) * (i ? 0.5 + lv : 1), t, 0.25));
   },
   /** Hafif rüzgâr/mahalle ortam sesi. */
   ambient(active) {

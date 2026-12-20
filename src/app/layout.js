@@ -1,3 +1,4 @@
+import { SCROLL } from '@/lib/scroll';
 import localFont from "next/font/local";
 import "./globals.css";
 import { SITE_CONFIG, SEO_DEFAULTS } from '../lib/constants';
@@ -84,7 +85,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={SCROLL} data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('bergaman-theme');var l=localStorage.getItem('bergaman-locale');document.documentElement.dataset.theme=t==='light'?'light':'dark';document.documentElement.style.colorScheme=t==='light'?'light':'dark';if(l==='tr'){document.documentElement.lang='tr';document.documentElement.dataset.locale='tr'}}catch(e){}" }} />
         <meta name="theme-color" content={SITE_CONFIG.themeColor} />

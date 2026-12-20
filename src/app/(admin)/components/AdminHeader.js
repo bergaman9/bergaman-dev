@@ -1,4 +1,5 @@
 "use client";
+import { SCROLL } from '@/lib/scroll';
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -279,7 +280,7 @@ export default function AdminHeader({ activeTab = 'dashboard', username = 'Admin
                       </div>
                     </div>
                     
-                    <div className="max-h-[400px] overflow-y-auto modal-scrollbar">
+                    <div className={`max-h-[400px] overflow-y-auto ${SCROLL}`}>
                       {notifications.length === 0 ? (
                         <div className="p-8 text-center">
                           <i className="fas fa-bell-slash text-3xl text-gray-500 mb-2"></i>

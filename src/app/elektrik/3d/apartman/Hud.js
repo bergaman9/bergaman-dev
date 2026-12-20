@@ -49,7 +49,7 @@ function CalcCard() {
       </div>
       <h3 className="mb-1 mt-4 text-xs font-bold uppercase tracking-wider text-gray-400">Sonuçlar</h3>
       <Row ok={a.unbalance <= 20} value={`%${fmt(a.unbalance, 0)}`}>Faz dengesizliği (hedef ≤ %20)</Row>
-      <Row ok={okI} value={`${fmt(a.Imax)} / ${s.mainA} / ${fmt(Iz, 0)} A`}>Ib ≤ In ≤ Iz (kolon)</Row>
+      <Row ok={okI} value={`${fmt(a.Imax)} / ${s.mainA} / ${fmt(Iz, 0)} A`}>$I_b \le I_n \le I_z$ (kolon)</Row>
       <Row ok={dUp <= 3} value={`%${fmt(dUp)}`}>Kolon gerilim düşümü (sınır %3)</Row>
       <p className="mt-3 text-xs leading-relaxed text-gray-500">Eğitim amaçlı sadeleştirilmiş hesap (cosφ 0,95, eş zamanlılık 0,75, PVC bakır kablo). Gerçek proje için güncel yönetmelik ve yetkili mühendis esastır.</p>
     </Panel>

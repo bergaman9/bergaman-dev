@@ -41,7 +41,7 @@ function CalcCard() {
 
       <h3 className="mb-2 mt-4 text-xs font-bold uppercase tracking-wider text-gray-400">Kompanzasyon ve trafo</h3>
       <div className="grid gap-3">
-        <SliderField label="Hedef cosφ" value={s.cosTarget} min={0.9} max={1} step={0.01} unit="" onChange={(v) => s.set({ cosTarget: v })} />
+        <SliderField label="Hedef $\cos\varphi$" value={s.cosTarget} min={0.9} max={1} step={0.01} unit="" onChange={(v) => s.set({ cosTarget: v })} />
         <div className="grid grid-cols-2 gap-3">
           <SelectField label="Trafo gücü" value={s.trafoKVA} onChange={(v) => s.set({ trafoKVA: +v })} options={opt([400, 630, 800, 1000], (v) => `${v} kVA`)} />
           <SelectField label="Besleme kablosu" value={s.feederS} onChange={(v) => s.set({ feederS: +v })} options={opt(Object.keys(IZ_CU).map(Number), (v) => `3×${v} mm²`)} />
@@ -57,10 +57,10 @@ function CalcCard() {
       </div>
 
       <h3 className="mb-1 mt-4 text-xs font-bold uppercase tracking-wider text-gray-400">Sonuçlar</h3>
-      <Row ok value={`${fmt(m.In, 1)} A`}>Motor anma akımı In (η 0,93, cosφ 0,85)</Row>
+      <Row ok value={`${fmt(m.In, 1)} A`}>{'Motor anma akımı $I_n$ ($\\eta = 0{,}93$, $\\cos\\varphi = 0{,}85$)'}</Row>
       <Row ok={a.dUstart <= 10} value={`${fmt(m.Ia, 0)} A · %${fmt(a.dUstart, 1)}`}>Kalkış akımı ve anlık gerilim düşümü (sınır %10)</Row>
       <Row ok={a.load <= 90} value={`%${fmt(a.load, 0)}`}>Trafo yüklenmesi ({fmt(a.load1, 0)}% kompanzasyonsuz)</Row>
-      <Row ok={okFeeder} value={`${fmt(a.I2, 0)} / ${fmt(a.Iz, 0)} A`}>Besleme kablosu I ≤ Iz</Row>
+      <Row ok={okFeeder} value={`${fmt(a.I2, 0)} / ${fmt(a.Iz, 0)} A`}>Besleme kablosu $I \le I_z$</Row>
       <Row ok={a.dUp <= 3} value={`%${fmt(a.dUp)}`}>Besleme gerilim düşümü (sınır %3)</Row>
       <Row ok={!a.penalty} value={`${fmt(a.ratio2)} (önce ${fmt(a.ratio1)})`}>Reaktif/aktif oranı (endüktif ≤ 0,33, kapasitif ≤ 0,20)</Row>
       <p className="mt-3 text-xs leading-relaxed text-gray-500">Kademeler: {STAGES.join(' + ')} kVAr. Eğitim amaçlı sadeleştirilmiş hesaptır; gerçek proje için güncel yönetmelik ve yetkili mühendis esastır.</p>

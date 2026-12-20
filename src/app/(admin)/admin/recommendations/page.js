@@ -1,4 +1,5 @@
 "use client";
+import { SCROLL } from '@/lib/scroll';
 
 import { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
@@ -1125,7 +1126,7 @@ export default function AdminRecommendationsPage() {
           </div>
 
           {/* Image Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 max-h-[400px] overflow-y-auto p-1 modal-scrollbar">
+          <div className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 max-h-[400px] overflow-y-auto p-1 ${SCROLL}`}>
             {(filter === 'all'
               ? getAllImages()
               : predefinedImages[filter] || []

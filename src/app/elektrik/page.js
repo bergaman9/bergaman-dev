@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function ElektrikPage() {
   return (
-    <PageContainer className="page-scrollbar">
+    <PageContainer>
       <PageHeader
         title="Elektrik Mühendisliği Portföyü"
         subtitle="On üç proje: trafo tipleri rehberi, konut, apartman ve sanayi tesisatı ile dokuz pano ve şalt. Tesisat sahnelerinde çevrede yürüyebilir, şalterlere tıklayabilir ve röntgen görünümüyle duvar içini görebilirsiniz; panolarda kapağı açıp değerleri değiştirerek hesap sonuçlarını izleyebilirsiniz."
@@ -27,7 +27,7 @@ export default function ElektrikPage() {
           <li key={project.href} className="flex">
             <a
               href={project.href}
-              className="group flex w-full flex-col overflow-hidden rounded-xl border border-[#3e503e]/60 bg-[#1a2e1a]/30 backdrop-blur-sm transition-colors hover:border-[#e8c547]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]"
+              className="group flex w-full flex-col overflow-hidden rounded-xl border border-[#3e503e]/60 bg-[#1a2e1a]/30 backdrop-blur-md backdrop-blur-sm transition-colors hover:border-[#e8c547]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

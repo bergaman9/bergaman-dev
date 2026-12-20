@@ -187,7 +187,7 @@ function Inner({ slug, mod }) {
     a.click();
   };
   return (
-    <Shell>
+    <Shell hum={0.2}>
       <Stage controlsRef={controls} camera={[2, 1.5, 3]} studio far={200}>
         {gltf && <Model gltf={gltf} cfg={cfg} ui={ui} controlsRef={controls} hl={res.hl} />}
       </Stage>

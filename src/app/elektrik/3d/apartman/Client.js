@@ -19,7 +19,7 @@ export default function ApartmanClient() {
     a.click();
   };
   return (
-    <Shell>
+    <Shell wind>
       <Stage controlsRef={controls} camera={[17, 11.5, 22]}>
         <Scene controlsRef={controls} />
       </Stage>

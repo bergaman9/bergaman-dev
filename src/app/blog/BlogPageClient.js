@@ -1,4 +1,5 @@
 "use client";
+import { SCROLL } from '@/lib/scroll';
 
 import Link from "next/link";
 import { useState, useEffect, useRef, Suspense } from 'react';
@@ -235,7 +236,7 @@ function BlogContent({ initialPosts = INITIAL_POSTS, initialTotal = staticBlogPo
                   </button>
 
                   {isCategoryDropdownOpen && (
-                    <div role="listbox" className="absolute left-0 right-0 top-full z-[80] mt-2 max-h-60 overflow-y-auto rounded-lg border border-[#3e503e] bg-[#0e1b12] shadow-2xl custom-scrollbar">
+                    <div role="listbox" className={`absolute left-0 right-0 top-full z-[80] mt-2 max-h-60 overflow-y-auto rounded-lg border border-[#3e503e] bg-[#0e1b12] shadow-2xl ${SCROLL}`}>
                       {categories.map(category => (
                         <button
                           key={category}
