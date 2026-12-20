@@ -1,6 +1,15 @@
 // Elektrik portföyü projeleri. Her biri public/elektrik altında bağımsız bir 3B sayfadır.
 export const ELEKTRIK_PROJELERI = [
   {
+    href: '/elektrik/tesisat-101.html',
+    image: '/elektrik/gorsel/t101.webp',
+    alt: 'Tek fazlı bir dairenin kesit 3B modeli: sayaç, pano, kablolar, prizler ve topraklama',
+    level: 'Rehber · Temel',
+    title: 'Elektrik Tesisatı 101',
+    spec: 'Sayaç, ana şalter, 30 mA KAR, MCB, devreler, priz ve topraklama · panoya, şalterlere ve sigortalara tıklayarak kullanılır',
+    calc: 'Devre seçip yük, kesit, uzunluk ve sıcaklıkla Ib ≤ In ≤ Iz, gerilim düşümü, otomatik açma ve topraklama kontrolü',
+  },
+  {
     href: '/elektrik/tdp-tali-dagitim-panosu.html',
     image: '/elektrik/gorsel/tdp.webp',
     alt: 'Tali dağıtım ve aydınlatma panosunun 3B görünüşü',

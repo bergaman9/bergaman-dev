@@ -191,12 +191,12 @@
 
   /* Sayfa betiği değerleri programatik de değiştirir (hazır ayarlar); bu yüzden düzenli eşitlenir. */
   function tick() {
-    var selects = document.querySelectorAll('#panel select');
+    var selects = document.querySelectorAll('#panel select, .ek-enh select');
     for (var i = 0; i < selects.length; i++) {
       enhanceSelect(selects[i]);
       if (selects[i]._ekSync) selects[i]._ekSync();
     }
-    var ranges = document.querySelectorAll('#panel input[type=range]');
+    var ranges = document.querySelectorAll('#panel input[type=range], .ek-enh input[type=range]');
     for (var j = 0; j < ranges.length; j++) paintRange(ranges[j]);
   }
 
