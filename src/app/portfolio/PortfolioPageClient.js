@@ -81,6 +81,24 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
         </section>
       )}
 
+      <section aria-labelledby="electrical-portfolio" className="mb-14">
+        <a
+          href="/elektrik"
+          className="group flex flex-col gap-4 rounded-xl border border-[#3e503e]/60 bg-[#1a2e1a]/30 p-6 transition-colors hover:border-[#e8c547]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547] sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#3e503e]/70 bg-[#2e3d29]/50 text-[#e8c547]">
+              <i className="fas fa-bolt" aria-hidden="true"></i>
+            </span>
+            <div>
+              <h2 id="electrical-portfolio" className="text-xl font-bold text-white">Elektrik mühendisliği portföyü</h2>
+              <p className="mt-1 max-w-2xl text-gray-400">AG panolardan 154 kV şalt sahasına dokuz proje. Her biri döndürülebilir 3B model ve canlı hesaplarla.</p>
+            </div>
+          </div>
+          <span className="shrink-0 text-sm font-semibold text-[#e8c547] group-hover:underline">Projeleri incele</span>
+        </a>
+      </section>
+
       <section aria-labelledby="all-projects">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
