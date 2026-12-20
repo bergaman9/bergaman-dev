@@ -30,7 +30,7 @@ function LayoutContent({ children }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className={!isAdminPage ? (activeMiniApp ? "mini-app-shell pt-[var(--mini-header-height)]" : "pt-[var(--site-header-height)]") : ""}
+        className={!isAdminPage ? (activeMiniApp ? "mini-app-shell pt-[var(--mini-header-height)]" : "") : ""}
         style={miniTheme?.cssVars}
       >
         {children}

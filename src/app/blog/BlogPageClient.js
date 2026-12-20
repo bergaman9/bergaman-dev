@@ -317,7 +317,7 @@ function BlogContent({ initialPosts = INITIAL_POSTS, initialTotal = staticBlogPo
             ) : (
               <div className="card-grid card-grid-3">
                 {posts.map(post => (
-                  <div key={post._id} className="relative">
+                  <div key={post._id || post.slug} className="relative">
                     {isAdminMode && post.visibility !== 'public' && (
                       <div
                         className="absolute top-2 left-2 z-10 bg-yellow-500 text-black text-xs font-bold px-2 py-1 rounded"

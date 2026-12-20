@@ -119,7 +119,7 @@ export default function RootLayout({ children }) {
                 SITE_CONFIG.author.github,
                 SITE_CONFIG.author.linkedin
               ],
-              "jobTitle": "Electrical & Electronics Engineer & Full-Stack Developer",
+              "jobTitle": "Electrical & Electronics Engineer & AI Engineer",
               "brand": {
                 "@type": "Brand",
                 "name": "Bergasoft"

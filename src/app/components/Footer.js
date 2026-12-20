@@ -13,7 +13,7 @@ export default function Footer() {
   const appVersion = getAppVersion();
   const activeMiniApp = getMiniAppByPathname(pathname);
   const { locale, t } = usePreferences();
-  const navLabel = (href, fallback) => ({ '/': 'home', '/about': 'about', '/portfolio': 'work', '/blog': 'writing', '/picks': 'picks', '/contact': 'contact' }[href] ? t({ '/': 'home', '/about': 'about', '/portfolio': 'work', '/blog': 'writing', '/picks': 'picks', '/contact': 'contact' }[href]) : fallback);
+  const navLabel = (href, fallback) => ({ '/': 'home', '/about': 'about', '/portfolio': 'work', '/blog': 'writing', '/picks': 'picks', '/contact': 'contact', '/elektrik': 'electrical' }[href] ? t({ '/': 'home', '/about': 'about', '/portfolio': 'work', '/blog': 'writing', '/picks': 'picks', '/contact': 'contact', '/elektrik': 'electrical' }[href]) : fallback);
 
   if (activeMiniApp) {
     const miniTheme = getMiniAppTheme(activeMiniApp);

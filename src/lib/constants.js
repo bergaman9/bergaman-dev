@@ -30,7 +30,7 @@ const imageSources = [
 // Site Configuration
 export const SITE_CONFIG = {
   name: 'Bergaman',
-  title: 'Ömer • Electrical Engineer & Full-Stack Developer',
+  title: 'Ömer • Electrical Engineer & AI Engineer',
   description: 'Ömer builds reliable high-voltage, automation, embedded, and full-stack software solutions through Bergasoft in Istanbul, Turkey.',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.bergaman.dev',
   author: {
@@ -77,6 +77,7 @@ export const NAV_LINKS = [
   { href: '/', label: 'Home', icon: 'fas fa-home' },
   { href: '/about', label: 'About', icon: 'fas fa-user' },
   { href: '/portfolio', label: 'Work', icon: 'fas fa-briefcase' },
+  { href: '/elektrik', label: 'Electrical', icon: 'fas fa-bolt' },
   { href: '/blog', label: 'Writing', icon: 'fas fa-blog' },
   { href: '/picks', label: 'Picks', icon: 'fas fa-heart' },
   { href: '/contact', label: 'Contact', icon: 'fas fa-envelope' }

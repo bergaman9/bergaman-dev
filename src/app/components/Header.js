@@ -165,7 +165,7 @@ export default function Header() {
   // Navigation links — single source shared with the footer and sitemap
   const navigationItems = NAV_LINKS.map((item) => ({
     ...item,
-    label: t(({ '/': 'home', '/about': 'about', '/portfolio': 'work', '/blog': 'writing', '/picks': 'picks', '/contact': 'contact' })[item.href] || item.label),
+    label: t(({ '/': 'home', '/about': 'about', '/portfolio': 'work', '/blog': 'writing', '/picks': 'picks', '/contact': 'contact', '/elektrik': 'electrical' })[item.href] || item.label),
   }));
 
   if (activeMiniApp) {
@@ -288,7 +288,7 @@ export default function Header() {
   }
 
   return (
-    <header data-scrolled={isScrolled} className={`site-header-shell fixed left-0 right-0 top-0 z-50 ${isScrolled ? '' : 'border-b border-[#3e503e]/60 bg-gradient-to-b from-[#0a1a0f] via-[#0e1b12] to-[#1a2e1a]/20 backdrop-blur-md'} ${hideTransitionClass}`}>
+    <header data-scrolled="false" className={`site-header-shell relative z-50 border-b border-[#3e503e]/60 bg-gradient-to-b from-[#0a1a0f] via-[#0e1b12] to-[#1a2e1a]/20 backdrop-blur-md ${hideTransitionClass}`}>
       <div className="site-header-island page-content py-3.5 backdrop-blur-xl">
         <div className="flex items-center justify-between">
           {/* Logo with Dragon Icon */}

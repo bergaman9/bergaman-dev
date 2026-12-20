@@ -7,10 +7,10 @@ const PreferencesContext = createContext(null);
 
 const dictionaries = {
   en: {
-    home: 'Home', about: 'About', work: 'Work', writing: 'Writing', picks: 'Picks', contact: 'Contact',
+    home: 'Home', about: 'About', work: 'Work', electrical: 'Electrical', writing: 'Writing', picks: 'Picks', contact: 'Contact',
     themeLight: 'Use light theme', themeDark: 'Use dark theme', language: 'Türkçe kullan',
     selectedProjects: 'Selected Projects', aboutExperience: 'About & Experience', discussProject: 'Discuss a Project',
-    heroRole: 'Electrical & Electronics Engineer & Full-Stack Developer', heroElectrical: 'Electrical & Electronics Engineer', heroDeveloper: 'Full-Stack Developer', heroPower: 'High-Voltage & Power Systems',
+    heroRole: 'Electrical & Electronics Engineer & AI Engineer', heroElectrical: 'Electrical & Electronics Engineer', heroDeveloper: 'AI Engineer', heroPower: 'High-Voltage & Power Systems',
     heroSummary: 'I build reliable web, automation, and electrical engineering solutions by combining engineering fundamentals with modern software development.',
     featuredProjects: 'Featured Projects', noFeaturedProjects: 'No featured projects found.', viewAllProjects: 'View All Projects', latestPosts: 'Latest Blog Posts', noPosts: 'No blog posts found.', viewAllPosts: 'View All Posts',
     miniAppsVaults: 'Mini Apps & Vaults', exploreAll: 'Explore all', technicalSkills: 'Technical Skills', interestsPassions: 'Interests & Passions', buildBergasoft: 'Build with Bergasoft', moreAbout: 'More About Me',
@@ -25,10 +25,10 @@ const dictionaries = {
     commentsDisabled: 'Comments are currently disabled for this post.', noComments: 'No comments yet. Be the first to share your thoughts!', leaveComment: 'Leave a Comment', name: 'Name', email: 'Email', message: 'Message', postComment: 'Post Comment', submitting: 'Submitting...', commentModerated: 'Comments are moderated and will be reviewed before being published.',
   },
   tr: {
-    home: 'Ana Sayfa', about: 'Hakkımda', work: 'Projeler', writing: 'Yazılar', picks: 'Seçtiklerim', contact: 'İletişim',
+    home: 'Ana Sayfa', about: 'Hakkımda', work: 'Projeler', electrical: 'Elektrik', writing: 'Yazılar', picks: 'Seçtiklerim', contact: 'İletişim',
     themeLight: 'Açık temayı kullan', themeDark: 'Koyu temayı kullan', language: 'Use English',
     selectedProjects: 'Seçili Projeler', aboutExperience: 'Hakkımda ve Deneyim', discussProject: 'Projeyi Görüşelim',
-    heroRole: 'Elektrik-Elektronik Mühendisi ve Full-Stack Geliştirici', heroElectrical: 'Elektrik-Elektronik Mühendisi', heroDeveloper: 'Full-Stack Geliştirici', heroPower: 'Yüksek Gerilim ve Güç Sistemleri',
+    heroRole: 'Elektrik-Elektronik Mühendisi ve AI Engineer', heroElectrical: 'Elektrik-Elektronik Mühendisi', heroDeveloper: 'AI Engineer', heroPower: 'Yüksek Gerilim ve Güç Sistemleri',
     heroSummary: 'Mühendislik temellerini modern yazılım geliştirmeyle birleştirerek güvenilir web, otomasyon ve elektrik mühendisliği çözümleri geliştiriyorum.',
     featuredProjects: 'Öne Çıkan Projeler', noFeaturedProjects: 'Öne çıkan proje bulunamadı.', viewAllProjects: 'Tüm Projeleri Gör', latestPosts: 'Son Blog Yazıları', noPosts: 'Blog yazısı bulunamadı.', viewAllPosts: 'Tüm Yazıları Gör',
     miniAppsVaults: 'Mini Uygulamalar ve Kasalar', exploreAll: 'Tümünü keşfet', technicalSkills: 'Teknik Yetkinlikler', interestsPassions: 'İlgi Alanları ve Tutkular', buildBergasoft: 'Bergasoft ile Birlikte Üretelim', moreAbout: 'Daha Fazla Bilgi',

@@ -174,7 +174,7 @@ export default function Home() {
                       <Image
                         className="no-drag relative rounded-full border-4 border-[#e8c547]/40 shadow-xl shadow-[#0e1b12]/30 transition-all duration-500 hover:scale-105 hover:border-[#e8c547]/60"
                         src="/images/profile/profile.jpg"
-                        alt="Ömer — Bergaman, Electrical & Electronics Engineer and full-stack developer"
+                        alt="Ömer — Bergaman, Electrical & Electronics Engineer and AI engineer"
                         width={256}
                         height={256}
                         sizes="(max-width: 640px) 176px, (max-width: 1024px) 224px, 256px"
@@ -289,7 +289,7 @@ export default function Home() {
                 ) : blogPosts && blogPosts.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {blogPosts.map((post) => (
-                      <div key={post._id} className="relative">
+                      <div key={post._id || post.slug} className="relative">
                         {isAdminMode && (
                           <div className="absolute top-2 right-2 z-10 flex gap-2">
                             <Link
