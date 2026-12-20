@@ -16,7 +16,7 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
     <Canvas
       shadows="soft"
       dpr={q.dpr}
-      camera={{ position: camera, fov: 36, near: studio ? 0.01 : 0.05, far }}
+      camera={{ position: camera, fov: 36, near: studio ? 0.01 : 0.12, far }}
       gl={{ antialias: false, toneMapping: ACESFilmicToneMapping, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
       className="!absolute inset-0"
     >

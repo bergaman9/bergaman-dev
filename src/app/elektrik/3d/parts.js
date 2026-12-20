@@ -153,7 +153,7 @@ export function Tree({ position, s = 1 }) {
 export function Ground({ size = [60, 50], y = 0 }) {
   const grass = useMemo(() => TEX.grass(size[0] * 0.8, size[1] * 0.8), [size]);
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.002, 0]} receiveShadow>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.03, 0]} receiveShadow>
       <planeGeometry args={size} />
       <meshStandardMaterial {...pbr(grass, { r: 1, n: 1.4 })} color="#7fbf62" />
     </mesh>

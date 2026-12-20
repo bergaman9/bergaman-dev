@@ -37,9 +37,9 @@ function Floors() {
   const spec = [[-2.25, -1.5, 3.4, 2.9, t.k], [-2.25, 1.5, 3.4, 2.9, t.b], [1.75, 0, 4.4, 5.9, t.s]];
   return (
     <>
-      <Box size={[8.5, 0.16, 6.5]} position={[0, -0.08, 0]} color="#aaaca8" mat={{ map: TEX.concrete(4, 3), roughness: 0.95 }} />
+      <Box size={[8.5, 0.16, 6.5]} position={[0, -0.06, 0]} color="#aaaca8" mat={{ map: TEX.concrete(4, 3), roughness: 0.95 }} />
       {spec.map(([x, z, w, d, map], i) => (
-        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.004, z]} receiveShadow>
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.03, z]} receiveShadow>
           <planeGeometry args={[w, d]} />
           <meshStandardMaterial {...pbr(map, { r: 0.5, n: 1.2 })} color={map.userData.tint ?? '#ffffff'} />
         </mesh>
@@ -53,7 +53,7 @@ function Furniture() {
   return (
     <>
       {/* SALON: koltuk, sehpa, TV ünitesi, halı */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.0, 0.012, 0.2]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.0, 0.045, 0.2]} receiveShadow>
         <planeGeometry args={[2.6, 1.9]} />
         <meshStandardMaterial color="#8a6f5a" roughness={1} map={rug} />
       </mesh>
