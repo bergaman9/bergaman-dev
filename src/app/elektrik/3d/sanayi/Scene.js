@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Box, Cyl, Cable, Hot, Tag, Label, Tree, Ground, Round } from '../parts';
 import { TEX, pbr } from '../textures';
+import { gBox, merge } from '../geo';
 import { useCameraTo, AnchorTracker } from '../Stage';
 import { Street, Lamp, Car, carColor, carType, Block, Fence, StreetProps, makeGround, obs } from '../world';
 import Walker from '../Walker';
@@ -20,11 +21,33 @@ function TriCable({ pts, live = true, r = 0.03, onClick }) {
   });
 }
 
+/** Sandviç panel cephe: dikey nervürler, beton subasman ve saçak profili (malzeme başına tek geometri). */
+function Cladding({ H, ghost }) {
+  const g = useMemo(() => {
+    const rib = [], base = [], trim = [];
+    for (let x = -15; x <= 15; x += 0.5) [-8.31, -7.99].forEach((z) => rib.push(gBox([0.06, H - 0.6, 0.03], [x, H / 2 + 0.3, z])));
+    for (let z = -7.9; z <= 8; z += 0.5) {
+      [14.99, 15.31].forEach((x) => rib.push(gBox([0.03, H - 0.6, 0.06], [x, H / 2 + 0.3, z])));
+      if (z < -3.05 || z > -0.95) [-14.99, -15.31].forEach((x) => rib.push(gBox([0.03, H - 0.6, 0.06], [x, H / 2 + 0.3, z])));
+    }
+    base.push(gBox([30.5, 0.6, 0.4], [0, 0.3, -8.15]), gBox([0.4, 0.6, 16.4], [15.15, 0.3, 0]), gBox([0.4, 0.6, 5], [-15.15, 0.3, -5.5]), gBox([0.4, 0.6, 9], [-15.15, 0.3, 3.5]));
+    trim.push(gBox([30.7, 0.16, 0.44], [0, H + 0.05, -8.15]), gBox([0.44, 0.16, 16.6], [15.15, H + 0.05, 0]), gBox([0.44, 0.16, 16.6], [-15.15, H + 0.05, 0]));
+    return { rib: merge(rib), base: merge(base), trim: merge(trim) };
+  }, [H]);
+  const t = { transparent: ghost, opacity: ghost ? 0.2 : 1, depthWrite: !ghost };
+  return (
+    <>
+      <mesh geometry={g.rib} castShadow receiveShadow><meshStandardMaterial color="#c3cacf" roughness={0.5} metalness={0.2} {...t} /></mesh>
+      <mesh geometry={g.base} castShadow receiveShadow><meshStandardMaterial color="#8f9396" roughness={0.9} {...t} /></mesh>
+      <mesh geometry={g.trim} castShadow receiveShadow><meshStandardMaterial color="#2c5aa0" roughness={0.45} metalness={0.3} {...t} /></mesh>
+    </>
+  );
+}
+
 function Hall() {
   const ghost = useInd((s) => s.ghost);
-  const conc = useMemo(() => TEX.concrete(8, 3), []);
-  const floor = useMemo(() => TEX.concrete(12, 6), []);
-  const wallMat = { ...pbr(conc, { r: 0.85 }), transparent: ghost, opacity: ghost ? 0.2 : 1, depthWrite: !ghost };
+    const floor = useMemo(() => TEX.concrete(12, 6), []);
+  const wallMat = { roughness: 0.55, metalness: 0.15, transparent: ghost, opacity: ghost ? 0.2 : 1, depthWrite: !ghost };
   const H = 7.2;
   return (
     <group>
@@ -33,13 +56,14 @@ function Hall() {
         <planeGeometry args={[30.4, 16.4]} />
         <meshStandardMaterial {...pbr(floor, { r: 0.55 })} color="#b9bdc0" />
       </mesh>
-      <Box size={[30.4, H, 0.3]} position={[0, H / 2, -8.15]} color="#ffffff" mat={wallMat} />
-      <Box size={[0.3, H, 5]} position={[15.15, H / 2, -5.5]} color="#ffffff" mat={wallMat} />
-      <Box size={[0.3, H, 11]} position={[15.15, H / 2, 2.5]} color="#ffffff" mat={wallMat} />
+      <Box size={[30.4, H, 0.3]} position={[0, H / 2, -8.15]} color="#d9dee1" mat={wallMat} />
+      <Box size={[0.3, H, 5]} position={[15.15, H / 2, -5.5]} color="#d9dee1" mat={wallMat} />
+      <Box size={[0.3, H, 11]} position={[15.15, H / 2, 2.5]} color="#d9dee1" mat={wallMat} />
       {/* batı duvarı: kablo geçişi için boşluklu */}
-      <Box size={[0.3, H, 5]} position={[-15.15, H / 2, -5.5]} color="#ffffff" mat={wallMat} />
-      <Box size={[0.3, H - 6.2, 4]} position={[-15.15, 6.2 + (H - 6.2) / 2, -1]} color="#ffffff" mat={wallMat} />
-      <Box size={[0.3, H, 9]} position={[-15.15, H / 2, 3.5]} color="#ffffff" mat={wallMat} />
+      <Box size={[0.3, H, 5]} position={[-15.15, H / 2, -5.5]} color="#d9dee1" mat={wallMat} />
+      <Box size={[0.3, H - 6.2, 4]} position={[-15.15, 6.2 + (H - 6.2) / 2, -1]} color="#d9dee1" mat={wallMat} />
+      <Box size={[0.3, H, 9]} position={[-15.15, H / 2, 3.5]} color="#d9dee1" mat={wallMat} />
+      <Cladding H={H} ghost={ghost} />
       {/* çelik portal çerçeveler */}
       {[-15, -9, -3, 3, 9, 15].map((x) => (
         <group key={x}>
@@ -228,9 +252,9 @@ function Neighborhood() {
     <group>
       <Street z={17} width={7} />
       <StreetProps z={17} side={-1} />
-      <Block position={[-24, 0, 30]} size={[16, 8, 10]} floors={2} color="#cfc8b6" roof="#555a60" seed={3} />
-      <Block position={[22, 0, -22]} size={[14, 9, 10]} floors={2} color="#c4c9cc" roof="#4b4f55" seed={4} />
-      <Block position={[-3, 0, 32]} size={[10, 6, 8]} floors={2} color="#d6d0c2" seed={5} />
+      <Block position={[-24, 0, 30]} size={[16, 8, 10]} floors={2} color="#cfc8b6" rot={Math.PI} seed={3} />
+      <Block position={[22, 0, -22]} size={[14, 9, 10]} floors={2} color="#c4c9cc" seed={4} />
+      <Block position={[-3, 0, 32]} size={[10, 6, 8]} floors={2} color="#d6d0c2" rot={Math.PI} seed={5} />
       {[-30, -12, 6, 24].map((x) => <Lamp key={x} position={[x, 0, 12.5]} rot={Math.PI / 2} />)}
       {[[-12, 14.8, 0, 4], [8, 19.2, Math.PI, 0], [20, 14.8, 0, 1], [-26, 19.2, Math.PI, 2]].map(([x, z, r, t], i) => <Car key={i} position={[x, 0, z]} rotation={r} color={carColor(i + 1)} type={carType(t)} taxi={false} />)}
       {[[-28, -10, 1.3], [26, 10, 1.2], [-20, 10.5, 1.2], [20, 11, 1.1], [30, -10, 1.3], [-31, 6, 1.2]].map(([x, z, k], i) => <Tree key={i} position={[x, 0, z]} s={k} />)}

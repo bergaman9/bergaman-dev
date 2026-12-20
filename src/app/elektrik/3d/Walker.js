@@ -1,41 +1,82 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MathUtils } from 'three';
+import { BufferAttribute, Color, DoubleSide, LatheGeometry, MathUtils, Mesh, MeshStandardMaterial, Vector2, Vector3 } from 'three';
 import { sfx } from './audio';
 
 const keys = new Set();
 const norm = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
 
+/** Mankeni elektrikçiye çevirir: ten, turuncu iş ceketi, lacivert pantolon, siyah bot ve sarı baret (kemik ağırlığına göre boyanır). */
+const OUTFIT = [[/Foot|Toe/, '#17181a'], [/Hips|Leg/, '#22304a'], [/Hand|Head|Neck/, '#c68f6e'], [/./, '#d8631a']];
+function dress(scene) {
+  if (scene.userData.dressed) return;
+  scene.userData.dressed = true;
+  let head = null;
+  scene.traverse((o) => {
+    if (o.isBone && /Head$/.test(o.name)) head = o;
+    if (!o.isSkinnedMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    const cols = o.skeleton.bones.map((b) => new Color(OUTFIT.find(([re]) => re.test(b.name))[1]));
+    const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, out = new Float32Array(si.count * 3);
+    for (let i = 0; i < si.count; i++) {
+      let best = 0;
+      for (let k = 1; k < 4; k++) if (sw.getComponent(i, k) > sw.getComponent(i, best)) best = k;
+      cols[si.getComponent(i, best)].toArray(out, i * 3);
+    }
+    o.geometry.setAttribute('color', new BufferAttribute(out, 3));
+    o.material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+  });
+  if (!head) return;
+  scene.updateMatrixWorld(true);
+  const k = 1 / head.getWorldScale(new Vector3()).x;
+  const hat = new Mesh(new LatheGeometry([[0.12, 0], [0.15, -0.002], [0.15, 0.004], [0.126, 0.012], [0.122, 0.05], [0.1, 0.11], [0.06, 0.143], [0.001, 0.15]].map((p) => new Vector2(...p)), 32), new MeshStandardMaterial({ color: '#f2c417', roughness: 0.35, side: DoubleSide }));
+  hat.castShadow = true; hat.scale.set(k, k, k * 1.12); hat.position.set(0, 0.115 * k, 0.02 * k);
+  head.add(hat);
+}
+
 /**
  * Üçüncü şahıs yürüyüş: WASD/oklar, Shift koşar, sürükleyerek bakış, Esc çıkar.
  * obstacles: [{x0,x1,z0,z1}] dikdörtgen engeller.
  */
-export default function Walker({ active, controlsRef, start = [0, 0, 10], obstacles = [], bounds = 55, ground = () => 0, onExit }) {
+export default function Walker(props) {
+  return <Suspense fallback={null}><WalkerModel {...props} /></Suspense>;
+}
+function WalkerModel({ active, controlsRef, start = [0, 0, 10], obstacles = [], bounds = 55, ground = () => 0, indoor, onExit }) {
   const { gl } = useThree();
   const root = useRef(), model = useRef();
   const { scene, animations } = useGLTF('/elektrik/models/Xbot.glb');
   const { actions } = useAnimations(animations, model);
   const cur = useRef('idle');
   useEffect(() => {
-    scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    dress(scene);
     actions.idle?.reset().fadeIn(0.2).play();
   }, [scene, actions]);
-  const st = useRef({ x: start[0], z: start[2], face: Math.PI, yaw: 0, pitch: 0.28, t: 0, v: 0, y: 0, vy: 0, step: 0 });
+  const st = useRef({ x: start[0], z: start[2], face: Math.PI, yaw: 0, pitch: 0.28, t: 0, v: 0, y: 0, vy: 0, step: 0, dist: 5.6, lift: 0 });
 
   useEffect(() => {
     if (!active) return undefined;
     const c = controlsRef.current;
     if (c) c.enabled = false;
     const s = st.current;
-    const down = (e) => { if (e.key === 'Escape') { onExit?.(); return; } keys.add(norm(e)); };
+    // "Gezmeyi bitir" düğmesi odakta kalırsa Boşluk ve Enter onu tıklar: odağı bırak, tuşları yalnızca yürüyüşe ver
+    const release = () => { const a = document.activeElement; if (a && a !== document.body && !/^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); };
+    release();
+    const typing = (e) => /^(INPUT|TEXTAREA)$/.test(e.target?.tagName ?? '');
+    const down = (e) => {
+      if (e.key === 'Escape') { onExit?.(); return; }
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === ' ' || e.key === 'Enter' || e.key.startsWith('Arrow')) { e.preventDefault(); e.stopPropagation(); release(); }
+      keys.add(norm(e));
+    };
+    const blur = () => keys.clear();
     const up = (e) => keys.delete(norm(e));
     const move = (e) => { if (e.buttons) { s.yaw -= e.movementX * 0.005; s.pitch = MathUtils.clamp(s.pitch + e.movementY * 0.004, -0.1, 1.1); } };
     const el = gl.domElement;
-    window.addEventListener('keydown', down); window.addEventListener('keyup', up); el.addEventListener('pointermove', move);
+    window.addEventListener('keydown', down, true); window.addEventListener('keyup', up); window.addEventListener('blur', blur); window.addEventListener('pointerup', release); el.addEventListener('pointermove', move);
     return () => {
-      window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); el.removeEventListener('pointermove', move);
+      window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); window.removeEventListener('pointerup', release); el.removeEventListener('pointermove', move);
       keys.clear();
       if (c) c.enabled = true;
     };
@@ -60,9 +101,11 @@ export default function Walker({ active, controlsRef, start = [0, 0, 10], obstac
       s.face += diff * Math.min(1, d * 12);
       s.t += d * speed * 1.6; s.v = speed;
     } else s.v *= 0.8;
-    // çarpışma: dikdörtgenlerden dışarı it
-    const R = 0.35;
+    // çarpışma: dar gövde yarıçapı; h yüksekliği olan alçak eşyaların üstüne zıplanabilir
+    const R = 0.2;
+    let top = 0;
     obstacles.forEach((o) => {
+      if (o.h && s.y >= o.h - 0.06) { if (s.x > o.x0 - 0.1 && s.x < o.x1 + 0.1 && s.z > o.z0 - 0.1 && s.z < o.z1 + 0.1) top = Math.max(top, o.h); return; }
       if (s.x > o.x0 - R && s.x < o.x1 + R && s.z > o.z0 - R && s.z < o.z1 + R) {
         const pl = s.x - (o.x0 - R), pr = o.x1 + R - s.x, pt = s.z - (o.z0 - R), pb = o.z1 + R - s.z;
         const m = Math.min(pl, pr, pt, pb);
@@ -71,7 +114,7 @@ export default function Walker({ active, controlsRef, start = [0, 0, 10], obstac
     });
     s.x = MathUtils.clamp(s.x, -bounds, bounds); s.z = MathUtils.clamp(s.z, -bounds, bounds);
     // zıplama ve zemin yüksekliği (kaldırım/bordür)
-    const gy = ground(s.x, s.z);
+    const gy = Math.max(ground(s.x, s.z), top);
     if (keys.has(' ') && s.y <= gy + 0.02 && s.vy <= 0) { s.vy = 5.2; sfx.jump(); }
     const wasAir = s.y > gy + 0.05;
     s.vy -= 16 * d; s.y += s.vy * d;
@@ -88,9 +131,12 @@ export default function Walker({ active, controlsRef, start = [0, 0, 10], obstac
       cur.current = want;
     }
     // kamera: karakterin arkasında
-    const dist = 6.5;
-    const cx = s.x + Math.sin(s.yaw) * Math.cos(s.pitch) * dist, cz = s.z + Math.cos(s.yaw) * Math.cos(s.pitch) * dist;
-    const cyy = 1.5 + Math.sin(s.pitch) * dist;
+    const inside = indoor ? indoor(s.x, s.z) : false;
+    s.dist += ((inside ? 3.4 : 5.6) - s.dist) * Math.min(1, d * 4);
+    s.lift += ((inside ? 0.62 : 0) - s.lift) * Math.min(1, d * 4);
+    const pitch = Math.min(1.25, Math.max(s.pitch, s.lift)); // içeride duvarların üstünden bakar
+    const cx = s.x + Math.sin(s.yaw) * Math.cos(pitch) * s.dist, cz = s.z + Math.cos(s.yaw) * Math.cos(pitch) * s.dist;
+    const cyy = 1.5 + Math.sin(pitch) * s.dist;
     if (c) c.setLookAt(cx, cyy + s.y, cz, s.x, 1.35 + s.y, s.z, false);
   });
 

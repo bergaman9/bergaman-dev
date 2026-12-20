@@ -61,7 +61,7 @@ export default function Hud({ shot }) {
       <Toast toast={s.toast} />
       {s.hint && <Panel className="absolute bottom-[5.5rem] right-3 px-3 py-1.5 text-xs font-semibold">{s.hint}</Panel>}
       {s.calcOpen && <CalcCard />}
-      {s.walk && <Panel className="absolute left-1/2 top-3 -translate-x-1/2 px-4 py-2 text-xs font-semibold">WASD veya oklar: yürü · Shift: koş · sürükle: etrafa bak · Esc: çık</Panel>}
+      {s.walk && <Panel className="absolute left-1/2 top-3 -translate-x-1/2 px-4 py-2 text-xs font-semibold">WASD veya oklar: yürü · Shift: koş · Boşluk: zıpla · sürükle: etrafa bak · Esc: çık</Panel>}
       <Dock
         steps={STEPS} step={s.step} onStep={s.goStep}
         views={VIEWS} view={s.view} onView={s.goTo}

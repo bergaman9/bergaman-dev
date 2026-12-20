@@ -14,7 +14,7 @@ const W = 8, D = 5, T = FH * FLOORS;
 const WIN = { w: 1.6, y0: 0.95, y1: 2.2 };
 
 /** Bir kat yüksekliğinde duvar: boşluklar (kapı/pencere) kesilir. */
-function StoreyWall({ axis, fixed, f, openings, tex, ghost }) {
+function StoreyWall({ axis, fixed, f, openings, tex, color, ghost }) {
   const len = axis === 'x' ? W : D;
   const y = f * FH;
   const pieces = [];
@@ -31,14 +31,14 @@ function StoreyWall({ axis, fixed, f, openings, tex, ghost }) {
     const l = c - a, mid = (a + c) / 2, h = h1 - h0;
     const size = axis === 'x' ? [l, h, 0.25] : [0.25, h, l];
     const pos = axis === 'x' ? [mid, y + 0.1 + h0 + h / 2, fixed] : [fixed, y + 0.1 + h0 + h / 2, mid];
-    return <Box key={i} size={size} position={pos} color="#ffffff" mat={{ ...pbr(tex, { n: 1.2, r: 0.92 }), transparent: ghost, opacity: ghost ? 0.15 : 1, depthWrite: !ghost }} />;
+    return <Box key={i} size={size} position={pos} mat={{ ...pbr(tex, { n: 1.2, r: 0.92 }), color, transparent: ghost, opacity: ghost ? 0.15 : 1, depthWrite: !ghost }} />;
   });
 }
 
 function Building() {
   const s = useApt();
-  const facade = useMemo(() => TEX.facade(2.5, 1.5), []);
-  const stone = useMemo(() => TEX.concrete(3, 1), []);
+  const facade = useMemo(() => TEX.stucco(1.6, 1.6), []);
+  const stone = useMemo(() => TEX.stucco(1.2, 1.2), []);
   const wood = useMemo(() => TEX.wood(2, 2), []);
   const conc = useMemo(() => TEX.concrete(4, 3), []);
   const g = s.ghost;
@@ -47,7 +47,7 @@ function Building() {
     : [{ c: -2.1, w: WIN.w, y0: WIN.y0, y1: WIN.y1 }, { c: 2.1, w: WIN.w, y0: WIN.y0, y1: WIN.y1 }]);
   const back = (f) => (f === 0 ? [] : [{ c: -2.1, w: 1, y0: 1.2, y1: 2.0 }, { c: 2.1, w: 1, y0: 1.2, y1: 2.0 }]);
   const glass = { transparent: true, opacity: 0.35, roughness: 0.03, metalness: 0.2, envMapIntensity: 2, depthWrite: false };
-  const frame = '#2b2f33';
+  const frame = '#f1f1ee';
   return (
     <group>
       <Box size={[W + 1, 0.3, D + 1]} position={[0, -0.15, 0]} color="#fff" mat={pbr(conc, { r: 0.95 })} />
@@ -55,10 +55,10 @@ function Building() {
         const tex = f === 0 ? stone : facade;
         return (
           <group key={f}>
-            <StoreyWall axis="x" fixed={D / 2} f={f} openings={front(f)} tex={tex} ghost={g} />
-            <StoreyWall axis="x" fixed={-D / 2} f={f} openings={back(f)} tex={tex} ghost={g} />
-            <StoreyWall axis="z" fixed={-W / 2} f={f} openings={[]} tex={tex} ghost={g} />
-            <StoreyWall axis="z" fixed={W / 2} f={f} openings={[]} tex={tex} ghost={g} />
+            <StoreyWall axis="x" fixed={D / 2} f={f} openings={front(f)} tex={tex} color={f === 0 ? '#8d7a66' : '#e9cfa6'} ghost={g} />
+            <StoreyWall axis="x" fixed={-D / 2} f={f} openings={back(f)} tex={tex} color={f === 0 ? '#8d7a66' : '#e9cfa6'} ghost={g} />
+            <StoreyWall axis="z" fixed={-W / 2} f={f} openings={[]} tex={tex} color={f === 0 ? '#8d7a66' : '#e9cfa6'} ghost={g} />
+            <StoreyWall axis="z" fixed={W / 2} f={f} openings={[]} tex={tex} color={f === 0 ? '#8d7a66' : '#e9cfa6'} ghost={g} />
             {/* pencere camı ve çerçeve */}
             {front(f).filter((o) => o.y0 > 0).map((o, i) => {
               const flat = f > 0 ? (f - 1) * 2 + (o.c < 0 ? 0 : 1) : -1;
@@ -66,7 +66,7 @@ function Building() {
               const yc = f * FH + 0.1 + (o.y0 + o.y1) / 2, h = o.y1 - o.y0;
               return (
                 <group key={i} position={[o.c, yc, D / 2]}>
-                  <Box size={[o.w, h, 0.04]} color="#bcd8f0" mat={{ ...glass, emissive: lit ? '#ffd9a0' : '#000', emissiveIntensity: lit ? 1.1 : 0 }} shadow={false} />
+                  <Box size={[o.w, h, 0.04]} color="#bcd8f0" mat={{ ...glass, emissive: lit ? '#ffd9a0' : '#000', emissiveIntensity: lit ? 0.22 : 0 }} shadow={false} />
                   <Box size={[o.w + 0.1, 0.06, 0.12]} position={[0, h / 2, 0.02]} color={frame} />
                   <Box size={[o.w + 0.1, 0.06, 0.12]} position={[0, -h / 2, 0.02]} color={frame} />
                   <Box size={[0.06, h, 0.12]} position={[-o.w / 2, 0, 0.02]} color={frame} />
@@ -77,7 +77,7 @@ function Building() {
               );
             })}
             {/* kat silmesi */}
-            <Box size={[W + 0.3, 0.14, D + 0.3]} position={[0, f * FH + 0.02, 0]} color="#fff" mat={{ ...pbr(conc, { r: 0.9 }), transparent: true, opacity: g ? 0.25 : 1 }} />
+            <Box size={[W + 0.3, 0.14, D + 0.3]} position={[0, f * FH + 0.02, 0]} color="#fff" mat={{ ...pbr(facade, { r: 0.9 }), color: '#f4efe4', transparent: g, opacity: g ? 0.25 : 1 }} />
           </group>
         );
       })}
@@ -95,13 +95,21 @@ function Building() {
         <group key={f} position={[0, f * FH + 0.1, D / 2 + 0.55]}>
           <Box size={[W - 0.6, 0.14, 1.1]} color="#d4d3cd" mat={pbr(conc, { r: 0.9 })} />
           <Box size={[W - 0.6, 0.05, 0.05]} position={[0, 1.0, 0.5]} color="#2b2f33" />
-          {Array.from({ length: 17 }, (_, i) => <Box key={i} size={[0.03, 0.95, 0.03]} position={[-(W - 0.6) / 2 + 0.1 + i * ((W - 0.8) / 16), 0.5, 0.5]} color="#2b2f33" shadow={false} />)}
+          {[-1, 1].map((k) => (
+            <group key={k} position={[k * ((W - 0.6) / 2 - 0.03), 0, 0]}>
+              <Box size={[0.05, 0.05, 1.05]} position={[0, 1.0, 0]} color="#2b2f33" />
+              {[-0.4, -0.2, 0, 0.2, 0.4].map((z) => <Box key={z} size={[0.03, 0.95, 0.03]} position={[0, 0.5, z]} color="#2b2f33" shadow={false} />)}
+            </group>
+          ))}
+          {/* iki daireyi ayıran bölme */}
+          <Box size={[0.1, 1.7, 1.05]} position={[0, 0.9, 0]} mat={{ ...pbr(facade), color: '#f4efe4', transparent: g, opacity: g ? 0.25 : 1 }} />
+          {Array.from({ length: 49 }, (_, i) => <Box key={i} size={[0.018, 0.95, 0.018]} position={[-(W - 0.6) / 2 + 0.1 + i * ((W - 0.8) / 48), 0.5, 0.5]} color="#2b2f33" shadow={false} />)}
         </group>
       ))}
       {/* çatı ve korkuluk */}
       <Box size={[W + 0.2, 0.25, D + 0.2]} position={[0, T + 0.2, 0]} color="#fff" mat={{ ...pbr(conc, { r: 0.95 }), transparent: true, opacity: g ? 0.2 : 1 }} />
-      {[[0, D / 2 + 0.05, W + 0.3, 0.2], [0, -D / 2 - 0.05, W + 0.3, 0.2]].map(([x, z, w], i) => <Box key={i} size={[w, 0.6, 0.2]} position={[x, T + 0.6, z]} color="#fff" mat={{ ...pbr(facade, { r: 0.92 }), transparent: true, opacity: g ? 0.2 : 1 }} />)}
-      {[-W / 2 - 0.05, W / 2 + 0.05].map((x, i) => <Box key={i} size={[0.2, 0.6, D + 0.1]} position={[x, T + 0.6, 0]} color="#fff" mat={{ ...pbr(facade, { r: 0.92 }), transparent: true, opacity: g ? 0.2 : 1 }} />)}
+      {[[0, D / 2 + 0.05, W + 0.3, 0.2], [0, -D / 2 - 0.05, W + 0.3, 0.2]].map(([x, z, w], i) => <Box key={i} size={[w, 0.6, 0.2]} position={[x, T + 0.6, z]} color="#fff" mat={{ ...pbr(facade, { r: 0.92 }), color: '#f4efe4', transparent: g, opacity: g ? 0.2 : 1 }} />)}
+      {[-W / 2 - 0.05, W / 2 + 0.05].map((x, i) => <Box key={i} size={[0.2, 0.6, D + 0.1]} position={[x, T + 0.6, 0]} color="#fff" mat={{ ...pbr(facade, { r: 0.92 }), color: '#f4efe4', transparent: g, opacity: g ? 0.2 : 1 }} />)}
     </group>
   );
 }
@@ -220,10 +228,10 @@ function Neighborhood() {
       <PoleLine xs={[-36, -18, 0, 18, 36]} z={-9.4} h={8} />
       <Fence from={[-8.5, -8]} to={[8.5, -8]} /><Fence from={[-8.5, -8]} to={[-8.5, 8]} /><Fence from={[8.5, -8]} to={[8.5, 8]} />
       <Fence from={[-8.5, 8]} to={[-2, 8]} /><Fence from={[2, 8]} to={[8.5, 8]} />
-      <Block position={[-16, 0, 0]} size={[9, 12, 6]} floors={4} color="#d4c8b0" roof="#6b4a3c" seed={1} />
-      <Block position={[16, 0, 0]} size={[9, 9, 6]} floors={3} color="#c9c2b2" roof="#4b4f55" seed={2} />
-      <Block position={[-14, 0, 25]} size={[10, 12, 7]} floors={4} color="#cfc6b4" seed={3} />
-      <Block position={[16, 0, 25]} size={[9, 9, 7]} floors={3} color="#d9cdb5" roof="#8f4a3c" seed={4} />
+      <Block position={[-16, 0, 0]} size={[9, 12, 6]} floors={4} color="#d4c8b0" seed={1} />
+      <Block position={[16, 0, 0]} size={[9, 9, 6]} floors={3} color="#c9c2b2" seed={2} />
+      <Block position={[-14, 0, 25]} size={[10, 12, 7]} floors={4} color="#cfc6b4" rot={Math.PI} seed={3} />
+      <Block position={[16, 0, 25]} size={[9, 9, 7]} floors={3} color="#d9cdb5" rot={Math.PI} seed={4} />
       <Block position={[-32, 0, 3]} size={[8, 6, 6]} floors={2} color="#d6d0c2" seed={5} />
       {[-26, -12, 14, 30].map((x) => <Lamp key={x} position={[x, 0, 9.3]} rot={-Math.PI / 2} />)}
       {[-28, -10, 6, 24].map((x) => <Lamp key={x} position={[x, 0, -10.3]} rot={Math.PI / 2} />)}

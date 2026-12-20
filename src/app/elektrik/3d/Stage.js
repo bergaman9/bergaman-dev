@@ -1,10 +1,10 @@
 'use client';
 import { Suspense, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { CameraControls, Environment, Lightformer, Sky, ContactShadows } from '@react-three/drei';
+import { CameraControls, Environment, Lightformer, Sky } from '@react-three/drei';
 import { EffectComposer, Bloom, SMAA, ToneMapping, N8AO, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
-import { ACESFilmicToneMapping, Vector3 } from 'three';
+import { ACESFilmicToneMapping, BackSide, Vector3 } from 'three';
 import { QUALITY, useSettings } from './settings';
 
 /** Ortak 3B sahne kabuğu: gökyüzü, ışık, gölge, bloom ve kamera denetimi. */
@@ -14,14 +14,15 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
   const fx = [q.ao && <N8AO key="ao" aoRadius={0.6} distanceFalloff={1} intensity={2} quality="low" halfRes />, q.bloom && <Bloom key="bl" intensity={0.5} luminanceThreshold={1.4} mipmapBlur />, <SMAA key="aa" />, <Vignette key="vg" eskil={false} offset={0.25} darkness={0.4} />, <ToneMapping key="tm" mode={ToneMappingMode.ACES_FILMIC} />].filter(Boolean);
   return (
     <Canvas
-      shadows="soft"
+      shadows
       dpr={q.dpr}
       camera={{ position: camera, fov: 36, near: studio ? 0.01 : 0.12, far }}
       gl={{ antialias: false, toneMapping: ACESFilmicToneMapping, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
       className="!absolute inset-0"
     >
       <color attach="background" args={[studio ? '#161c22' : night ? '#101826' : '#7fa8d4']} />
-      {!studio && <fog attach="fog" args={[night ? '#101826' : '#a7c3de', 90, 260]} />}
+      {/* sis rengi, gökyüzü görüntüsünün ufkundaki renkle aynı: ufukta bant oluşmaz */}
+      {!studio && <fog attach="fog" args={[night ? '#101826' : '#d3dbe5', 70, 290]} />}
       {!studio && night && <Sky distance={4500} sunPosition={night ? [-20, 2, -50] : [30, 22, 20]} turbidity={night ? 12 : 6} rayleigh={night ? 0.4 : 2.4} mieCoefficient={0.004} mieDirectionalG={0.8} />}
       <Suspense fallback={null}>
         {studio || night ? (
@@ -31,28 +32,37 @@ export default function Stage({ controlsRef, children, camera = [10, 8, 12], nig
             <Lightformer form="ring" intensity={0.8} position={[0, 12, 0]} scale={8} color="#ffffff" />
           </Environment>
         ) : (
-          <Environment files="/elektrik/hdri/qwantani_noon_puresky.hdr" background backgroundIntensity={1} environmentIntensity={0.9} />
+          <>
+            <Environment files="/elektrik/hdri/qwantani_noon_puresky.hdr" background="only" backgroundIntensity={2} />
+            {/* yansıma ve dolaylı ışık: gökyüzü + aydınlık zemin (HDRI'nin karanlık alt yarısı metali lacivertleştiriyordu) */}
+            <Environment resolution={256} frames={1} environmentIntensity={0.85}>
+              <mesh><sphereGeometry args={[50, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshBasicMaterial color="#bcd2ea" side={BackSide} /></mesh>
+              <mesh><sphereGeometry args={[49, 32, 8, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.1]} /><meshBasicMaterial color="#e9ecec" side={BackSide} /></mesh>
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3, 0]}><circleGeometry args={[60, 32]} /><meshBasicMaterial color="#77786a" /></mesh>
+              <Lightformer form="circle" intensity={14} position={[14, 22, 13]} scale={6} color="#fff0d2" />
+              <Lightformer form="rect" intensity={1.6} position={[-14, 8, 8]} scale={[10, 5, 1]} color="#ffffff" />
+            </Environment>
+          </>
         )}
       </Suspense>
       <hemisphereLight args={['#cfe2ff', '#3a3d2c', 0.35]} />
       <directionalLight
         key={`sun-${qk}`}
         castShadow
-        position={[10, 14, 8]}
+        position={studio ? [10, 14, 8] : [22, 34, 20]}
         intensity={2.6}
         color="#fff1d8"
         shadow-mapSize={[q.shadow, q.shadow]}
-        shadow-camera-left={studio ? -6 : -16}
-        shadow-camera-right={studio ? 6 : 16}
-        shadow-camera-top={studio ? 6 : 16}
-        shadow-camera-bottom={studio ? -6 : -16}
-        shadow-camera-far={60}
+        shadow-camera-left={studio ? -6 : -30}
+        shadow-camera-right={studio ? 6 : 30}
+        shadow-camera-top={studio ? 6 : 30}
+        shadow-camera-bottom={studio ? -6 : -30}
+        shadow-camera-far={110}
         shadow-bias={-0.0003}
         shadow-normalBias={0.03}
       />
       <CameraControls ref={controlsRef} makeDefault minDistance={0.3} maxDistance={studio ? 60 : 40} maxPolarAngle={Math.PI * 0.49} smoothTime={0.35} />
       <Suspense fallback={null}>{children}</Suspense>
-      <ContactShadows position={[0, 0.01, 0]} opacity={0.35} scale={40} blur={2.4} far={6} />
       <EffectComposer multisampling={0}>{fx}</EffectComposer>
     </Canvas>
   );

@@ -21,7 +21,7 @@ export const VIEWS = {
   pano: { pos: [-9, 3.2, -0.5], tgt: [-9.3, 1.3, -7] },
   komp: { pos: [-5, 3.2, -0.5], tgt: [-5.7, 1.3, -7] },
   motor: { pos: [11, 5, 10], tgt: [6, 1, -2] },
-  ust: { pos: [0.01, 44, 0.01], tgt: [0, 0, 0] },
+  ust: { pos: [0, 44, 0.01], tgt: [0, 0, 0] },
 };
 export const INFO = {
   trafo: { a: [-21.5, 3.4, 0], t: 'Dağıtım trafosu', b: 'Orta gerilimi (OG, 34,5 kV ya da 15,8 kV) 400/230 V alçak gerilime indirir. Tesisin toplam görünür gücü trafo kVA değerini aşmamalıdır; sürekli %80 civarı yüklenme iyi bir hedeftir.', tip: 'Hesap kartında trafo gücünü değiştirin.' },

@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { Suspense, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Box3, CanvasTexture, CatmullRomCurve3, SRGBColorSpace, Vector3 } from 'three';
 import { RoundedBox, useCursor, useGLTF } from '@react-three/drei';
@@ -90,18 +90,17 @@ function labelTexture(text, room) {
   if (labelCache.has(key)) return labelCache.get(key);
   const cv = document.createElement('canvas');
   const g = cv.getContext('2d');
-  const font = `${room ? 800 : 600} 30px Arial, Helvetica, sans-serif`;
+  const font = `${room ? 700 : 600} 30px Arial, Helvetica, sans-serif`;
   g.font = font;
-  const label = room ? text.toUpperCase() : text;
+  const label = text;
   const w = Math.ceil(g.measureText(label).width) + (room ? 24 : 28);
   cv.width = w; cv.height = 52;
   const c = cv.getContext('2d');
-  if (!room) {
+  {
     c.fillStyle = 'rgba(14,27,18,0.92)'; c.strokeStyle = '#3e503e'; c.lineWidth = 2;
     c.beginPath(); c.roundRect(2, 2, w - 4, 48, 10); c.fill(); c.stroke();
   }
   c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle';
-  if (room) { c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 6; }
   c.fillStyle = '#f3f4f1'; c.fillText(label, w / 2, 27);
   const t = new CanvasTexture(cv);
   t.colorSpace = SRGBColorSpace;
@@ -116,7 +115,7 @@ export function Label({ children, position, room = false, near = 12 }) {
   const ref = useRef();
   const pos = useMemo(() => new Vector3(...position), [position]);
   // Uzaktayken gizle: üst üste binen etiketleri önler
-  useFrame(({ camera }) => { if (ref.current) ref.current.visible = camera.position.distanceTo(pos) < near; });
+  useFrame(({ camera }) => { if (ref.current) ref.current.visible = camera.position.distanceTo(pos) < near && (!room || camera.position.y > 3.6); });
   return (
     <sprite ref={ref} position={position} scale={[h * ratio, h, 1]} renderOrder={10}>
       <spriteMaterial map={t} sizeAttenuation={false} depthTest={!room} transparent toneMapped={false} />
@@ -124,47 +123,41 @@ export function Label({ children, position, room = false, near = 12 }) {
   );
 }
 
-const CROWN = [[0, 2.45, 0, 0.95], [0.55, 2.2, 0.2, 0.7], [-0.5, 2.25, -0.25, 0.72], [0.1, 2.85, 0.35, 0.65], [-0.2, 2.95, -0.3, 0.6], [0.45, 2.7, -0.45, 0.55], [-0.6, 2.7, 0.4, 0.55], [0.05, 3.3, 0, 0.5]];
-export function Tree({ position, s = 1 }) {
-  const bark = useMemo(() => TEX.bark(), []);
-  const leaf = useMemo(() => TEX.leaves(), []);
-  return (
-    <group position={position} scale={s} rotation={[0, (position[0] * 7 + position[2] * 3) % 6.28, 0]}>
-      <mesh castShadow position={[0, 0.95, 0]}>
-        <cylinderGeometry args={[0.1, 0.2, 1.9, 14]} />
-        <meshStandardMaterial map={bark} roughness={1} />
-      </mesh>
-      {[[0.35, 1.9, 0, -0.9], [-0.3, 1.8, 0.1, 0.8]].map(([x, y, z, rz], i) => (
-        <mesh key={i} castShadow position={[x, y, z]} rotation={[0, 0, rz]}>
-          <cylinderGeometry args={[0.04, 0.07, 0.9, 8]} />
-          <meshStandardMaterial map={bark} roughness={1} />
-        </mesh>
-      ))}
-      {CROWN.map(([x, y, z, r], i) => (
-        <mesh key={i} castShadow receiveShadow position={[x, y, z]} scale={[1, 0.88, 1]}>
-          <sphereGeometry args={[r, 28, 20]} />
-          <meshStandardMaterial {...pbr(leaf, { r: 0.95, n: 1.4 })} color={['#8fcf7c', '#7cc06a', '#a0d98a'][i % 3]} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
+/** Uzaktan karo gibi tekrar etmesin diye çime düşük frekanslı renk değişimi ekler. */
+const grassVar = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGrassPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrassPos = position.xy;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec2 vGrassPos;
+float gh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gh(i), gh(i + vec2(1.0, 0.0)), f.x), mix(gh(i + vec2(0.0, 1.0)), gh(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+    .replace('#include <map_fragment>', `#ifdef USE_MAP
+vec4 gA = texture2D(map, vMapUv), gB = texture2D(map, vMapUv.yx * 0.37 + 0.21);
+float gm = gn(vGrassPos * 0.35) * 0.6 + gn(vGrassPos * 0.09) * 0.4;
+diffuseColor *= mix(gA, gB, smoothstep(0.35, 0.65, gm));
+diffuseColor.rgb *= mix(vec3(0.82, 0.9, 0.78), vec3(1.14, 1.06, 0.95), gn(vGrassPos * 0.17 + 9.0));
+#endif`);
+};
 export function Ground({ size = [60, 50], y = 0 }) {
   const grass = useMemo(() => TEX.grass(size[0] * 0.8, size[1] * 0.8), [size]);
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.03, 0]} receiveShadow>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.01, 0]} receiveShadow>
       <planeGeometry args={size} />
-      <meshStandardMaterial {...pbr(grass, { r: 1, n: 1.4 })} color="#7fbf62" />
+      <meshStandardMaterial {...pbr(grass, { r: 1, n: 1.2 })} color="#93bd6c" onBeforeCompile={grassVar} />
     </mesh>
   );
 }
 
 /** Poly Haven (CC0) GLB/glTF modeli: yüksekliğe ölçeklenir, zemine oturur, x-z merkezlenir. */
-export function Prop({ id, position = [0, 0, 0], rotation = [0, 0, 0], height, width, tint }) {
+export function Prop(props) {
+  // her model kendi yüklenir: sahnenin geri kalanı beklemez
+  return <Suspense fallback={null}><PropModel {...props} /></Suspense>;
+}
+function PropModel({ id, position = [0, 0, 0], rotation = [0, 0, 0], height, width, tint, skip }) {
   const { scene } = useGLTF(`/elektrik/models/${id}/${id}_1k.gltf`);
   const obj = useMemo(() => {
     const c = scene.clone(true);
+    // dosyada yan yana gelen eskimiş kopyaları at
+    if (skip) c.children.filter((o) => o.name.includes(skip)).forEach((o) => c.remove(o));
     c.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (tint) { o.material = o.material.clone(); o.material.color.set(tint); } } });
     const box = new Box3().setFromObject(c), size = box.getSize(new Vector3());
     const k = height ? height / size.y : width ? width / size.x : 1;
@@ -172,7 +165,7 @@ export function Prop({ id, position = [0, 0, 0], rotation = [0, 0, 0], height, w
     const b2 = new Box3().setFromObject(c), ctr = b2.getCenter(new Vector3());
     c.position.set(-ctr.x, -b2.min.y, -ctr.z);
     return c;
-  }, [scene, height, width, tint]);
+  }, [scene, height, width, tint, skip]);
   return (
     <group position={position} rotation={rotation}>
       <primitive object={obj} />
@@ -188,3 +181,5 @@ export function Round({ size, position, rotation, color = '#ffffff', radius = 0.
     </RoundedBox>
   );
 }
+
+export { Tree, Hedge } from './foliage';

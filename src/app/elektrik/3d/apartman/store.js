@@ -17,7 +17,7 @@ export const VIEWS = {
   kolon: { pos: [5, 8, 6], tgt: [0, 6.5, -2.2] },
   kat: { pos: [0, 8.5, 18], tgt: [0, 7, 0] },
   trafo: { pos: [-11, 4, 6], tgt: [-5, 1.8, -1.5] },
-  ust: { pos: [0.01, 24, 0.01], tgt: [0, 0, 0] },
+  ust: { pos: [0, 24, 0.01], tgt: [0, 0, 0] },
 };
 export const INFO = {
   trafo: { a: [-6.4, 2.4, -1], t: 'Dağıtım trafosu', b: 'Orta gerilimi (OG) 400/230 V alçak gerilime (AG) indirir. Apartmana dört iletkenle gelir: üç faz (L1, L2, L3) ve nötr.', tip: 'Faz-faz gerilimi 400 V, faz-nötr 230 V.' },
