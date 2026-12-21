@@ -1,33 +1,33 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ChevronLeft, ChevronRight, ScanEye, Tag, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, Gauge, Maximize2, PanelRightClose, PanelRightOpen, ScanEye, Tag } from 'lucide-react';
 import Stage, { AnchorTracker, useCameraTo } from '../Stage';
 import { Icon } from '../Dock';
 import Shell from '../Shell';
 import { Rich } from '../Tex';
 import { HudButton, InfoCard, Panel, Row, SliderField, Toast } from '../ui';
-import { useSettings } from '../settings';
+import { QUALITY, useSettings } from '../settings';
 import { cn } from '../cn';
 import { LESSONS, VIEWS, fmt, power, line } from './data';
 import { usePanelStore } from './store';
 import { MODELS } from './models';
 
 const STUDIO = '#161c22';
-const Heading = ({ children }) => <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-[#e8c547]">{children}</h3>;
+const H = ({ children }) => <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-[#e8c547]">{children}</h3>;
 const Note = ({ children }) => <p className="mt-3 text-xs leading-relaxed text-gray-400"><Rich>{children}</Rich></p>;
 
 function MainCalc() {
   const s = usePanelStore(), r = power(s);
   return <>
-    <Heading>Çalışma noktası</Heading>
+    <H>Çalışma noktası</H>
     <div className="grid gap-3">
       <SliderField label="Hat gerilimi" value={s.V} min={200} max={690} step={10} unit="V" onChange={(V) => s.set({ V })} />
       <SliderField label="Hat akımı" value={s.I} min={10} max={1250} step={10} unit="A" onChange={(I) => s.set({ I })} />
       <SliderField label="Güç faktörü" value={s.pf} min={0.5} max={1} step={0.01} onChange={(pf) => s.set({ pf })} />
     </div>
-    <Heading>Hesaplanan değerler</Heading>
+    <H>Hesaplanan değerler</H>
     <Row value={`${fmt(r.S, 1)} kVA`}>Görünür güç</Row>
     <Row value={`${fmt(r.P, 1)} kW`}>Aktif güç</Row>
     <Row value={`${fmt(r.Q, 1)} kvar`}>Reaktif güç</Row>
@@ -40,10 +40,10 @@ function CompCalc() {
   const p = power(s), target = 0.98;
   const qNeed = Math.max(0, p.P * (Math.tan(Math.acos(Math.max(0.01, s.pf))) - Math.tan(Math.acos(target))));
   return <>
-    <Heading>Kompanzasyon ayarı</Heading>
+    <H>Kompanzasyon ayarı</H>
     <SliderField label="Mevcut güç faktörü" value={s.pf} min={0.5} max={0.99} step={0.01} onChange={(pf) => s.set({ pf })} />
     <SliderField label="Kondansatör kademesi" value={s.kvar} min={5} max={200} step={5} unit="kvar" onChange={(kvar) => s.set({ kvar })} />
-    <Heading>Sonuç</Heading>
+    <H>Sonuç</H>
     <Row value={`${fmt(p.Q, 1)} kvar`}>Mevcut reaktif güç</Row>
     <Row value={`${fmt(qNeed, 1)} kvar`}>0,98 hedefi için yaklaşık ihtiyaç</Row>
     <Row ok={s.kvar >= qNeed} value={s.kvar >= qNeed ? 'Yaklaşık yeterli' : 'Yetersiz'}>Seçili kademe</Row>
@@ -55,7 +55,7 @@ function MotorCalc() {
   const s = usePanelStore();
   const I = s.motorKw * 1000 / (Math.sqrt(3) * s.motorV * 0.88 * 0.9);
   return <>
-    <Heading>Motor parametreleri</Heading>
+    <H>Motor parametreleri</H>
     <SliderField label="Motor gücü" value={s.motorKw} min={1.5} max={250} step={1.5} unit="kW" onChange={(motorKw) => s.set({ motorKw })} />
     <Row value={`${fmt(s.motorV, 0)} V`}>Besleme gerilimi</Row>
     <Row value={`${fmt(I, 1)} A`}>Tahmini anma akımı</Row>
@@ -66,7 +66,7 @@ function MotorCalc() {
 
 function ControlCalc() {
   return <>
-    <Heading>PLC pano kontrolü</Heading>
+    <H>PLC pano kontrolü</H>
     <Row value="24 V DC">Tipik kontrol beslemesi</Row>
     <Row value="Dijital / analog">Giriş-çıkış türleri</Row>
     <Row value="Modbus / Profinet">Örnek haberleşme</Row>
@@ -77,7 +77,7 @@ function ControlCalc() {
 function MeterCalc() {
   const s = usePanelStore(), r = line(s);
   return <>
-    <Heading>Ölçüm oranı</Heading>
+    <H>Ölçüm oranı</H>
     <SliderField label="Hat akımı" value={s.I} min={5} max={1250} step={5} unit="A" onChange={(I) => s.set({ I })} />
     <Row value={`${fmt(s.I, 0)} / 5 A`}>Örnek akım trafosu oranı</Row>
     <Row value={`${fmt(s.I / 100, 2)} A`}>5 A sekonderde karşılık</Row>
@@ -89,7 +89,7 @@ function MeterCalc() {
 function AtsCalc() {
   const s = usePanelStore();
   return <>
-    <Heading>Kaynak transferi</Heading>
+    <H>Kaynak transferi</H>
     <div className="grid grid-cols-2 gap-2">
       <HudButton active={s.ats === 'Şebeke'} onClick={() => s.set({ ats: 'Şebeke' })}>Şebeke</HudButton>
       <HudButton active={s.ats === 'Jeneratör'} onClick={() => s.set({ ats: 'Jeneratör' })}>Jeneratör</HudButton>
@@ -105,7 +105,7 @@ const CALC = { main: MainCalc, comp: CompCalc, motor: MotorCalc, control: Contro
 function SwitchCalc() {
   const s = usePanelStore();
   return <>
-    <Heading>Kesici / ayırıcı senaryosu</Heading>
+    <H>Kesici / ayırıcı senaryosu</H>
     <div className="grid grid-cols-2 gap-2">
       <HudButton active={s.breaker} onClick={s.toggleCb}>Kesici: {s.breaker ? 'Kapalı' : 'Açık'}</HudButton>
       <HudButton active={s.iso} onClick={s.toggleIso}>Ayırıcı: {s.iso ? 'Kapalı' : 'Açık'}</HudButton>
@@ -135,65 +135,82 @@ function Scene({ controlsRef, lesson }) {
   </>;
 }
 
+const SWITCH = new Set(['anaDP', 'ats']);
+
 export default function PanolarClient() {
-  const controls = useRef(null), s = usePanelStore();
-  const quality = useSettings((x) => x.quality);
-  const [clean] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('shot'));
-  const lesson = LESSONS[s.i], Calc = CALC[lesson.calc];
+  const controls = useRef(null);
+  const s = usePanelStore();
+  const q = useSettings((x) => x.quality);
+  const [clean] = useState(() => new URLSearchParams(window.location.search).has('shot'));
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const i = LESSONS.findIndex((l) => l.k === q.get('ders'));
+    const q = new URLSearchParams(window.location.search), i = LESSONS.findIndex((l) => l.k === q.get('ders'));
     if (i > 0) usePanelStore.getState().go(i);
     usePanelStore.setState({ labels: !clean, side: window.innerWidth >= 768, xray: q.has('ic') });
   }, [clean]);
-  const go = (i) => {
-    s.go(i);
-    const n = LESSONS.length, next = LESSONS[((i % n) + n) % n];
-    window.history.replaceState(null, '', `?ders=${next.k}`);
+  const lesson = LESSONS[s.i], Calc = CALC[lesson.calc];
+  const go = (i) => { s.go(i); const n = LESSONS.length; window.history.replaceState(null, '', `?ders=${LESSONS[((i % n) + n) % n].k}`); };
+  const shot = () => {
+    const a = document.createElement('a');
+    a.download = `pano-${lesson.k}.png`; a.href = document.querySelector('canvas').toDataURL('image/png'); a.click();
   };
-  return <Shell>
-    {/* Stage kendi içinde @react-three/fiber Canvas ve Suspense altyapısını kurar. */}
-    <Suspense fallback={null}>
+  return (
+    <Shell>
       <Stage controlsRef={controls} camera={LESSONS[0].cam.pos} studio>
         <Scene controlsRef={controls} lesson={lesson} />
       </Stage>
-    </Suspense>
-    {!clean && <div className="pointer-events-none absolute inset-0 z-10">
-      <Panel className="pointer-events-auto absolute left-3 top-3 w-64 p-2 max-md:w-auto max-md:max-w-[calc(100%-5.5rem)]">
-        <h1 className="px-2 py-2 text-sm font-bold text-white">3B Elektrik Panoları Rehberi</h1>
-        <nav aria-label="Pano dersleri" className="max-md:hidden"><ol>
-          {LESSONS.map((l, i) => <li key={l.k}>
-            {l.g !== LESSONS[i - 1]?.g && <p className="px-2 pb-1 pt-3 text-xs font-bold text-gray-400">{l.g}</p>}
-            <button type="button" aria-current={i === s.i ? 'step' : undefined} onClick={() => go(i)} className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-semibold', i === s.i ? 'bg-[#e8c547] text-[#0e1b12]' : 'text-gray-200 hover:bg-white/10')}>
-              <span className="w-4 text-right tabular-nums opacity-70">{i + 1}</span>{l.t}
-            </button>
-          </li>)}
-        </ol></nav>
-        <div className="mt-2 flex gap-2 max-md:hidden">
-          <HudButton onClick={() => go(s.i - 1)}><ChevronLeft size={15} /> Önceki</HudButton>
-          <HudButton onClick={() => go(s.i + 1)}>Sonraki <ChevronRight size={15} /></HudButton>
+      {!clean && (
+        <div className="pointer-events-none absolute inset-0 z-10">
+          <Panel className="pointer-events-auto absolute left-3 top-3 w-60 p-2 max-md:w-auto max-md:max-w-[calc(100%-8rem)]">
+            <h1 className="px-2 py-1.5 text-sm font-bold text-white">Elektrik Panoları Rehberi</h1>
+            <nav aria-label="Dersler" className="max-md:hidden">
+              <ol>
+                {LESSONS.map((l, i) => (
+                  <li key={l.k}>
+                    {l.g !== LESSONS[i - 1]?.g && <p className="px-2 pb-1 pt-3 text-xs font-bold text-gray-400">{l.g}</p>}
+                    <button type="button" aria-current={i === s.i ? 'step' : undefined} onClick={() => go(i)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', i === s.i ? 'bg-[#e8c547] text-[#0e1b12]' : 'text-gray-200 hover:bg-white/10')}>
+                      <span className="w-4 shrink-0 text-right tabular-nums opacity-70">{i + 1}</span>{l.t}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </Panel>
+
+          <InfoCard info={s.info} onClose={s.closeInfo} />
+
+          {s.side && (
+            <Panel key={lesson.k} className="pointer-events-auto absolute bottom-20 right-3 top-16 w-[min(23rem,calc(100%-1.5rem))] overflow-y-auto overflow-x-hidden break-words p-5 max-md:bottom-36 max-md:top-auto max-md:max-h-[42%]">
+              <h2 className="text-xl font-bold leading-tight text-white">{lesson.t}</h2>
+              <p className="mb-3 mt-1 text-xs text-gray-400">{lesson.real}</p>
+              <div className="grid gap-3 text-sm leading-relaxed text-gray-200">{lesson.p.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div>
+              {lesson.use && <><H>Nerede Kullanılır?</H><p className="text-sm leading-relaxed text-gray-200"><Rich>{lesson.use}</Rich></p></>}
+              <Calc />
+              {SWITCH.has(lesson.k) && <SwitchCalc />}
+            </Panel>
+          )}
+
+          <div className="pointer-events-auto absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-center gap-2">
+            <Panel className="flex items-center gap-1 rounded-2xl p-1.5">
+              <Icon label="Önceki ders" onClick={() => go(s.i - 1)}><ChevronLeft size={18} /></Icon>
+              <div className="min-w-44 px-2 text-center leading-tight">
+                <div className="text-xs text-gray-400">{s.i + 1} / {LESSONS.length}</div>
+                <div className="text-sm font-bold text-white">{lesson.t}</div>
+              </div>
+              <Icon label="Sonraki ders" onClick={() => go(s.i + 1)}><ChevronRight size={18} /></Icon>
+            </Panel>
+            <Panel className="flex flex-wrap items-center justify-center gap-0.5 rounded-2xl p-1.5">
+              {lesson.xr && <Icon label="Röntgen: içini göster" active={s.xray} onClick={() => s.toggle('xray')} wide><span className="flex items-center gap-1.5 text-sm font-semibold"><ScanEye size={18} /><span className="max-md:hidden">İçini Göster</span></span></Icon>}
+              <Icon label="Etiketler" active={s.labels} onClick={() => s.toggle('labels')}><Tag size={18} /></Icon>
+              <Icon label="Kamerayı sıfırla" onClick={() => s.set({ nonce: s.nonce + 1 })}><Maximize2 size={18} /></Icon>
+              <Icon label={s.side ? 'Anlatımı gizle' : 'Anlatımı göster'} active={s.side} onClick={() => s.toggle('side')}>{s.side ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}</Icon>
+              <Icon label={`Kalite: ${QUALITY[q].label} (değiştirmek için tıklayın)`} onClick={() => useSettings.getState().cycleQuality()} wide><span className="flex items-center gap-1.5 text-sm font-semibold"><Gauge size={18} /><span className="max-md:hidden">{QUALITY[q].label}</span></span></Icon>
+              <Icon label="Ekran görüntüsü" onClick={shot}><Camera size={18} /></Icon>
+            </Panel>
+          </div>
+          <Toast toast={s.toast} />
+          {s.hint && <Panel className="absolute bottom-20 left-3 px-3 py-1.5 text-xs font-semibold max-md:hidden">{s.hint}</Panel>}
         </div>
-      </Panel>
-      <InfoCard info={s.info} onClose={s.closeInfo} />
-      {s.side && <Panel key={lesson.k} className="pointer-events-auto absolute bottom-20 right-3 top-3 w-[min(23rem,calc(100%-1.5rem))] overflow-y-auto overflow-x-hidden p-5 max-md:bottom-36 max-md:top-auto max-md:max-h-[43%]">
-        <h2 className="text-xl font-bold leading-tight text-white">{lesson.t}</h2>
-        <p className="mb-3 mt-1 text-xs text-gray-400">{lesson.real}</p>
-        {lesson.p.map((p, i) => <p key={i} className="mb-2 text-sm leading-relaxed text-gray-200"><Rich>{p}</Rich></p>)}
-        <Calc />
-        <SwitchCalc />
-        <div className="mt-5 flex flex-wrap gap-2">
-          <HudButton active={s.xray} onClick={() => s.toggle('xray')}><ScanEye size={15} /> Röntgen</HudButton>
-          <HudButton active={s.labels} onClick={() => s.toggle('labels')}><Tag size={15} /> Etiketler</HudButton>
-        </div>
-      </Panel>}
-      <div className="pointer-events-auto absolute bottom-3 right-3 flex items-center gap-2">
-        <span className="rounded-lg bg-black/35 px-2 py-2 text-[10px] text-gray-300">Kalite: {quality}</span>
-        <Icon label={s.side ? 'Bilgi panelini gizle' : 'Bilgi panelini göster'} active={s.side} onClick={() => s.toggle('side')}>{s.side ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}</Icon>
-        <HudButton onClick={() => go(s.i - 1)}><ChevronLeft size={16} /></HudButton>
-        <HudButton onClick={() => go(s.i + 1)}><ChevronRight size={16} /></HudButton>
-      </div>
-      {s.hint && <Panel className="absolute bottom-20 left-3 px-3 py-2 text-xs font-semibold max-md:hidden">{s.hint}</Panel>}
-      <Toast toast={s.toast} />
-    </div>}
-  </Shell>;
+      )}
+    </Shell>
+  );
 }
