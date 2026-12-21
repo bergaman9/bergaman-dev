@@ -115,7 +115,7 @@ export default function NewsletterSignup() {
                 <div className="flex items-center justify-center mb-4">
                   <i className="fas fa-check-circle text-4xl text-[#4ade80]"></i>
                 </div>
-                <h3 className="text-xl font-semibold text-[#4ade80] mb-2">{tr ? 'Ejderhanın Dünyasına Hoş Geldiniz!' : "Welcome to the Dragon's Domain!"}</h3>
+                <h3 className="text-xl font-semibold text-[#4ade80] mb-2">{tr ? 'Ejderhanın Dünyasına Hoş Geldiniz!' : "Welcome to the Dragon's Domain"}</h3>
                 <p className="text-[#86efac]">
                   {tr ? 'Abone olduğunuz için teşekkürler! Hoş geldiniz mesajı için e-postanızı kontrol edin.' : 'Thank you for subscribing! Check your email for a welcome message.'}
                 </p>
@@ -275,10 +275,10 @@ export default function NewsletterSignup() {
               <div className="bg-[#0a1a0f]/30 backdrop-blur-md border border-[#3e503e]/50 rounded-lg p-6">
                 <div className="flex items-center space-x-3 mb-3">
                   <i className="fas fa-code text-2xl text-[#4ade80]"></i>
-                  <h3 className="text-lg font-semibold text-[#4ade80]">{tr ? 'Teknik Derinlemesine İncelemeler' : 'Technical Deep Dives'}</h3>
+                  <h3 className="text-lg font-semibold text-[#4ade80]">{tr ? 'Teknik Derinlemesine İncelemeler' : 'In-Depth Technical Guides'}</h3>
                 </div>
                 <p className="text-gray-300 text-sm">
-                  {tr ? 'Güncel teknolojiler hakkında ayrıntılı rehberler, kod parçacıkları ve teknik analizler.' : 'Detailed tutorials, code snippets, and technical analysis of cutting-edge technologies.'}
+                  {tr ? 'Güncel teknolojiler hakkında ayrıntılı rehberler, kod parçacıkları ve teknik analizler.' : 'Detailed tutorials, code snippets, and technical analysis of current technologies.'}
                 </p>
               </div>
             </div>

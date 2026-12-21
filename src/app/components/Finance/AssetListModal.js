@@ -2,8 +2,22 @@
 
 import { useFinance } from '@/context/FinanceContext';
 import { useEffect } from 'react';
-import { FaTrash, FaPlus, FaPen, FaTimes, FaArrowUp, FaArrowDown } from 'react-icons/fa';
+import { FaTrash, FaPlus, FaPen, FaTimes, FaArrowUp, FaArrowDown, FaInbox } from 'react-icons/fa';
 import { usePreferences } from '@/components/PreferencesProvider';
+
+// Compact glyphs for asset types; unknown symbols fall back to their initial.
+const symbolGlyph = (asset) => {
+    switch (asset.symbol) {
+        case 'GA': return 'Au';
+        case 'GAG': return 'Ag';
+        case 'GAP': return 'Pt';
+        case 'BTC': return '₿';
+        case 'ETH': return 'Ξ';
+        case 'USD': return '$';
+        case 'EUR': return '€';
+        default: return asset.symbol ? asset.symbol.charAt(0) : (asset.name ? asset.name.charAt(0).toUpperCase() : '•');
+    }
+};
 
 export default function AssetListModal({ isOpen, onClose, category, onAddClick, onEditClick }) {
     const { locale } = usePreferences();
@@ -98,8 +112,8 @@ export default function AssetListModal({ isOpen, onClose, category, onAddClick, 
                     <div className="flex-1 overflow-y-auto">
                         {assets.length === 0 ? (
                             <div className="text-center py-16 px-6">
-                                <div className="w-20 h-20 mx-auto rounded-full bg-white/5 flex items-center justify-center text-4xl mb-4">
-                                    📭
+                                <div className="w-20 h-20 mx-auto rounded-full bg-white/5 flex items-center justify-center text-3xl text-gray-500 mb-4">
+                                    <FaInbox aria-hidden="true" />
                                 </div>
                                 <h3 className="text-lg font-semibold text-white/80 mb-2">{tr ? 'Henüz Varlık Yok' : 'No Assets Yet'}</h3>
                                 <p className="text-gray-500 text-sm">{tr ? 'Takibe başlamak için ilk varlığınızı ekleyin.' : 'Add your first asset to start tracking.'}</p>
@@ -120,15 +134,7 @@ export default function AssetListModal({ isOpen, onClose, category, onAddClick, 
                                             <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
                                                 {/* Asset Icon */}
                                                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#e8c547]/20 to-[#e8c547]/5 flex items-center justify-center text-xl shrink-0">
-                                                    {asset.symbol === 'GA' && '🥇'}
-                                                    {asset.symbol === 'GAG' && '🥈'}
-                                                    {asset.symbol === 'GAP' && '⚪'}
-                                                    {asset.symbol === 'BTC' && '₿'}
-                                                    {asset.symbol === 'ETH' && 'Ξ'}
-                                                    {asset.symbol === 'USD' && '💵'}
-                                                    {asset.symbol === 'EUR' && '💶'}
-                                                    {!asset.symbol && '📦'}
-                                                    {asset.symbol && !['GA', 'GAG', 'GAP', 'BTC', 'ETH', 'USD', 'EUR'].includes(asset.symbol) && '📊'}
+                                                    {symbolGlyph(asset)}
                                                 </div>
 
                                                 {/* Asset Info */}

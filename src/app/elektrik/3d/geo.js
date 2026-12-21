@@ -27,3 +27,16 @@ export function gTris(pos, uv) {
 
 /** Deterministik rastgele sayı. */
 export function rng(seed) { let s = seed * 7919 + 13; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; }
+
+const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'bumpMap', 'displacementMap', 'alphaMap', 'lightMap', 'envMap'];
+/** Ağacın geometry/material (+ doku slotları) GPU kaynaklarını bırakır.
+ *  Cache'li GLTF ile paylaşılan kaynaklarda dispose yalnızca GPU arabelleğini çözer;
+ *  JS verisi kaldığı için kaynak yeniden kullanılırsa three onları kendiliğinden geri yükler. */
+export function disposeObject(root) {
+  if (!root) return;
+  root.traverse?.((o) => {
+    o.geometry?.dispose?.();
+    const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    mats.forEach((m) => { TEX_SLOTS.forEach((k) => m[k]?.dispose?.()); m.dispose?.(); });
+  });
+}

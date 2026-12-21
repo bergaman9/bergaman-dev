@@ -1,7 +1,62 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import PageHeader from "./PageHeader";
+
+export const SKELETON_COUNT_MIN = 1;
+export const SKELETON_COUNT_MAX = 48;
+
+export function clampSkeletonCount(value, fallback = 6) {
+  const count = Number(value);
+  if (Number.isFinite(count) && count > 0) {
+    return Math.min(SKELETON_COUNT_MAX, Math.max(SKELETON_COUNT_MIN, Math.round(count)));
+  }
+  const safeFallback = Number(fallback);
+  if (Number.isFinite(safeFallback) && safeFallback > 0) {
+    return Math.min(SKELETON_COUNT_MAX, Math.max(SKELETON_COUNT_MIN, Math.round(safeFallback)));
+  }
+  return 6;
+}
+
+/**
+ * Returns the item count a skeleton should render for a list.
+ *
+ * SSR-safe: the first render always uses `fallback` (or the clamped
+ * `actualCount` when the caller already knows the real total, e.g. from RSC
+ * props). After mount it reads any previously remembered count from
+ * localStorage, and whenever a real count is known it stores the clamped
+ * value (1..48) so the next visit's first skeleton matches the last list.
+ */
+export function useRememberedCount(storageKey, actualCount, fallback = 6) {
+  const [rememberedCount, setRememberedCount] = useState(() => clampSkeletonCount(fallback));
+
+  useEffect(() => {
+    if (!storageKey || typeof window === "undefined") return;
+    try {
+      const stored = Number(window.localStorage.getItem(storageKey));
+      if (Number.isFinite(stored) && stored > 0) {
+        setRememberedCount(clampSkeletonCount(stored));
+      }
+    } catch {
+      // Storage unavailable (private mode, quota, SSR leftovers): keep fallback.
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    const count = Number(actualCount);
+    if (!storageKey || !Number.isFinite(count) || count <= 0 || typeof window === "undefined") return;
+    const clamped = clampSkeletonCount(count);
+    try {
+      window.localStorage.setItem(storageKey, String(clamped));
+    } catch {
+      // Storage unavailable: the in-memory count below still applies.
+    }
+    setRememberedCount(clamped);
+  }, [storageKey, actualCount]);
+
+  const hasActualCount = Number.isFinite(Number(actualCount)) && Number(actualCount) > 0;
+  return hasActualCount ? clampSkeletonCount(actualCount, rememberedCount) : rememberedCount;
+}
 
 export function SkeletonBox({ className = "", rounded = "rounded-lg" }) {
   return (
@@ -36,7 +91,7 @@ export function SkeletonCard({
   showImage = true,
 }) {
   return (
-    <div className={`skeleton-surface overflow-hidden rounded-lg border backdrop-blur-md ${className}`}>
+    <div className={`glass-card skeleton-surface overflow-hidden rounded-lg border backdrop-blur-md ${className}`}>
       {showImage && <SkeletonBox className={`${imageHeight} rounded-none`} />}
       <div className="p-4">
         <SkeletonBox className="mb-3 h-6 w-3/4" rounded="rounded" />
@@ -59,7 +114,7 @@ export function SkeletonCard({
 // excerpt and a meta row (read time + views/likes/comments).
 export function SkeletonBlogCard({ className = "" }) {
   return (
-    <div className={`skeleton-surface h-full overflow-hidden rounded-lg border backdrop-blur-md ${className}`} aria-hidden="true">
+    <div className={`glass-card skeleton-surface h-full overflow-hidden rounded-lg border backdrop-blur-md ${className}`} aria-hidden="true">
       <div className="relative h-48">
         <SkeletonBox className="h-full w-full" rounded="rounded-none" />
         <div className="absolute bottom-0 left-0 w-full p-4">
@@ -87,7 +142,7 @@ export function SkeletonBlogCard({ className = "" }) {
 // row, title, 3-line description, tech chips and an actions row.
 export function SkeletonProjectCard({ className = "" }) {
   return (
-    <div className={`skeleton-surface flex h-full flex-col overflow-hidden rounded-[2rem] border ${className}`} aria-hidden="true">
+    <div className={`glass-card skeleton-surface flex h-full flex-col overflow-hidden rounded-[2rem] border ${className}`} aria-hidden="true">
       <SkeletonBox className="h-56 w-full" rounded="rounded-none" />
       <div className="flex flex-1 flex-col p-6">
         <div className="mb-3 flex items-center justify-between">
@@ -113,7 +168,7 @@ export function SkeletonProjectCard({ className = "" }) {
 // Mirrors PickCard grid: vertical 2:3 cover, then title + subtitle.
 export function SkeletonPickCard({ className = "" }) {
   return (
-    <div className={`skeleton-surface overflow-hidden rounded-xl border ${className}`} aria-hidden="true">
+    <div className={`glass-card skeleton-surface overflow-hidden rounded-xl border ${className}`} aria-hidden="true">
       <SkeletonBox className="aspect-[2/3] w-full" rounded="rounded-none" />
       <div className="space-y-2 p-4">
         <SkeletonBox className="h-4 w-3/4" rounded="rounded" />

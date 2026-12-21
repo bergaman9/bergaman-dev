@@ -583,7 +583,7 @@ const LinkCard = ({ recommendation, onEdit, onDelete, isAdmin = false }) => {
             className={`inline-flex items-center gap-2 px-4 py-2 ${config.bgColor} ${config.textColor} rounded-lg hover:bg-cyan-500/20 transition-all text-sm font-medium group`}
           >
             Visit Link
-            <i className="fas fa-external-link-alt text-xs group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+            <i className="fas fa-external-link-alt text-xs group-hover:translate-x-1 transition-transform"></i>
           </a>
         )}
 
@@ -788,7 +788,7 @@ export default function RecommendationCard({
     // If it's a Spotify link, render Spotify player
     if (spotifyEmbed) {
       return (
-        <div className="bg-[#2e3d29]/30 backdrop-blur-md border border-[#3e503e]/30 hover:border-green-500/50 rounded-lg overflow-hidden transition-all duration-300 relative group">
+        <div className="glass-card relative group overflow-hidden rounded-lg transition-all duration-300 hover:border-green-500/50 hover:brightness-[1.05]">
           {/* Admin Controls */}
           {isAdminMode && onEdit && (
             <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -842,7 +842,7 @@ export default function RecommendationCard({
 
     // Regular link card (non-Spotify)
     return (
-      <div className="bg-[#2e3d29]/30 backdrop-blur-md border border-[#3e503e]/30 hover:border-[#e8c547]/50 rounded-lg overflow-hidden transition-all duration-300 relative group h-full">
+      <div className="glass-card hover:border-[#e8c547]/45 hover:brightness-[1.06] rounded-lg overflow-hidden transition-all duration-300 relative group h-full">
         {/* Admin Controls */}
         {isAdminMode && onEdit && (
           <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -931,7 +931,7 @@ export default function RecommendationCard({
     const spotifyEmbed = getSpotifyEmbed(musicUrl);
 
     return (
-      <div className="bg-[#2e3d29]/30 backdrop-blur-md border border-[#3e503e]/30 hover:border-[#e8c547]/50 rounded-lg overflow-hidden transition-all duration-300 relative group">
+      <div className="glass-card hover:border-[#e8c547]/45 hover:brightness-[1.06] rounded-lg overflow-hidden transition-all duration-300 relative group">
         {/* Admin Controls */}
         {isAdminMode && onEdit && (
           <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -999,7 +999,7 @@ export default function RecommendationCard({
   // Movie/Series Card - Visual Focus
   if (recommendation.category === 'movie' || recommendation.category === 'series') {
     return (
-      <div className="bg-[#2e3d29]/30 backdrop-blur-md border border-[#3e503e]/30 hover:border-[#e8c547]/50 rounded-lg overflow-hidden transition-all duration-300 relative group h-full flex flex-col">
+      <div className="glass-card hover:border-[#e8c547]/45 hover:brightness-[1.06] rounded-lg overflow-hidden transition-all duration-300 relative group h-full flex flex-col">
         {/* Admin Controls */}
         {isAdminMode && onEdit && (
           <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1089,7 +1089,7 @@ export default function RecommendationCard({
   // Book Card - Enhanced Design
   if (recommendation.category === 'book') {
     return (
-      <div className="bg-[#2e3d29]/30 backdrop-blur-md border border-[#3e503e]/30 hover:border-[#e8c547]/50 rounded-lg overflow-hidden transition-all duration-300 relative group h-full max-h-[280px]">
+      <div className="glass-card hover:border-[#e8c547]/45 hover:brightness-[1.06] rounded-lg overflow-hidden transition-all duration-300 relative group h-full max-h-[280px]">
         {/* Admin Controls */}
         {isAdminMode && onEdit && (
           <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1178,7 +1178,7 @@ export default function RecommendationCard({
 
   // Game Card - Default style for games
   return (
-    <div className="bg-[#2e3d29]/30 backdrop-blur-md border border-[#3e503e]/30 hover:border-[#e8c547]/50 rounded-lg overflow-hidden transition-all duration-300 relative group h-full flex flex-col">
+    <div className="glass-card hover:border-[#e8c547]/45 hover:brightness-[1.06] rounded-lg overflow-hidden transition-all duration-300 relative group h-full flex flex-col">
       {/* Admin Controls */}
       {isAdminMode && onEdit && (
         <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">

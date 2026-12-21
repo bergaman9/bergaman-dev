@@ -24,9 +24,9 @@ export default function Footer() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-3">
               <span className="mini-app-icon-box flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border"><i className={`${localizedActiveMiniApp.icon} mini-app-accent`}></i></span>
-              <div><p className="text-sm font-semibold text-white">{localizedActiveMiniApp.title}</p><p className="mini-app-muted text-sm">Bergaman Labs · {appVersion}</p></div>
+              <div><p className="text-sm font-semibold text-white">{localizedActiveMiniApp.title}</p><p className="mini-app-muted text-sm">Bergaman Labs<span className="mx-1.5 opacity-60" aria-hidden="true">·</span>{appVersion}</p></div>
             </div>
-            <nav className="flex flex-wrap items-center gap-2" aria-label="Mini apps">
+            <nav className="flex flex-wrap items-center gap-2" aria-label={locale === 'tr' ? 'Mini uygulamalar' : 'Mini apps'}>
               {ACTIVE_MINI_APPS.map((sourceApp) => { const app = localizeMiniApp(sourceApp, locale); return <Link key={app.id} href={app.href} className={`mini-app-nav-item rounded-full px-3 py-1.5 text-sm ${pathname === app.href ? 'mini-app-nav-item-active' : ''}`}>{app.shortTitle}</Link>; })}
               <Link href="/portfolio" className="mini-app-nav-item rounded-full px-3 py-1.5 text-sm">{t('portfolio')}</Link>
             </nav>
@@ -43,7 +43,6 @@ export default function Footer() {
 
   return (
     <footer className="site-footer relative mt-auto w-full overflow-hidden border-t border-[#3e503e]/60 bg-gradient-to-t from-[#0a1a0f] via-[#0e1b12] to-[#1a2e1a]/20">
-      <div className="pointer-events-none absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at center, #e8c547 1px, transparent 1px)', backgroundSize: '56px 56px' }}></div>
       <div className="page-content relative z-10 pt-7">
         <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="text-center sm:text-left">
@@ -53,19 +52,19 @@ export default function Footer() {
               {SOCIAL_LINKS.map((social) => <a key={social.label} href={social.href} target={social.href.startsWith('mailto:') ? undefined : '_blank'} rel={social.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'} aria-label={social.label} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#3e503e]/50 bg-[#2e3d29]/50 text-gray-400 transition-all hover:scale-105 hover:border-[#e8c547]/50 hover:text-[#e8c547]"><i className={social.icon}></i></a>)}
             </div>
           </div>
-          <FooterColumn icon="fas fa-link" title={labels.quick}>{NAV_LINKS.filter((link) => link.href !== '/').map((link) => <Link key={link.href} href={link.href} className="footer-link"><i className={`${link.icon} w-4 text-xs`}></i>{navLabel(link.href, link.label)}</Link>)}</FooterColumn>
+          <FooterColumn icon="fas fa-link" title={labels.quick}>{NAV_LINKS.filter((link) => link.href !== '/').map((link) => <li key={link.href}><Link href={link.href} className="footer-link"><i className={`${link.icon} w-4 text-xs`}></i>{navLabel(link.href, link.label)}</Link></li>)}</FooterColumn>
           <FooterColumn icon="fas fa-book" title={labels.resources}>
-            <Link href="/privacy-policy" className="footer-link"><i className="fas fa-shield-alt w-4 text-xs"></i>{labels.privacy}</Link>
-            <a href="https://github.com/bergaman9/bergaman-dev" target="_blank" rel="noopener noreferrer" className="footer-link"><i className="fab fa-github w-4 text-xs"></i>{labels.source}</a>
-            <a href={SITE_CONFIG.previousVersions.v1.url} target="_blank" rel="noopener noreferrer" className="footer-link"><i className="fas fa-history w-4 text-xs"></i>{labels.legacy}</a>
+            <li><Link href="/privacy-policy" className="footer-link"><i className="fas fa-shield-alt w-4 text-xs"></i>{labels.privacy}</Link></li>
+            <li><a href="https://github.com/bergaman9/bergaman-dev" target="_blank" rel="noopener noreferrer" className="footer-link"><i className="fab fa-github w-4 text-xs"></i>{labels.source}</a></li>
+            <li><a href={SITE_CONFIG.previousVersions.v1.url} target="_blank" rel="noopener noreferrer" className="footer-link"><i className="fas fa-history w-4 text-xs"></i>{labels.legacy}</a></li>
           </FooterColumn>
           <FooterColumn icon="fas fa-code" title={labels.stack}>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-gray-400">{[['fab fa-react','React'],['fas fa-bolt','Next.js'],['fas fa-database','MongoDB'],['fab fa-node-js','Node.js'],['fas fa-wind','Tailwind'],['vercel','Vercel']].map(([icon,name]) => <span key={name} className="flex items-center gap-2">{icon === 'vercel' ? <VercelGlyph /> : <i className={`${icon} text-[#e8c547]`}></i>}{name}</span>)}</div>
+            <li className="w-full"><div className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-gray-400">{[['fab fa-react','React'],['fas fa-bolt','Next.js'],['fas fa-database','MongoDB'],['fab fa-node-js','Node.js'],['fas fa-wind','Tailwind'],['vercel','Vercel']].map(([icon,name]) => <span key={name} className="flex items-center gap-2">{icon === 'vercel' ? <VercelGlyph /> : <i className={`${icon} text-[#e8c547]`}></i>}{name}</span>)}</div></li>
           </FooterColumn>
         </div>
         <div className="flex flex-col gap-3 border-t border-[#3e503e]/40 py-4 text-sm text-gray-400 sm:flex-row sm:items-center sm:justify-between">
-          <div><p>© {currentYear} Ömer · {labels.copy} · v{appVersion}</p><p className="mt-1 text-xs text-gray-500">{locale === 'tr' ? 'Bergaman tarafından' : 'Made by Bergaman with'} <i className="fas fa-heart text-red-400"></i> <i className="fas fa-dragon text-[#e8c547]"></i></p></div>
-          <div className="flex items-center gap-3"><a href="https://github.com/bergaman9/bergaman-dev/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#3e503e]/50 px-3 py-2 text-xs hover:border-[#e8c547]/50 hover:text-[#e8c547]">{locale === 'tr' ? 'MIT Lisansı' : 'MIT License'}</a><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="min-h-11 rounded-lg px-3 text-sm hover:bg-[#e8c547]/10 hover:text-[#e8c547]">{labels.top} <i className="fas fa-arrow-up ml-1"></i></button></div>
+          <div><p>© {currentYear} Ömer<span className="mx-1.5 opacity-60" aria-hidden="true">·</span>{labels.copy}<span className="mx-1.5 opacity-60" aria-hidden="true">·</span>v{appVersion}</p><p className="mt-1 text-xs text-gray-500">{locale === 'tr' ? 'Bergaman tarafından' : 'Made by Bergaman with'} <i className="fas fa-heart text-red-400"></i> <i className="fas fa-dragon text-[#e8c547]"></i></p></div>
+          <div className="flex items-center gap-3"><a href="https://github.com/bergaman9/bergaman-dev/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-[#3e503e]/50 px-4 text-xs font-medium text-gray-300 transition-colors hover:border-[#e8c547]/50 hover:bg-[#e8c547]/10 hover:text-[#e8c547]">{locale === 'tr' ? 'MIT Lisansı' : 'MIT License'}</a><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#3e503e]/50 px-4 text-sm font-medium text-gray-300 transition-colors hover:border-[#e8c547]/50 hover:bg-[#e8c547]/10 hover:text-[#e8c547]">{labels.top} <i className="fas fa-arrow-up" aria-hidden="true"></i></button></div>
         </div>
       </div>
     </footer>
@@ -73,7 +72,7 @@ export default function Footer() {
 }
 
 function FooterColumn({ icon, title, children }) {
-  return <div className="text-center sm:text-left"><h2 className="mb-2 text-base font-semibold text-[#e8c547]"><i className={`${icon} mr-2 text-sm`}></i>{title}</h2><div className="flex flex-col items-center gap-1 sm:items-start">{children}</div></div>;
+  return <div className="text-center sm:text-left"><h2 className="mb-2 text-base font-semibold text-[#e8c547]"><i className={`${icon} mr-2 text-sm`}></i>{title}</h2><ul className="flex list-none flex-col items-center gap-1 sm:items-start [&>li]:list-none">{children}</ul></div>;
 }
 
 function VercelGlyph() {

@@ -9,6 +9,7 @@ import Image from 'next/image';
 import Button from '@/app/components/Button';
 import Input from '@/app/components/Input';
 import Select from '@/app/components/Select';
+import * as Slider from '@radix-ui/react-slider';
 import ImageUpload from '@/app/components/ImageUpload';
 import Modal from '@/app/components/Modal';
 import Card from '@/app/components/Card';
@@ -908,22 +909,24 @@ export default function AdminRecommendationsPage() {
               {/* Rating - Only for movies, series, games, and books */}
               {formData.category !== 'link' && formData.category !== 'music' && (
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-300">
+                  <label id="rating-slider-label" className="block text-sm font-medium text-gray-300">
                     Rating
                   </label>
                   <div className="flex items-center gap-4">
-                    <input
-                      type="range"
-                      min="0"
-                      max="10"
-                      step="0.1"
-                      value={formData.rating}
-                      onChange={(e) => setFormData({ ...formData, rating: parseFloat(e.target.value) })}
-                      className="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                      style={{
-                        background: `linear-gradient(to right, #e8c547 0%, #e8c547 ${formData.rating * 10}%, #374151 ${formData.rating * 10}%, #374151 100%)`
-                      }}
-                    />
+                    <Slider.Root
+                      aria-labelledby="rating-slider-label"
+                      min={0}
+                      max={10}
+                      step={0.1}
+                      value={[formData.rating]}
+                      onValueChange={([value]) => setFormData({ ...formData, rating: value })}
+                      className="relative flex h-5 flex-1 cursor-pointer touch-none select-none items-center"
+                    >
+                      <Slider.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-[#3e503e]/60">
+                        <Slider.Range className="absolute h-full rounded-full bg-gradient-to-r from-[#d4b445] to-[#e8c547]" />
+                      </Slider.Track>
+                      <Slider.Thumb className="block h-4 w-4 rounded-full border-2 border-[#e8c547] bg-[#0e1b12] shadow-[0_0_0_4px_rgba(232,197,71,0.15)] transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/70 focus-visible:shadow-[0_0_0_6px_rgba(232,197,71,0.25)]" />
+                    </Slider.Root>
                     <div className="min-w-[3rem] text-center">
                       <span className="text-lg font-semibold text-[#e8c547]">{formData.rating.toFixed(1)}</span>
                       <span className="text-sm text-gray-400">/10</span>

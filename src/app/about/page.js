@@ -177,7 +177,8 @@ export default function About() {
         {/* Page Header */}
         <PageHeader
           title={tr ? 'Hakkımda' : 'About Me'}
-          subtitle={tr ? 'Yenilik ve sürekli öğrenme odağıyla fikirleri güvenilir dijital ve mühendislik çözümlerine dönüştüren bir mühendis' : 'Passionate engineer transforming ideas into digital solutions with a focus on innovation and continuous learning'}
+        eyebrow={tr ? 'Profil' : 'Profile'}
+          subtitle={tr ? 'Yenilik ve sürekli öğrenme odağıyla fikirleri güvenilir dijital ve mühendislik çözümlerine dönüştüren bir mühendis' : 'Engineer turning ideas into reliable digital and engineering solutions, with a focus on innovation and continuous learning'}
           icon="fas fa-user"
           variant="large"
         />
@@ -228,7 +229,7 @@ export default function About() {
 
               <div className="mt-8 p-6 bg-[#e8c547]/10 border-l-4 border-[#e8c547] rounded-r-lg">
                 <p className="text-[#e8c547] font-semibold italic text-center">
-                  {tr ? '“Ejderhanın gücü ve bilgeliğinden ilham alan teknolojiler geliştiriyorum.”' : '“Crafting technology inspired by the strength and wisdom of a dragon.”'}
+                  {tr ? '“Ejderhanın gücü ve bilgeliğinden ilham alan teknolojiler geliştiriyorum.”' : '“I build technology inspired by the strength and wisdom of a dragon.”'}
                 </p>
               </div>
             </div>

@@ -5,7 +5,7 @@ import PickCard from '../components/PickCard';
 import PageHeader from '../components/PageHeader';
 import PageContainer from '../components/PageContainer';
 import Select from '../components/Select';
-import { PageSkeleton, SkeletonBox } from '../components/Skeleton';
+import { PageSkeleton, SkeletonBox, SkeletonPickCard, useRememberedCount } from '../components/Skeleton';
 import { usePreferences } from '../components/PreferencesProvider';
 
 export default function PicksPageClient({ initialRecommendations = [], initialCounts = { all: 0 }, initialPagination = {} }) {
@@ -22,6 +22,15 @@ export default function PicksPageClient({ initialRecommendations = [], initialCo
   const [view, setView] = useState('grid');
   const [showTop, setShowTop] = useState(false);
   const loadMoreRef = useRef(null);
+  const pageLimit = Math.min(48, Math.max(1, Number(initialPagination.limit) || 24));
+  // RSC counts are the known total per category; the skeleton shows the
+  // first page of that category, falling back to the last remembered count.
+  const categorySkeletonCount = Math.min(24, Number(counts[activeCategory]) || 0);
+  const skeletonCount = useRememberedCount(
+    `bergaman:picks-count:${activeCategory}`,
+    categorySkeletonCount,
+    pageLimit
+  );
 
   // Reveal the back-to-top button only after scrolling down a bit.
   useEffect(() => {
@@ -56,7 +65,7 @@ export default function PicksPageClient({ initialRecommendations = [], initialCo
 
     const controller = new AbortController();
     setLoading(true);
-    fetch(`/api/recommendations?page=1&limit=24&category=${encodeURIComponent(activeCategory)}`, { signal: controller.signal })
+    fetch(`/api/recommendations?page=1&limit=${pageLimit}&category=${encodeURIComponent(activeCategory)}`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error('Picks could not be loaded');
         return response.json();
@@ -74,14 +83,14 @@ export default function PicksPageClient({ initialRecommendations = [], initialCo
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [activeCategory]);
+  }, [activeCategory, pageLimit]);
 
   const loadMore = useCallback(async () => {
     if (loading || !hasMore) return;
     const nextPage = page + 1;
     setLoading(true);
     try {
-      const response = await fetch(`/api/recommendations?page=${nextPage}&limit=24&category=${encodeURIComponent(activeCategory)}`);
+      const response = await fetch(`/api/recommendations?page=${nextPage}&limit=${pageLimit}&category=${encodeURIComponent(activeCategory)}`);
       if (!response.ok) throw new Error('Picks could not be loaded');
       const data = await response.json();
       setRecommendations((current) => {
@@ -94,7 +103,7 @@ export default function PicksPageClient({ initialRecommendations = [], initialCo
     } finally {
       setLoading(false);
     }
-  }, [activeCategory, hasMore, loading, page]);
+  }, [activeCategory, hasMore, loading, page, pageLimit]);
 
   useEffect(() => {
     const target = loadMoreRef.current;
@@ -121,6 +130,7 @@ export default function PicksPageClient({ initialRecommendations = [], initialCo
       <PageContainer>
         <PageSkeleton
           title={t('myPicks')}
+        eyebrow={locale === 'tr' ? 'Seçtiklerim' : 'Picks'}
           subtitle={t('picksSubtitle')}
           icon="fas fa-heart"
           headerVariant="large"
@@ -142,16 +152,8 @@ export default function PicksPageClient({ initialRecommendations = [], initialCo
             </>
           }
           gridClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5"
-          itemCount={8}
-          renderItem={(index) => (
-            <div key={index} className="rounded-xl border border-[#3e503e]/30 bg-[#2e3d29]/30 overflow-hidden">
-              <SkeletonBox className="aspect-[2/3] w-full" rounded="rounded-none" />
-              <div className="p-4 space-y-2">
-                <SkeletonBox className="h-4 w-3/4" />
-                <SkeletonBox className="h-3 w-1/2" />
-              </div>
-            </div>
-          )}
+          itemCount={skeletonCount}
+          renderItem={(index) => <SkeletonPickCard key={index} />}
         />
       </PageContainer>
     );
@@ -161,6 +163,7 @@ export default function PicksPageClient({ initialRecommendations = [], initialCo
     <PageContainer>
       <PageHeader
         title={t('myPicks')}
+        eyebrow={locale === 'tr' ? 'Seçtiklerim' : 'Picks'}
         subtitle={t('picksSubtitle')}
         icon="fas fa-heart"
         variant="large"

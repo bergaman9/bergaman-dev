@@ -14,7 +14,7 @@ export function Icon({ label, active, onClick, children, wide }) {
         aria-pressed={active}
         onClick={onClick}
         className={cn(
-          'grid h-10 place-items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]',
+          'grid h-10 place-items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]',
           wide ? 'min-w-10 px-2.5' : 'w-10',
           active ? 'bg-[#e8c547] text-[#0e1b12]' : 'text-gray-200 hover:bg-white/10',
         )}
@@ -44,7 +44,7 @@ export default function Dock({ steps, step, onStep, views, view, onView, xray, o
       <Panel className="rounded-2xl p-1.5">
         <ToggleGroup.Root type="single" value={view} onValueChange={(v) => v && onView(v)} className="flex flex-wrap items-center gap-0.5" aria-label="Kamera görünümü">
           {views.map(([k, t]) => (
-            <ToggleGroup.Item key={k} value={k} className={cn('h-10 rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', view === k ? 'bg-white/15 text-white' : 'text-gray-300 hover:bg-white/10')}>
+            <ToggleGroup.Item key={k} value={k} className={cn('h-10 rounded-xl px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', view === k ? 'bg-white/15 text-white' : 'text-gray-300 hover:bg-white/10')}>
               {t}
             </ToggleGroup.Item>
           ))}
@@ -65,7 +65,7 @@ export default function Dock({ steps, step, onStep, views, view, onView, xray, o
       <button
         type="button"
         onClick={onWalk}
-        className={cn('flex h-[3.25rem] items-center gap-2 rounded-2xl border px-5 text-sm font-bold shadow-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', walk ? 'border-[#e8c547] bg-[#e8c547] text-[#0e1b12]' : 'border-[#3e503e]/70 bg-[#0e1b12]/85 text-white backdrop-blur-md hover:border-[#e8c547]/70')}
+        className={cn('flex h-[3.25rem] items-center gap-2 rounded-2xl border px-5 text-sm font-bold shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', walk ? 'border-[#e8c547] bg-[#e8c547] text-[#0e1b12]' : 'border-[#3e503e]/70 bg-[#0e1b12]/85 text-white backdrop-blur-md hover:border-[#e8c547]/70')}
       >
         <Footprints size={18} /> {walk ? 'Gezmeyi bitir' : 'Gez'}
       </button>

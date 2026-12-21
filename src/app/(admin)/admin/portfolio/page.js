@@ -108,8 +108,6 @@ export default function AdminPortfolio() {
 
       const method = editingPortfolio ? 'PUT' : 'POST';
 
-      console.log('Submitting data:', submissionData);
-
       const response = await fetch(url, {
         method,
         headers: {
@@ -226,14 +224,12 @@ export default function AdminPortfolio() {
 
       toast.loading('Uploading image...');
 
-      console.log('Uploading file:', file.name);
       const response = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
       });
 
       const data = await response.json();
-      console.log('Upload response:', data);
 
       toast.dismiss();
 

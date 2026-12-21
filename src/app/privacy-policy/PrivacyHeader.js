@@ -6,6 +6,7 @@ export default function PrivacyHeader({ lastUpdated }) {
   return (
     <PageHeader
       title="Privacy Policy"
+    eyebrow="Legal"
       subtitle={`Last updated: ${lastUpdated}`}
       icon="fas fa-shield-alt"
       backButton={true}

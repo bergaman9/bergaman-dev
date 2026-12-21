@@ -7,6 +7,7 @@ import Image from 'next/image';
 import toast from 'react-hot-toast';
 import ImageUpload from '@/app/components/ImageUpload';
 import Button from '@/app/components/Button';
+import Select from '@/app/components/Select';
 import Modal from '@/app/components/Modal';
 import PageHeader from '@/app/components/PageHeader';
 
@@ -191,17 +192,15 @@ export default function NewRecommendationPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Category *</label>
-                <select
+                <Select
                   name="category"
+                  ariaLabel="Category"
                   value={recommendation.category}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2 bg-[#2e3d29]/30 border border-[#3e503e] rounded-lg text-white focus:border-[#e8c547] focus:outline-none"
+                  onChange={(value) => handleChange({ target: { name: 'category', value } })}
                   required
-                >
-                  {categories.map(cat => (
-                    <option key={cat.value} value={cat.value}>{cat.label}</option>
-                  ))}
-                </select>
+                  fullWidth
+                  options={categories.map(cat => ({ value: cat.value, label: cat.label }))}
+                />
               </div>
 
               <div>
@@ -509,17 +508,18 @@ export default function NewRecommendationPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">Link Type</label>
-                    <select
+                    <Select
                       name="linkType"
+                      ariaLabel="Link type"
                       value={recommendation.linkType}
-                      onChange={handleChange}
-                      className="w-full px-3 py-2 bg-[#2e3d29]/30 border border-[#3e503e] rounded-lg text-white focus:border-[#e8c547] focus:outline-none"
-                    >
-                      <option value="">Select type...</option>
-                      {linkTypes.map(type => (
-                        <option key={type} value={type}>{type}</option>
-                      ))}
-                    </select>
+                      onChange={(value) => handleChange({ target: { name: 'linkType', value } })}
+                      placeholder="Select type..."
+                      fullWidth
+                      options={[
+                        { value: '', label: 'Select type...' },
+                        ...linkTypes.map(type => ({ value: type, label: type })),
+                      ]}
+                    />
                   </div>
                 </>
               )}
@@ -527,15 +527,17 @@ export default function NewRecommendationPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">Status</label>
-                  <select
+                  <Select
                     name="status"
+                    ariaLabel="Status"
                     value={recommendation.status}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 bg-[#2e3d29]/30 border border-[#3e503e] rounded-lg text-white focus:border-[#e8c547] focus:outline-none"
-                  >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
+                    onChange={(value) => handleChange({ target: { name: 'status', value } })}
+                    fullWidth
+                    options={[
+                      { value: 'active', label: 'Active' },
+                      { value: 'inactive', label: 'Inactive' },
+                    ]}
+                  />
                 </div>
 
                 <div>
@@ -557,7 +559,7 @@ export default function NewRecommendationPage() {
                   name="featured"
                   checked={recommendation.featured}
                   onChange={handleChange}
-                  className="mr-2"
+                  className="glass-check mr-2"
                 />
                 <label htmlFor="featured" className="text-sm text-gray-300">Featured recommendation</label>
               </div>

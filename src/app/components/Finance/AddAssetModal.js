@@ -1,19 +1,19 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { FaSave, FaTimes, FaCoins, FaBitcoin, FaDollarSign, FaChartLine } from 'react-icons/fa';
+import { FaSave, FaTimes, FaBitcoin, FaBoxOpen, FaChartLine, FaChartPie, FaExchangeAlt, FaFlagUsa, FaGem, FaLiraSign } from 'react-icons/fa';
 import { usePreferences } from '@/components/PreferencesProvider';
 
 // Categories must match AssetCategoryGrid
 const CATEGORIES = [
-    { id: 'TL', name: 'Turkish Lira', icon: '₺' },
-    { id: 'BIST', name: 'Borsa Istanbul', icon: '📈' },
-    { id: 'EMTIA', name: 'Commodities', icon: '🏆' },
-    { id: 'DOVIZ', name: 'Foreign Exchange', icon: '💵' },
-    { id: 'KRIPTO', name: 'Crypto', icon: '₿' },
-    { id: 'ABD', name: 'US Stocks', icon: '🇺🇸' },
-    { id: 'FON', name: 'Investment Funds', icon: '📊' },
-    { id: 'DIGER', name: 'Other', icon: '📦' },
+    { id: 'TL', name: 'Turkish Lira', icon: FaLiraSign },
+    { id: 'BIST', name: 'Borsa Istanbul', icon: FaChartLine },
+    { id: 'EMTIA', name: 'Commodities', icon: FaGem },
+    { id: 'DOVIZ', name: 'Foreign Exchange', icon: FaExchangeAlt },
+    { id: 'KRIPTO', name: 'Crypto', icon: FaBitcoin },
+    { id: 'ABD', name: 'US Stocks', icon: FaFlagUsa },
+    { id: 'FON', name: 'Investment Funds', icon: FaChartPie },
+    { id: 'DIGER', name: 'Other', icon: FaBoxOpen },
 ];
 
 export default function AddAssetModal({ isOpen, onClose, onAdd, initialData = null, initialCategory = null }) {
@@ -67,24 +67,24 @@ export default function AddAssetModal({ isOpen, onClose, onAdd, initialData = nu
         switch (formData.category) {
             case 'EMTIA':
                 return [
-                    { value: '', label: 'Custom Asset', icon: '📦' },
-                    { value: 'GA', label: 'Gram Gold', icon: '🥇' },
-                    { value: 'GAG', label: 'Gram Silver', icon: '🥈' },
-                    { value: 'GAP', label: 'Gram Platinum', icon: '⚪' },
+                    { value: '', label: 'Custom Asset', icon: '+' },
+                    { value: 'GA', label: 'Gram Gold', icon: 'Au' },
+                    { value: 'GAG', label: 'Gram Silver', icon: 'Ag' },
+                    { value: 'GAP', label: 'Gram Platinum', icon: 'Pt' },
                 ];
             case 'KRIPTO':
                 return [
-                    { value: '', label: 'Custom Crypto', icon: '🪙' },
+                    { value: '', label: 'Custom Crypto', icon: '+' },
                     { value: 'BTC', label: 'Bitcoin', icon: '₿' },
                     { value: 'ETH', label: 'Ethereum', icon: 'Ξ' },
                     { value: 'SOL', label: 'Solana', icon: '◎' },
-                    { value: 'AVAX', label: 'Avalanche', icon: '🔺' },
+                    { value: 'AVAX', label: 'Avalanche', icon: '▲' },
                 ];
             case 'DOVIZ':
                 return [
-                    { value: '', label: 'Custom Currency', icon: '💰' },
-                    { value: 'USD', label: 'US Dollar', icon: '🇺🇸' },
-                    { value: 'EUR', label: 'Euro', icon: '🇪🇺' },
+                    { value: '', label: 'Custom Currency', icon: '+' },
+                    { value: 'USD', label: 'US Dollar', icon: '$' },
+                    { value: 'EUR', label: 'Euro', icon: '€' },
                 ];
             default:
                 return [];
@@ -132,7 +132,7 @@ export default function AddAssetModal({ isOpen, onClose, onAdd, initialData = nu
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e8c547]/30 to-[#e8c547]/10 flex items-center justify-center text-xl">
-                                    {currentCategory?.icon || '📦'}
+                                    {currentCategory ? <currentCategory.icon aria-hidden="true" /> : <FaBoxOpen aria-hidden="true" />}
                                 </div>
                                 <div>
                                     <h2 id="finance-asset-modal-title" className="text-xl font-bold text-white">
@@ -167,7 +167,7 @@ export default function AddAssetModal({ isOpen, onClose, onAdd, initialData = nu
                                                 : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
                                             }`}
                                     >
-                                        <span>{cat.icon}</span>
+                                        <cat.icon size={16} aria-hidden="true" />
                                         <span className="hidden sm:inline">{cat.name}</span>
                                     </button>
                                 ))}

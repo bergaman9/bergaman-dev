@@ -77,6 +77,7 @@ export const LESSONS = [
     p: [
       'Köşk, trafoyu, orta gerilim hücresini ve alçak gerilim panosunu tek bir prefabrik kabukta toplayan hazır trafo merkezidir. Fabrikada monte edilip denenir, sahaya tek parça gelir; yalnızca temele oturtulup kablolar bağlanır.',
       'Enerjinin yolu soldan sağa: OG kablo → OG hücre → OG kablolar → trafo → AG bağlantı → AG pano → mahalleye giden kablolar. Hücredeki sigortalı yük ayırıcı trafoyu korur; kısa devrede sigorta atar ve devreyi açar.',
+      'Köşkteki OG hücresi (RMU) tek bir gaz yalıtımlı kutu içinde üç bölümden oluşur: iki kablo yük ayırıcısı (ring girişi ve çıkışı) ile trafoyu koruyan sigortalı yük ayırıcı. Her bölümün topraklama konumu, kapasitif gerilim göstergesi ve kapı-kesici kilitlemesi vardır; bakım öncesi kablo topraklanır.',
       'Kapalı bir kutuda tek ısı kaynağı trafodur. Kayıpların toplamı panjurlardan atılmalıdır: $P_{kayıp} = P_0 + x^2 P_k$. Burada $x$ yüklenme oranıdır.',
     ],
     use: 'Şehir içi mahalleler, toplu konutlar, AVM ve fabrika besleme noktaları. Direk kurulamayan her yerde direk üstü trafonun yerine geçer.',
@@ -87,6 +88,7 @@ export const LESSONS = [
     p: [
       'Trafoya orta gerilimi iki yoldan taşırız: direklere asılı çıplak iletkenle (havai hat) ya da toprağa gömülü yalıtımlı kabloyla. Soldaki yarıda havai hat, sağdaki yarıda yeraltı kablosu kesit olarak görünür.',
       'Havai hatta hava yalıtkandır; iletkenler yalnızca izolatörde yalıtılır. Yapımı ucuz ve onarımı hızlıdır, ama yıldırım, rüzgâr, kar, ağaç ve kuştan etkilenir. Şehir ve ormanlık alanda kesinti riski yüksektir.',
+      'Havai orta gerilim hattı üç fazlıdır: direkte üç çıplak iletken (L1, L2, L3) bulunur, nötr iletkeni yoktur. Alçak gerilim direk hattında ise üç faz ve bir nötr olmak üzere dört iletken vardır.',
       'Yeraltı kablosu yalıtımı kendi üzerindedir: bakır ekran, XLPE yalıtım ve dış kılıfla çevrilidir. Hava koşullarından etkilenmez ve görüntü kirliliği yaratmaz; ama birkaç kat pahalıdır, arızası gizlidir ve bulma ile onarım uzun sürer.',
       'Hat ve kablo birleşirken direkte kablo başlığı ve parafudr bulunur; hattaki aşırı gerilim kabloya geçmeden sınırlanır.',
       'Gerilim düşümü, iki yolda da aynı bağıntıyla hesaplanır; yalnızca hat sabitleri $r$ ve $x$ farklıdır:',
@@ -112,6 +114,7 @@ export const LESSONS = [
       'Güç aktarmak için değil, ölçmek için yapılmıştır. Yüzlerce amperi 5 A’e (ya da 1 A’e) oranlı olarak küçültür; sayaç ve röle bu küçük akımı okur.',
       'Primer sargısı, ortasından geçen baranın kendisidir: tek sarım. 200/5 oranlı trafoda sekonder 40 sarımdır:',
       '$$\\dfrac{I_1}{I_2} = \\dfrac{N_2}{N_1} = \\dfrac{200}{5} = 40$$',
+      'Akım trafosu güç sisteminin her ölçüm ve koruma noktasında kullanılır: servis sayaçları, kompanzasyon röleleri, OG aşırı akım ve toprak koruma röleleri, motor koruma röleleri, bara ve hat analizörleri. Sayaç ve röleler yüksek akımı doğrudan değil, 5 A (ya da 1 A) sekonder akımıyla görür.',
       'Altın kural: bara akım taşırken sekonder uçları asla açık bırakılmaz. Karşı koyacak akım kalmayınca çekirdek doyar ve uçlarda öldürücü gerilim oluşur. Ölçü aleti sökülecekse önce S1-S2 kısa devre edilir.',
     ],
     use: 'Sayaç panoları, kompanzasyon röleleri, OG koruma röleleri.',
@@ -141,7 +144,7 @@ export const PARTS = {
   kopru: { t: 'Kademe Köprüleri', b: 'Kuru tipte kademe, bobinin önündeki köprünün yeri değiştirilerek ayarlanır. Trafo enerjisiz ve topraklı olmalıdır.' },
   fan: { t: 'Soğutma Fanları', b: 'Bobinlerin altından hava üfler. Doğal soğutma AN, fanlı soğutma AF diye yazılır.' },
   agbara: { t: 'AG Baraları', b: 'Bakır ya da alüminyum çıkış baraları: nötr ve üç faz. Ana panoya baradan ya da paralel kablolarla gidilir.' },
-  hat: { t: 'OG Havai Hattı', b: 'Üç fazlı orta gerilim hattı. Nötr iletkeni yoktur.' },
+  hat: { t: 'OG Havai Hattı', b: 'Üç fazlı orta gerilim hattı: direkte üç çıplak faz iletkeni (L1, L2, L3) vardır, nötr yoktur. AG direk hattında ise üç faz ve bir nötr olmak üzere dört iletken bulunur.' },
   ayirici: { t: 'Sigortalı Ayırıcı', b: 'OG tarafında hem kısa devre koruması yapar hem trafoyu hattan ayırır.', tip: 'Yük altında açılmaz; önce AG tarafındaki yük kesilir.' },
   parafudr: { t: 'Parafudr', b: 'Normal gerilimde yalıtkandır. Yıldırım darbesinde iletken olur ve darbeyi toprağa akıtır. Trafoya olabildiğince yakın bağlanır.' },
   kosk: { t: 'Prefabrik Köşk', b: 'Beton ya da sac-polyester kabuk. Trafo, OG hücre ve AG pano fabrikada monte edilir; yapı ve cihazlar IEC 62271-202 (prefabrik yüksek/alçak gerilim trafo merkezleri) esaslarına göre denenir. Her bölümün ayrı kapısı vardır: OG hücreye girmeden AG panoya ulaşılabilir.', tip: 'Zeminin altında kablo kanalı ve yağ çukuru bulunduğu için köşk bir temel üzerine oturur.' },

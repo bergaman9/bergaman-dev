@@ -155,7 +155,7 @@ export default function PickCard({ recommendation: rec, variant = 'grid' }) {
   );
 
   const shell =
-    'group h-full bg-[#2e3d29]/30 backdrop-blur-md border border-[#3e503e]/30 rounded-xl overflow-hidden transition-all duration-300 hover:border-[#e8c547]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60' +
+    'glass-card group h-full rounded-xl overflow-hidden transition-all duration-300 hover:border-[#e8c547]/45 hover:brightness-[1.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60' +
     (hasLink ? ' hover:shadow-xl hover:shadow-[#e8c547]/10' : '');
 
   // Footer: a CTA only when the card actually links somewhere external.

@@ -6,6 +6,7 @@ import { Doughnut } from 'react-chartjs-2';
 import { useMemo, useState, useRef } from 'react';
 import { FaEye, FaEyeSlash, FaArrowUp, FaArrowDown, FaPlus, FaTrash, FaFileExport, FaFileImport, FaWallet, FaCog } from 'react-icons/fa';
 import { SkeletonBox, SkeletonCard } from '../Skeleton';
+import Select from '../Select';
 import { usePreferences } from '@/components/PreferencesProvider';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -169,16 +170,17 @@ export default function FinanceDashboard() {
                 {/* Portfolio Selector */}
                 <div className="flex items-center gap-3 mb-6">
                     <FaWallet className="text-[#e8c547]" />
-                    <select
-                        value={currentPortfolioId}
-                        onChange={(e) => setCurrentPortfolioId(e.target.value)}
-                    aria-label={tr ? 'Geçerli portföy' : 'Current portfolio'}
-                    className="bg-transparent text-white font-semibold text-lg outline-none cursor-pointer hover:text-[#e8c547] transition-colors focus:ring-2 focus:ring-[#e8c547]/70 rounded-lg"
-                    >
-                        {portfolios.map(p => (
-                            <option key={p.id} value={p.id} className="bg-black">{p.name}</option>
-                        ))}
-                    </select>
+                    <div className="min-w-[11rem]">
+                        <Select
+                            value={currentPortfolioId}
+                            onChange={setCurrentPortfolioId}
+                            ariaLabel={tr ? 'Geçerli portföy' : 'Current portfolio'}
+                            variant="secondary"
+                            size="md"
+                            fullWidth
+                            options={portfolios.map(p => ({ value: p.id, label: p.name }))}
+                        />
+                    </div>
                     <div className="flex-1" />
                     {isCreating ? (
                         <form onSubmit={handleCreatePortfolio} className="flex gap-2">

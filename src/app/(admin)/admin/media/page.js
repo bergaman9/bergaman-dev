@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import ImageUpload from '@/app/components/ImageUpload';
 import PageHeader from '@/app/components/PageHeader';
+import Select from '@/app/components/Select';
 import Button from '@/app/components/Button';
 import Modal from '@/app/components/Modal';
 import { SkeletonCard } from '@/app/components/Skeleton';
@@ -274,37 +275,46 @@ export default function MediaManagement() {
               </button>
             </div>
 
-            <select
+            <Select
+              ariaLabel="Filter by type"
               value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="bg-[#2e3d29]/30 border border-[#3e503e]/30 rounded-lg px-3 py-1 text-sm text-gray-300"
-            >
-              <option value="all">All Types</option>
-              <option value="image">Images</option>
-              <option value="document">Documents</option>
-              <option value="other">Other</option>
-            </select>
+              onChange={setFilterType}
+              variant="secondary"
+              size="sm"
+              options={[
+                { value: 'all', label: 'All Types' },
+                { value: 'image', label: 'Images' },
+                { value: 'document', label: 'Documents' },
+                { value: 'other', label: 'Other' },
+              ]}
+            />
 
-            <select
+            <Select
+              ariaLabel="Sort media"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-[#2e3d29]/30 border border-[#3e503e]/30 rounded-lg px-3 py-1 text-sm text-gray-300"
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="name">Name (A-Z)</option>
-            </select>
+              onChange={setSortBy}
+              variant="secondary"
+              size="sm"
+              options={[
+                { value: 'newest', label: 'Newest First' },
+                { value: 'oldest', label: 'Oldest First' },
+                { value: 'name', label: 'Name (A-Z)' },
+              ]}
+            />
 
-            <select
+            <Select
+              ariaLabel="Group media"
               value={groupBy}
-              onChange={(e) => setGroupBy(e.target.value)}
-              className="bg-[#2e3d29]/30 border border-[#3e503e]/30 rounded-lg px-3 py-1 text-sm text-gray-300"
-            >
-              <option value="none">No Grouping</option>
-              <option value="folder">By Folder</option>
-              <option value="type">By Type</option>
-              <option value="date">By Date</option>
-            </select>
+              onChange={setGroupBy}
+              variant="secondary"
+              size="sm"
+              options={[
+                { value: 'none', label: 'No Grouping' },
+                { value: 'folder', label: 'By Folder' },
+                { value: 'type', label: 'By Type' },
+                { value: 'date', label: 'By Date' },
+              ]}
+            />
 
             <div className="flex rounded-lg overflow-hidden border border-[#3e503e]/30">
               <button

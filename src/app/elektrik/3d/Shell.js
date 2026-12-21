@@ -27,7 +27,7 @@ export default function Shell({ children, hum = 0, wind = false }) {
     return () => { document.documentElement.style.overflow = prev; document.body.style.overflow = ''; };
   }, []);
   return (
-    <div lang="tr" className="fixed inset-0 z-[100] overflow-hidden bg-[#0e1b12]">
+    <div lang="tr" className="mini-app-shell theme-dark-surface fixed inset-0 z-[100] overflow-hidden bg-[#0e1b12]">
       {children}
       <Link href="/elektrik" aria-label="Kapat ve portföye dön" className={cn(glass, 'absolute right-3 top-3 z-30 flex h-10 items-center gap-1.5 rounded-2xl px-3 text-sm font-semibold hover:border-[#e8c547]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]')}>
         <X size={16} /> Kapat

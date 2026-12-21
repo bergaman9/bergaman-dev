@@ -2,18 +2,18 @@ import { useState } from 'react';
 import AssetListModal from './AssetListModal';
 import AddAssetModal from './AddAssetModal';
 import { useFinance } from '@/context/FinanceContext';
-import { FaPlus } from 'react-icons/fa';
+import { FaPlus, FaBitcoin, FaBoxOpen, FaChartLine, FaChartPie, FaExchangeAlt, FaFlagUsa, FaGem, FaLiraSign } from 'react-icons/fa';
 import { usePreferences } from '@/components/PreferencesProvider';
 
 const CATEGORIES = [
-    { id: 'TL', name: 'Turkish Lira', icon: '₺', gradient: 'from-red-500/20 to-red-900/10' },
-    { id: 'BIST', name: 'Borsa Istanbul', icon: '📈', gradient: 'from-blue-500/20 to-blue-900/10' },
-    { id: 'EMTIA', name: 'Commodities', icon: '🏆', gradient: 'from-yellow-500/20 to-amber-900/10' },
-    { id: 'DOVIZ', name: 'Foreign Exchange', icon: '💵', gradient: 'from-green-500/20 to-green-900/10' },
-    { id: 'FON', name: 'Investment Funds', icon: '📊', gradient: 'from-purple-500/20 to-purple-900/10' },
-    { id: 'KRIPTO', name: 'Crypto', icon: '₿', gradient: 'from-orange-500/20 to-orange-900/10' },
-    { id: 'ABD', name: 'US Stocks', icon: '🇺🇸', gradient: 'from-sky-500/20 to-sky-900/10' },
-    { id: 'DIGER', name: 'Other', icon: '📦', gradient: 'from-gray-500/20 to-gray-900/10' },
+    { id: 'TL', name: 'Turkish Lira', icon: FaLiraSign, gradient: 'from-red-500/20 to-red-900/10' },
+    { id: 'BIST', name: 'Borsa Istanbul', icon: FaChartLine, gradient: 'from-blue-500/20 to-blue-900/10' },
+    { id: 'EMTIA', name: 'Commodities', icon: FaGem, gradient: 'from-yellow-500/20 to-amber-900/10' },
+    { id: 'DOVIZ', name: 'Foreign Exchange', icon: FaExchangeAlt, gradient: 'from-green-500/20 to-green-900/10' },
+    { id: 'FON', name: 'Investment Funds', icon: FaChartPie, gradient: 'from-purple-500/20 to-purple-900/10' },
+    { id: 'KRIPTO', name: 'Crypto', icon: FaBitcoin, gradient: 'from-orange-500/20 to-orange-900/10' },
+    { id: 'ABD', name: 'US Stocks', icon: FaFlagUsa, gradient: 'from-sky-500/20 to-sky-900/10' },
+    { id: 'DIGER', name: 'Other', icon: FaBoxOpen, gradient: 'from-gray-500/20 to-gray-900/10' },
 ];
 
 export default function AssetCategoryGrid() {
@@ -85,7 +85,7 @@ export default function AssetCategoryGrid() {
                         {/* Icon */}
                         <div className="relative z-10 mb-4">
                             <span className="text-3xl filter drop-shadow-lg group-hover:scale-110 transition-transform duration-300 inline-block">
-                                {cat.icon}
+                                <cat.icon aria-hidden="true" />
                             </span>
                         </div>
 

@@ -11,6 +11,17 @@
   --surface-solid: #18281b;
   --surface-border: rgba(62, 80, 62, 0.6);
   --muted-text: #9ca3af;
+  /* Glassmorphism tokens (card surfaces) */
+  --glass-surface: rgba(46, 61, 41, 0.22);
+  --glass-surface-strong: rgba(46, 61, 41, 0.38);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-strong: rgba(255, 255, 255, 0.14);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-inset-strong: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+  --glass-shadow-strong: 0 12px 40px rgba(0, 0, 0, 0.36);
+  --glass-filter: blur(14px) saturate(150%);
+  --glass-filter-mobile: blur(10px) saturate(150%);
 }
 
 html[data-theme='light'] {
@@ -20,6 +31,24 @@ html[data-theme='light'] {
   --surface-solid: #e8eee4;
   --surface-border: rgba(62, 82, 58, 0.32);
   --muted-text: #344636;
+  /* Glass surfaces stay truly translucent in light theme (own tokens,
+     independent of the solid-surface !important overrides below) */
+  --glass-surface: rgba(255, 255, 255, 0.58);
+  --glass-surface-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-border-strong: rgba(255, 255, 255, 0.8);
+  --glass-inset: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-inset-strong: inset 0 0 0 1px rgba(255, 255, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 8px 32px rgba(52, 70, 41, 0.16);
+  --glass-shadow-strong: 0 12px 40px rgba(52, 70, 41, 0.22);
+  /* Skeleton tokens stay on the light glass/graphite palette instead of the
+     dark military-green shimmer. The .mini-app-shell rules below re-set these
+     variables inside mini apps, so their dark isolation is unaffected. */
+  --skeleton-base: rgba(98, 116, 96, 0.22);
+  --skeleton-highlight: rgba(62, 80, 62, 0.38);
+  --skeleton-shine: rgba(255, 255, 255, 0.55);
+  --skeleton-surface: rgba(255, 255, 255, 0.42);
+  --skeleton-border: rgba(62, 82, 58, 0.32);
 }
 
 /* Smooth scrolling */
@@ -56,8 +85,8 @@ body {
   body {
     background: var(--page-bg);
     background-image:
-      radial-gradient(circle at 20% 80%, rgba(232, 197, 71, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(232, 197, 71, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba(232, 197, 71, 0.14) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(232, 197, 71, 0.14) 0%, transparent 50%),
       radial-gradient(circle at 40% 40%, rgba(46, 61, 41, 0.3) 0%, transparent 50%);
     background-attachment: fixed;
     color: var(--page-text);
@@ -199,6 +228,8 @@ html[data-theme='light'] .theme-dark-surface.text-gray-500,
 html[data-theme='light'] .theme-dark-surface .text-gray-500 { color: #6b7280 !important; }
 html[data-theme='light'] .theme-dark-surface[class*="bg-[#0a140d]"],
 html[data-theme='light'] .theme-dark-surface [class*="bg-[#0a140d]"] { background-color: #0a140d !important; }
+html[data-theme='light'] .theme-dark-surface[class*="bg-[#0e1b12]"],
+html[data-theme='light'] .theme-dark-surface [class*="bg-[#0e1b12]"] { background-color: #0e1b12 !important; }
 html[data-theme='light'] .pick-accent-text { color: #255f45 !important; }
 html[data-theme='light'] .blog-tag { color: #17251a !important; }
 
@@ -251,6 +282,48 @@ html[data-theme='light'] .theme-select-menu {
   border-color: var(--surface-border) !important;
   background: rgba(224, 233, 218, 0.98) !important;
   box-shadow: 0 18px 42px rgba(31, 45, 34, 0.22) !important;
+}
+/* Radix select rows: keep the gold highlight readable on the light menu */
+html[data-theme='light'] .theme-select-menu [role='option'] {
+  color: #2f4032 !important;
+}
+html[data-theme='light'] .theme-select-menu [role='option'][data-highlighted],
+html[data-theme='light'] .theme-select-menu [role='option'][data-state='checked'] {
+  background-color: rgba(232, 197, 71, 0.24) !important;
+  color: #344629 !important;
+}
+
+/* Glass checkbox: native input with a custom check mark (no extra packages) */
+.glass-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  border-radius: 0.375rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(14, 27, 18, 0.6);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.glass-check:hover { border-color: rgba(232, 197, 71, 0.55); }
+.glass-check:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(232, 197, 71, 0.35); }
+.glass-check:checked {
+  border-color: #e8c547;
+  background-color: #e8c547;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230e1b12' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+}
+html[data-theme='light'] .glass-check {
+  border-color: rgba(62, 82, 58, 0.35);
+  background-color: rgba(255, 255, 255, 0.65);
+}
+html[data-theme='light'] .glass-check:checked {
+  border-color: #607342;
+  background-color: #607342;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
 }
 
 .site-header-shell {
@@ -369,7 +442,7 @@ html[data-theme='light'] .privacy-copy a { color: #735f08 !important; }
   }
 
   .page-title {
-    @apply text-4xl md:text-5xl lg:text-6xl font-bold gradient-text mb-6 flex items-center justify-center gap-4;
+    @apply text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight gradient-text mb-6 flex items-center justify-center gap-4;
   }
 
   .page-title-icon {
@@ -378,6 +451,17 @@ html[data-theme='light'] .privacy-copy a { color: #735f08 !important; }
 
   .page-subtitle {
     @apply text-lg md:text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed;
+  }
+
+  /* Compact category/scope label above page h1 (PageHeader eyebrow) */
+  .page-eyebrow {
+    @apply mb-3 inline-flex items-center rounded-full border border-[#e8c547]/30 bg-[#e8c547]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8c547];
+  }
+
+  /* Secondary footnote/warning strip under the subtitle, kept separate from
+     the h1 so it does not form a text wall (PageHeader note) */
+  .page-note {
+    @apply mt-4 flex max-w-3xl items-start gap-2.5 rounded-xl border border-[#3e503e]/30 bg-white/5 px-4 py-3 text-left text-sm leading-relaxed text-gray-400 backdrop-blur-md;
   }
 
   /* Admin Layout */
@@ -444,6 +528,61 @@ html[data-theme='light'] .privacy-copy a { color: #735f08 !important; }
 
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+
+  /* 3B simülasyon panelleri: ince, yuvarlak kaydırma çubuğu; ok düğmeleri yok.
+     Site kaydırma çubuğu bu sınıfı kullanmadığı için değişmez. */
+  .sim-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(107, 125, 107, 0.6) transparent;
+  }
+
+  .sim-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .sim-scroll::-webkit-scrollbar-track,
+  .sim-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .sim-scroll::-webkit-scrollbar-thumb {
+    background: rgba(107, 125, 107, 0.6);
+    border-radius: 9999px;
+  }
+
+  .sim-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(232, 197, 71, 0.7);
+  }
+
+  .sim-scroll::-webkit-scrollbar-button,
+  .sim-scroll::-webkit-scrollbar-button:single-button,
+  .sim-scroll::-webkit-scrollbar-button:double-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Yükleniyor çubuğu: belirsiz ilerleme. */
+  @keyframes sim-load-bar {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(320%); }
+  }
+
+  .sim-load-bar {
+    animation: sim-load-bar 1.5s ease-in-out infinite;
+  }
+
+  /* Simulation screens keep their dark canvas in the light theme. The generic
+     [class*="bg-[#0e1b12]"] -> var(--surface) remap above would otherwise wash
+     the ground out to a light surface under the pale loading text. */
+  .sim-screen-bg {
+    background-color: #0e1b12;
+  }
+
+  html[data-theme='light'] .sim-screen-bg {
+    background-color: #0e1b12 !important;
   }
 
   .mini-app-shell {
@@ -843,9 +982,82 @@ html[data-theme='light'] .privacy-copy a { color: #735f08 !important; }
   }
 
   .glass {
-    background: rgba(46, 61, 41, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(232, 197, 71, 0.1);
+    background: var(--glass-surface);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-inset), var(--glass-shadow);
+  }
+
+  .glass-card {
+    background: var(--glass-surface);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-inset), var(--glass-shadow);
+  }
+
+  .glass-card-strong {
+    background: var(--glass-surface-strong);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: var(--glass-inset-strong), var(--glass-shadow-strong);
+  }
+
+  /* Light theme: glass surfaces keep their own translucent tokens instead of
+     the solid-surface !important remapping that targets bg-white/* and the
+     dark arbitrary backgrounds above. The extra `body` type selector raises
+     specificity to (0,2,2), above the (0,2,1) attribute-selector remaps, so
+     these win on specificity alone regardless of layer/source order. */
+  html[data-theme='light'] body .glass,
+  html[data-theme='light'] body .glass-card {
+    background-color: var(--glass-surface) !important;
+  }
+
+  html[data-theme='light'] body .glass-card-strong {
+    background-color: var(--glass-surface-strong) !important;
+  }
+
+  /* Skeleton cards pair .glass-card (border/shadow/filter tokens) with
+     .skeleton-surface; the skeleton token background/border wins over the
+     glass surface so the shimmer palette (incl. per-mini-app overrides and
+     the light tokens above) stays authoritative inside the card. */
+  .skeleton-surface.glass-card {
+    border-color: var(--skeleton-border, rgba(62, 80, 62, 0.3));
+    background: var(--skeleton-surface, rgba(46, 61, 41, 0.2));
+  }
+
+  html[data-theme='light'] body .skeleton-surface.glass-card {
+    background-color: var(--skeleton-surface, rgba(255, 255, 255, 0.42)) !important;
+  }
+
+  /* Mini-app isolation: glass surfaces inside mini apps keep the dark tokens
+     even when the surrounding site uses the light theme. */
+  .mini-app-shell .glass,
+  .mini-app-shell .glass-card,
+  .mini-app-shell .glass-card-strong {
+    --glass-surface: rgba(46, 61, 41, 0.22);
+    --glass-surface-strong: rgba(46, 61, 41, 0.38);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-border-strong: rgba(255, 255, 255, 0.14);
+    --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --glass-inset-strong: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+    --glass-shadow-strong: 0 12px 40px rgba(0, 0, 0, 0.36);
+  }
+
+  /* Mobile: pull the blur back to 10px for GPU budget. These classes use a
+     direct backdrop-filter (not Tailwind's --tw-backdrop-blur composition),
+     so the max-width:768px cap affecting .backdrop-blur-md/.backdrop-blur-xl
+     above does not apply here. */
+  @media (max-width: 768px) {
+    .glass,
+    .glass-card,
+    .glass-card-strong {
+      -webkit-backdrop-filter: var(--glass-filter-mobile);
+      backdrop-filter: var(--glass-filter-mobile);
+    }
   }
 
   .circuit-node {

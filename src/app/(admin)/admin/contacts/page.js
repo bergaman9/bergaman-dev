@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import PageHeader from '../../../components/PageHeader';
+import Select from '../../../components/Select';
 import { SkeletonCard } from '@/app/components/Skeleton';
 import Modal from '../../../components/Modal';
 import { toast } from 'react-hot-toast';
@@ -37,8 +38,6 @@ export default function AdminContacts() {
         ...(searchTerm && { search: searchTerm })
       });
 
-      console.log('Fetching contacts with params:', params.toString());
-
       const response = await fetch(`/api/admin/contacts?${params}`);
 
       if (!response.ok) {
@@ -47,7 +46,6 @@ export default function AdminContacts() {
       }
 
       const data = await response.json();
-      console.log('Received data:', data);
 
       setContacts(data.contacts || []);
       setStatistics(data.statistics || {});
@@ -238,21 +236,25 @@ export default function AdminContacts() {
 
           {/* Status Filter */}
           <div className="md:w-48">
-            <select
+            <Select
+              ariaLabel="Filter by status"
               value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
+              onChange={(value) => {
+                setStatusFilter(value);
                 setCurrentPage(1);
               }}
-              className="w-full px-4 py-2 bg-[#0e1b12] border border-[#3e503e] rounded-lg text-[#d1d5db] focus:border-[#e8c547]/50 focus:outline-none"
-            >
-              <option value="all">All Status</option>
-              <option value="new">New</option>
-              <option value="read">Read</option>
-              <option value="replied">Replied</option>
-              <option value="active">Active</option>
-              <option value="closed">Closed</option>
-            </select>
+              variant="dark"
+              size="sm"
+              fullWidth
+              options={[
+                { value: 'all', label: 'All Status' },
+                { value: 'new', label: 'New' },
+                { value: 'read', label: 'Read' },
+                { value: 'replied', label: 'Replied' },
+                { value: 'active', label: 'Active' },
+                { value: 'closed', label: 'Closed' },
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -425,17 +427,23 @@ export default function AdminContacts() {
                           <i className={`fas ${contact.adminReply ? 'fa-edit' : 'fa-reply'}`}></i>
                         </button>
 
-                        <select
-                          value={contact.status}
-                          onChange={(e) => handleStatusChange(contact._id, e.target.value)}
-                          className="text-xs bg-[#0e1b12] border border-[#3e503e] rounded px-2 py-1 text-[#d1d5db] focus:border-[#e8c547]/50 focus:outline-none"
-                        >
-                          <option value="new">New</option>
-                          <option value="read">Read</option>
-                          <option value="replied">Replied</option>
-                          <option value="active">Active</option>
-                          <option value="closed">Closed</option>
-                        </select>
+                        <div className="w-28">
+                          <Select
+                            ariaLabel="Contact status"
+                            value={contact.status}
+                            onChange={(value) => handleStatusChange(contact._id, value)}
+                            variant="dark"
+                            size="sm"
+                            fullWidth
+                            options={[
+                              { value: 'new', label: 'New' },
+                              { value: 'read', label: 'Read' },
+                              { value: 'replied', label: 'Replied' },
+                              { value: 'active', label: 'Active' },
+                              { value: 'closed', label: 'Closed' },
+                            ]}
+                          />
+                        </div>
 
                         <button
                           onClick={() => handleDelete(contact._id)}

@@ -10,6 +10,8 @@ import { Icon } from '../Dock';
 import { Panel, SelectField, SliderField, Row } from '../ui';
 import { QUALITY, useSettings } from '../settings';
 import { sfx } from '../audio';
+import Loading from '../Loading';
+import { disposeObject } from '../geo';
 
 const S = (s) => String(s).replace(/\s/g, '_').replace(/[[\].:/]/g, '');
 /** CAD koordinatı (mm, Z yukarı) -> sahne (m, Y yukarı). */
@@ -57,6 +59,7 @@ function Model({ gltf, cfg, ui, controlsRef, hl }) {
     });
     return { model, groups, doors };
   }, [gltf, cfg]);
+  useEffect(() => () => disposeObject(model), [model]);
 
   const frames = useRef(0);
 
@@ -125,7 +128,7 @@ function Bar({ cfg, calc, ui, setUi, vals, setVals, hasDoor, shot }) {
 function Side({ cfg, rows, vals, setVals, ui, setUi, hasDoor }) {
   const setV = (id, v) => setVals((s) => ({ ...s, [id]: v }));
   return (
-    <Panel className="pointer-events-auto absolute bottom-20 right-3 top-16 z-10 w-[min(23rem,calc(100%-1.5rem))] overflow-auto p-4 max-md:top-auto max-md:max-h-[55%]">
+    <Panel className="pointer-events-auto absolute bottom-20 right-3 top-16 z-10 w-[min(23rem,calc(100%-1.5rem))] overflow-y-auto overflow-x-hidden break-words p-4 max-md:top-auto max-md:max-h-[55%]">
       {hasDoor && (
         <div className="mb-4">
           <SliderField label="Kapak açıklığı" value={ui.door} min={0} max={cfg.doors[0].max || 105} unit="°" onChange={(v) => setUi((u) => ({ ...u, door: v }))} />
@@ -213,6 +216,6 @@ function Inner({ slug, mod }) {
 export default function PanelClient({ slug }) {
   const [mod, setMod] = useState(null);
   useEffect(() => { let on = true; LOADERS[slug]().then((m) => on && setMod(m)); return () => { on = false; }; }, [slug]);
-  if (!mod) return null;
-  return <Suspense fallback={null}><Inner slug={slug} mod={mod} /></Suspense>;
+  if (!mod) return <Loading />;
+  return <Suspense fallback={<Loading />}><Inner slug={slug} mod={mod} /></Suspense>;
 }

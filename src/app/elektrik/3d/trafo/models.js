@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { ExtrudeGeometry, Path, Shape } from 'three';
 import { Box, Cable, Cyl, Ground, Tag } from '../parts';
 import { gBox, gCyl, merge } from '../geo';
-import { Block, Lamp } from '../world';
+import { Block } from '../world';
 import { TEX, pbr } from '../textures';
 import { useTrafo } from './store';
 import { fmt, power, single } from './data';
@@ -319,6 +319,13 @@ export function Dry() {
 
 /* ---------- 7. Direk üstü ---------- */
 const P = { x: 1.35, h: 11, plat: 4.1 };
+/** Aktif dersteki kritik parçaları işaretleyen sade vurgu halkası (ince, sitenin sarı vurgu rengi). */
+const FocusRing = ({ position, radius = 0.6, rotation = [-PI / 2, 0, 0] }) => (
+  <mesh position={position} rotation={rotation} raycast={() => null}>
+    <torusGeometry args={[radius, 0.022, 8, 48]} />
+    <meshBasicMaterial color="#e8c547" transparent opacity={0.7} toneMapped={false} depthWrite={false} />
+  </mesh>
+);
 export function PoleMount() {
   const conc = useMemo(() => TEX.concrete(1, 5), []);
   const tr = [0, P.plat + 0.08, 0], topY = tr[1] + K.y0 + K.H;
@@ -341,32 +348,37 @@ export function PoleMount() {
     });
     return { st: merge(st), ins: merge(ins), cut: merge(cut), arr: merge(arr), br: merge(br) };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const houses = [[-9, -13, 1, '#e6d3ad'], [3, -14, 2, '#d8c9b4'], [14, -12, 3, '#cfd3cf']];
-  const bundle = (pts) => [['#15181c', 0, 0], ['#15181c', 0.018, 0.012], ['#15181c', -0.018, 0.012], ['#8d949a', 0, 0.03]].map(([c, dx, dy], i) => <Cable key={i} pts={pts.map(([x, y, z]) => [x + dx, y + dy, z])} r={0.013} color={c} tubular={24} />);
+  // Arka plan evleri: düşük doygunluklu nötr tonlar; elektrik ekipmanı ve etiketler öne çıksın.
+  const houses = [[-9, -13, 1, '#b3b1ab'], [3, -14, 2, '#adaca8'], [14, -12, 3, '#a9aead']];
+  const bundle = (pts) => [['#15181c', 0, 0], ['#15181c', 0.026, 0.016], ['#15181c', -0.026, 0.016], ['#9aa1a6', 0, 0.04]].map(([c, dx, dy], i) => <Cable key={i} pts={pts.map(([x, y, z]) => [x + dx, y + dy, z])} r={0.024} color={c} tubular={24} />);
   return (
     <group>
-      <Ground size={[640, 640]} />
-      {[-P.x, P.x].map((x) => <Cyl key={x} r={0.13} rb={0.2} h={P.h} position={[x, P.h / 2, 0]} mat={{ ...pbr(conc), map: null, color: '#b9bab6' }} seg={28} />)}
-      <M g={g.st} m={MAT.galv} /><M g={g.ins} m={MAT.porcelain} /><M g={g.br} m={MAT.brass} />
-      <Part k="ayirici" at={[-1.75, yc - 0.1, 0.6]}><M g={g.cut} m={{ color: '#d8c9a4', roughness: 0.4 }} /></Part>
-      <Part k="parafudr" at={[1.95, yc - 1.0, 0.3]}><M g={g.arr} m={{ color: '#7d8a94', roughness: 0.45 }} /></Part>
+      {/* Düz, mat, nötr zemin: ekipman ve etiketler öne çıksın; çim/peyzaj yok. */}
+      <Ground size={[300, 300]} plain />
+      {[-P.x, P.x].map((x) => <Cyl key={x} r={0.13} rb={0.2} h={P.h} position={[x, P.h / 2, 0]} mat={{ ...pbr(conc), map: null, color: '#a4a7a6' }} seg={28} />)}
+      <M g={g.st} m={{ color: '#8c9499', metalness: 0.5, roughness: 0.5 }} /><M g={g.ins} m={{ color: '#6b3a26', metalness: 0.05, roughness: 0.18 }} /><M g={g.br} m={MAT.brass} />
+      <Part k="ayirici" at={[-1.75, yc - 0.1, 0.6]}><M g={g.cut} m={{ color: '#f2e6c8', roughness: 0.35, emissive: '#6b4c1a', emissiveIntensity: 0.3 }} /></Part>
+      <FocusRing position={[0, yc - 0.1, 0.56]} radius={1.02} />
+      <Part k="parafudr" at={[1.95, yc - 1.0, 0.3]}><M g={g.arr} m={{ color: '#a9bcc9', roughness: 0.4, emissive: '#263a48', emissiveIntensity: 0.4 }} /></Part>
+      <FocusRing position={[0.22, yc - 1.38, 0.2]} radius={1.02} />
       <Part k="hat" at={[-3.2, yt + 0.75, 0.16]}>
-        {phase.map((x) => <Cable key={x} pts={[[x * 1.1 - 34, yt + 1.2, 12], [x * 1.04 - 12, yt + 0.1, 4.3], [x, yt + 0.41, 0.16], [x * 1.04 + 12, yt + 0.1, -4], [x * 1.1 + 34, yt + 1.2, -11.6]]} r={0.016} color="#8f979c" tubular={30} />)}
+        {phase.map((x) => <Cable key={x} pts={[[x * 1.1 - 34, yt + 1.2, 12], [x * 1.04 - 12, yt + 0.1, 4.3], [x, yt + 0.41, 0.16], [x * 1.04 + 12, yt + 0.1, -4], [x * 1.1 + 34, yt + 1.2, -11.6]]} r={0.04} color="#2f363b" mat={{ metalness: 0.5, roughness: 0.45 }} tubular={30} />)}
       </Part>
       {/* hat → ayırıcı → buşing, parafudr kolu */}
       {phase.map((x, i) => (
         <group key={x}>
-          <Cable pts={[[x, yt + 0.41, 0.16], [x, yt + 0.1, 0.55], [x, yc + 0.5, 0.75], [x, yc + 0.04, 0.6]]} r={0.011} color="#b8794a" />
-          <Cable pts={[[x, yc - 0.42, 0.6], [x * 0.9, yc - 1.0, 0.7], [HX[i], topY + 1.0, 0.4], [HX[i], topY + 0.5, 0.12]]} r={0.011} color="#b8794a" />
-          <Cable pts={[[x + 0.22, yc - 0.74, 0.2], [x + 0.12, yc - 0.7, 0.45], [x * 0.92, yc - 0.85, 0.69]]} r={0.009} color="#b8794a" />
+          <Cable pts={[[x, yt + 0.41, 0.16], [x, yt + 0.1, 0.55], [x, yc + 0.5, 0.75], [x, yc + 0.04, 0.6]]} r={0.024} color="#c07a3e" mat={{ metalness: 0.55, roughness: 0.4 }} />
+          <Cable pts={[[x, yc - 0.42, 0.6], [x * 0.9, yc - 1.0, 0.7], [HX[i], topY + 1.0, 0.4], [HX[i], topY + 0.5, 0.12]]} r={0.024} color="#c07a3e" mat={{ metalness: 0.55, roughness: 0.4 }} />
+          <Cable pts={[[x + 0.22, yc - 0.74, 0.2], [x + 0.12, yc - 0.7, 0.45], [x * 0.92, yc - 0.85, 0.69]]} r={0.02} color="#c07a3e" mat={{ metalness: 0.55, roughness: 0.4 }} />
         </group>
       ))}
       <group position={tr}><Oil labels={false} plate={false} /></group>
+      <FocusRing position={[0, P.plat + 0.16, 0]} radius={1.0} />
       {/* AG inişi ve pano */}
-      {[-0.36, -0.12, 0.12, 0.36].map((x, i) => <Cable key={x} pts={[[x, topY + 0.26, -0.15], [x + 0.05, topY + 0.42, -0.4], [1.0 + i * 0.05, topY + 0.3, -0.36], [1.28 + i * 0.045, topY - 0.3, -0.25], [1.28 + i * 0.045, P.plat - 0.5, -0.21], [1.28 + i * 0.045, 2.1, -0.24]]} r={0.018} color={['#15181c', '#d62828', '#d62828', '#d62828'][i]} />)}
+      {[-0.36, -0.12, 0.12, 0.36].map((x, i) => <Cable key={x} pts={[[x, topY + 0.26, -0.15], [x + 0.05, topY + 0.42, -0.4], [1.0 + i * 0.05, topY + 0.3, -0.36], [1.28 + i * 0.045, topY - 0.3, -0.25], [1.28 + i * 0.045, P.plat - 0.5, -0.21], [1.28 + i * 0.045, 2.1, -0.24]]} r={0.03} color={['#15181c', '#d62828', '#d62828', '#d62828'][i]} />)}
       <Part k="agpano" at={[2.2, 1.9, 0.2]}>
-        <Box size={[0.8, 1.05, 0.34]} position={[P.x, 1.6, 0.36]} mat={{ color: '#8d979c', metalness: 0.4, roughness: 0.45 }} />
-        <Box size={[0.86, 0.04, 0.42]} position={[P.x, 2.145, 0.37]} mat={{ color: '#767f84', metalness: 0.4, roughness: 0.45 }} />
+        <Box size={[0.8, 1.05, 0.34]} position={[P.x, 1.6, 0.36]} mat={{ color: '#9aa5aa', metalness: 0.35, roughness: 0.45, emissive: '#1b2327', emissiveIntensity: 0.25 }} />
+        <Box size={[0.86, 0.05, 0.42]} position={[P.x, 2.148, 0.37]} mat={{ color: '#e8c547', metalness: 0.2, roughness: 0.45, emissive: '#6b5a14', emissiveIntensity: 0.3 }} />
         <Box size={[0.006, 0.98, 0.006]} position={[P.x, 1.6, 0.532]} color="#4c5358" /><Box size={[0.03, 0.12, 0.03]} position={[P.x + 0.06, 1.6, 0.545]} color="#23272c" />
         <Box size={[0.26, 0.2, 0.004]} position={[P.x - 0.2, 1.82, 0.533]} color="#f2c417" /><Tag position={[P.x - 0.2, 1.82, 0.537]} size={0.045}>{'ÖLÜM\nTEHLİKESİ'}</Tag>
         <Tag position={[P.x + 0.18, 1.95, 0.533]} size={0.05}>400/230 V</Tag>
@@ -376,12 +388,13 @@ export function PoleMount() {
         {houses.map(([hx, hz], i) => <group key={hx}>{bundle([[P.x + 0.1, 6.65, -0.2], [P.x + (hx - P.x) * 0.5, 5.75 - i * 0.1, hz * 0.4], [hx, 5.6, hz + 3.1]])}</group>)}
       </Part>
       <Part k="toprak" at={[-2.1, 0.7, 0.3]}>
-        <Cable pts={[[-0.7, P.plat + 0.3, 0.3], [-1.1, P.plat, 0.3], [-P.x, P.plat - 0.3, 0.19], [-P.x, 0.2, 0.22], [-P.x - 0.25, 0.04, 0.5]]} r={0.014} color="#c9b83a" />
-        <Cyl r={0.025} h={0.3} position={[-P.x - 0.25, 0.08, 0.5]} mat={MAT.copper} />
+        <Cable pts={[[-0.7, P.plat + 0.3, 0.3], [-1.1, P.plat, 0.3], [-P.x, P.plat - 0.3, 0.19], [-P.x, 0.2, 0.22], [-P.x - 0.25, 0.04, 0.5]]} r={0.026} color="#d4c23e" mat={{ metalness: 0.35, roughness: 0.45 }} />
+        <Cyl r={0.035} h={0.3} position={[-P.x - 0.25, 0.08, 0.5]} mat={MAT.copper} />
       </Part>
+      <FocusRing position={[P.x, 0.035, 0.36]} radius={0.72} />
+      <FocusRing position={[-P.x - 0.25, 0.04, 0.5]} radius={0.38} />
       <Box size={[0.34, 0.26, 0.01]} position={[-P.x, 2.6, 0.2]} color="#f2c417" /><Tag position={[-P.x, 2.6, 0.207]} size={0.055}>{'ÖLÜM\nTEHLİKESİ'}</Tag>
       {houses.map(([x, z, seed, c]) => <Block key={x} position={[x, 0, z]} size={[8, 6, 6]} floors={2} color={c} seed={seed} />)}
-      <Lamp position={[-7, 0, -5]} rot={PI / 2} />
     </group>
   );
 }

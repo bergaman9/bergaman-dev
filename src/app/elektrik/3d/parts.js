@@ -1,9 +1,10 @@
 'use client';
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Box3, CanvasTexture, CatmullRomCurve3, SRGBColorSpace, Vector3 } from 'three';
 import { RoundedBox, useCursor, useGLTF } from '@react-three/drei';
 import { TEX, pbr } from './textures';
+import { disposeObject } from './geo';
 
 /** Tıklanabilir bölge: imleç, ipucu ve tıklama tek yerde. */
 export function Hot({ onClick, hint, onHint, children, ...p }) {
@@ -137,8 +138,17 @@ diffuseColor *= mix(gA, gB, smoothstep(0.35, 0.65, gm));
 diffuseColor.rgb *= mix(vec3(0.82, 0.9, 0.78), vec3(1.14, 1.06, 0.95), gn(vGrassPos * 0.17 + 9.0));
 #endif`);
 };
-export function Ground({ size = [60, 50], y = 0 }) {
-  const grass = useMemo(() => TEX.grass(size[0] * 0.8, size[1] * 0.8), [size]);
+/** Zemin: varsayılan çimen dokulu; plain verilirse düz, mat, düşük kontrastlı nötr bir yüzey kullanılır. */
+export function Ground({ size = [60, 50], y = 0, plain = false }) {
+  const grass = useMemo(() => (plain ? null : TEX.grass(size[0] * 0.8, size[1] * 0.8)), [size, plain]);
+  if (plain) {
+    return (
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.01, 0]} receiveShadow>
+        <planeGeometry args={size} />
+        <meshStandardMaterial color="#6f767a" roughness={1} metalness={0} />
+      </mesh>
+    );
+  }
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.01, 0]} receiveShadow>
       <planeGeometry args={size} />
@@ -166,6 +176,7 @@ function PropModel({ id, position = [0, 0, 0], rotation = [0, 0, 0], height, wid
     c.position.set(-ctr.x, -b2.min.y, -ctr.z);
     return c;
   }, [scene, height, width, tint, skip]);
+  useEffect(() => () => disposeObject(obj), [obj]);
   return (
     <group position={position} rotation={rotation}>
       <primitive object={obj} />

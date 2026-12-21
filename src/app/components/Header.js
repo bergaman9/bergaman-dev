@@ -203,9 +203,7 @@ export default function Header() {
               <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="mini-app-nav-item h-11 w-11 justify-center rounded-lg" aria-label={theme === 'dark' ? t('themeLight') : t('themeDark')} title={theme === 'dark' ? t('themeLight') : t('themeDark')}>
                 <ThemeGlyph theme={theme} />
               </button>
-              <button type="button" onClick={() => setLocale(locale === 'en' ? 'tr' : 'en')} className="mini-app-nav-item h-11 w-11 justify-center rounded-lg text-[10px] font-bold" aria-label={t('language')} title={t('language')}>
-                <LanguageGlyph locale={locale} />
-              </button>
+              <LanguageSwitch locale={locale} setLocale={setLocale} label={t('language')} tone="mini" />
               <Link
                 href="/"
                 className="mini-app-nav-item hidden rounded-lg px-3 py-2 text-sm font-medium transition-all duration-300 sm:inline-flex"
@@ -288,21 +286,20 @@ export default function Header() {
   }
 
   return (
-    <header data-scrolled="false" className={`site-header-shell relative z-50 border-b border-[#3e503e]/60 bg-gradient-to-b from-[#0a1a0f] via-[#0e1b12] to-[#1a2e1a]/20 backdrop-blur-md ${hideTransitionClass}`}>
-      <div className="site-header-island page-content py-3.5 backdrop-blur-xl">
-        <div className="flex items-center justify-between">
+    <header data-scrolled="false" className={`site-header-shell relative z-50 border-b border-white/10 bg-[#0e1b12]/55 backdrop-blur-md backdrop-saturate-150 ${hideTransitionClass}`}>
+      <div className="site-header-island page-content py-4">
+        <div className="flex items-center justify-between gap-3">
           {/* Logo with Dragon Icon */}
-          <Link href="/" className="group flex items-center space-x-3 lg:justify-self-start">
-            <div className="relative">
-              <div className="absolute inset-0 bg-[#e8c547]/20 rounded-full blur-lg"></div>
-              <i className="site-logo-icon fas fa-dragon text-2xl text-[#e8c547] group-hover:scale-110 transition-transform duration-300 relative z-10 drop-shadow-lg"></i>
-            </div>
-            <div>
-              <span className="site-logo-text block text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-[#e8c547] to-[#f4d76b] bg-clip-text text-transparent group-hover:from-[#f4d76b] group-hover:to-[#e8c547] transition-all duration-300">
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5 lg:w-52" aria-label="Bergaman">
+            <i aria-hidden="true" className="site-logo-icon fas fa-dragon text-[22px] leading-none text-[#e8c547] transition-transform duration-300 group-hover:scale-110"></i>
+            <span className="flex flex-col leading-none">
+              <span className="site-logo-text text-xl font-bold leading-none tracking-tight bg-gradient-to-r from-[#e8c547] to-[#f4d76b] bg-clip-text text-transparent">
                 Bergaman
               </span>
-              <p className="text-xs text-gray-400 -mt-1 hidden sm:block">{locale === 'tr' ? 'Ejderhanın Dünyası' : "The Dragon's Domain"}</p>
-            </div>
+              <span className="mt-1 text-[10px] font-medium leading-tight tracking-wide text-gray-400 opacity-75">
+                {locale === 'tr' ? 'Ejderhanın Dünyası' : "The Dragon's Domain"}
+              </span>
+            </span>
           </Link>
 
           {/* Desktop navigation remains geometrically centered regardless of side controls. */}
@@ -312,26 +309,24 @@ export default function Header() {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
-                className={`site-nav-item flex items-center space-x-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-300 xl:px-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60 ${isActive(item.href)
-                    ? 'text-[#e8c547] bg-[#e8c547]/10 font-semibold'
-                    : 'text-gray-300 hover:text-[#e8c547] hover:bg-[#e8c547]/10'
+                className={`site-nav-item flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-sm font-medium transition-all duration-300 xl:px-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60 ${isActive(item.href)
+                    ? 'bg-[#e8c547]/15 text-[#e8c547] border-[#e8c547]/35 font-semibold'
+                    : 'text-gray-300 hover:text-[#e8c547] hover:bg-[#e8c547]/10 hover:border-[#e8c547]/20'
                   }`}
               >
-                <i className={`${item.icon} text-sm`}></i>
+                <i aria-hidden="true" className={`${item.icon} flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[13px] leading-none opacity-80`}></i>
                 <span className="whitespace-nowrap">{item.label}</span>
               </Link>
             ))}
           </nav>
 
           {/* Right Side - Admin and Mobile Menu */}
-          <div className="flex shrink-0 items-center space-x-4">
-            <div className="hidden items-center gap-2 lg:flex">
-              <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="preference-button flex h-11 w-11 items-center justify-center rounded-xl border transition-colors hover:border-[#e8c547]/60 hover:text-[#e8c547] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60" aria-label={theme === 'dark' ? t('themeLight') : t('themeDark')} title={theme === 'dark' ? t('themeLight') : t('themeDark')}>
+          <div className="flex shrink-0 items-center justify-end gap-2 lg:w-52">
+            <div className="hidden items-center justify-end gap-2 lg:flex">
+              <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60 ${theme === 'dark' ? 'border-[#e8c547]/35 bg-[#e8c547]/15 text-[#e8c547] hover:border-[#e8c547]/60 hover:bg-[#e8c547]/25' : 'border-[#3e503e]/30 bg-white/50 text-[#344636] hover:border-[#e8c547]/60 hover:text-[#465a31]'}`} aria-label={theme === 'dark' ? t('themeLight') : t('themeDark')} title={theme === 'dark' ? t('themeLight') : t('themeDark')}>
                 <ThemeGlyph theme={theme} />
               </button>
-              <button type="button" onClick={() => setLocale(locale === 'en' ? 'tr' : 'en')} className="preference-button flex h-11 w-11 items-center justify-center rounded-xl border transition-colors hover:border-[#e8c547]/60 hover:text-[#e8c547] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60" aria-label={t('language')} title={t('language')}>
-                <LanguageGlyph locale={locale} />
-              </button>
+              <LanguageSwitch locale={locale} setLocale={setLocale} label={t('language')} />
             </div>
             {/* Admin Status (Desktop) - Only show if authenticated */}
             {isAuthenticated && (
@@ -342,7 +337,7 @@ export default function Header() {
                     className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-gradient-to-r from-[#e8c547]/20 to-[#d4b445]/20 border border-[#e8c547]/30 hover:border-[#e8c547]/50 transition-all duration-300"
                     aria-expanded={isAdminDropdownOpen}
                     aria-haspopup="menu"
-                    aria-label="Open admin menu"
+                    aria-label={locale === 'tr' ? 'Yönetici menüsünü aç' : 'Open admin menu'}
                   >
                     <div className="w-6 h-6 bg-gradient-to-br from-[#e8c547] to-[#d4b445] rounded-full flex items-center justify-center">
                       <i className="fas fa-crown text-[#0e1b12] text-xs"></i>
@@ -412,7 +407,7 @@ export default function Header() {
                           <button
                             onClick={handleLogout}
                             className="flex items-center space-x-3 w-full px-4 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors duration-300"
-                            aria-label="Logout from admin session"
+                            aria-label={locale === 'tr' ? 'Yönetici oturumundan çıkış yap' : 'Logout from admin session'}
                           >
                             <i className="fas fa-sign-out-alt"></i>
                             <span>Logout</span>
@@ -430,7 +425,7 @@ export default function Header() {
               ref={menuButtonRef}
               onClick={toggleMenu}
               className="lg:hidden text-[#e8c547] hover:text-[#f4d76b] transition-colors duration-300 p-2 rounded-lg hover:bg-[#e8c547]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60"
-              aria-label="Toggle navigation menu"
+              aria-label={locale === 'tr' ? 'Gezinme menüsünü aç veya kapat' : 'Toggle navigation menu'}
               aria-expanded={isMenuOpen}
               aria-controls="site-mobile-navigation"
             >
@@ -452,9 +447,7 @@ export default function Header() {
                   <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="preference-button flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border">
                     <ThemeGlyph theme={theme} /><span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
                   </button>
-                  <button type="button" onClick={() => setLocale(locale === 'en' ? 'tr' : 'en')} className="preference-button flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border font-semibold">
-                    <LanguageGlyph locale={locale} /><span>{locale === 'en' ? 'Türkçe' : 'English'}</span>
-                  </button>
+                  <LanguageSwitch locale={locale} setLocale={setLocale} label={t('language')} fluid />
                 </div>
                 {/* Public Links */}
                 {navigationItems.map((item) => (
@@ -524,7 +517,7 @@ export default function Header() {
                     <button
                       onClick={handleLogout}
                       className="flex items-center space-x-3 w-full px-4 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all duration-300 mt-2"
-                      aria-label="Logout from admin session"
+                      aria-label={locale === 'tr' ? 'Yönetici oturumundan çıkış yap' : 'Logout from admin session'}
                     >
                       <i className="fas fa-sign-out-alt"></i>
                       <span>Logout</span>
@@ -555,7 +548,7 @@ export default function Header() {
                   <a
                     href="mailto:contact@bergaman.dev"
                     className="text-gray-400 hover:text-[#e8c547] transition-colors duration-300"
-                    aria-label="Email"
+                    aria-label={locale === 'tr' ? 'E-posta gönder' : 'Email'}
                   >
                     <i className="fas fa-envelope text-xl"></i>
                   </a>
@@ -571,36 +564,53 @@ export default function Header() {
 
 function ThemeGlyph({ theme }) {
   return theme === 'dark' ? (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
       <circle cx="12" cy="12" r="3.5" /><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.41M17.66 6.34l1.41-1.41" />
     </svg>
   ) : (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20.3 15.6A8.7 8.7 0 0 1 8.4 3.7 8.7 8.7 0 1 0 20.3 15.6Z" />
     </svg>
   );
 }
 
-function LanguageGlyph({ locale }) {
-  const targetLocale = locale === 'en' ? 'tr' : 'en';
-  return targetLocale === 'tr' ? (
-    <span aria-hidden="true" className="flex items-center justify-center leading-none">
-      <svg viewBox="0 0 30 20" className="h-[18px] w-[27px] overflow-hidden rounded-[2px] shadow-sm" role="img">
-        <rect width="30" height="20" fill="#e30a17" />
-        <circle cx="12" cy="10" r="5.2" fill="#fff" />
-        <circle cx="13.7" cy="10" r="4.15" fill="#e30a17" />
-        <path d="m18.2 10 2.75-.9-1.7 2.35v-2.9l1.7 2.35Z" fill="#fff" />
-      </svg>
-    </span>
-  ) : (
-    <span aria-hidden="true" className="flex items-center justify-center leading-none">
-      <svg viewBox="0 0 30 20" className="h-[18px] w-[27px] overflow-hidden rounded-[2px] shadow-sm" role="img">
-        <rect width="30" height="20" fill="#012169" />
-        <path d="M0 0 30 20M30 0 0 20" stroke="#fff" strokeWidth="4" />
-        <path d="M0 0 30 20M30 0 0 20" stroke="#c8102e" strokeWidth="2" />
-        <path d="M15 0v20M0 10h30" stroke="#fff" strokeWidth="6" />
-        <path d="M15 0v20M0 10h30" stroke="#c8102e" strokeWidth="3.2" />
-      </svg>
-    </span>
+function LanguageSwitch({ locale, setLocale, label, tone = 'site', fluid = false }) {
+  const options = [
+    { code: 'tr', label: 'TR', name: 'Türkçe' },
+    { code: 'en', label: 'EN', name: 'English' },
+  ];
+  const containerClass = tone === 'mini'
+    ? 'inline-flex items-center rounded-full border p-0.5'
+    : 'preference-button inline-flex items-center rounded-full border p-0.5';
+  const sizeClass = fluid ? 'h-11 flex-1' : 'h-9 shrink-0';
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={`${containerClass} ${sizeClass}`}
+      style={tone === 'mini' ? { borderColor: 'var(--mini-border, rgba(232, 197, 71, 0.18))', background: 'var(--mini-surface, rgba(255, 255, 255, 0.055))' } : undefined}
+    >
+      {options.map((option) => {
+        const isActive = locale === option.code;
+        return (
+          <button
+            key={option.code}
+            type="button"
+            onClick={() => setLocale(option.code)}
+            aria-pressed={isActive}
+            aria-label={option.name}
+            title={option.name}
+            className={`inline-flex h-full min-h-0 items-center justify-center self-stretch rounded-full py-0 font-bold leading-none tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/60 ${fluid ? 'flex-1 text-xs' : 'px-2.5 text-[11px]'} ${isActive
+              ? 'bg-[#e8c547] text-[#0e1b12]'
+              : tone === 'mini'
+                ? 'text-[var(--mini-muted,#8f8c9a)] hover:text-white'
+                : 'hover:text-[#e8c547]'
+              }`}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }

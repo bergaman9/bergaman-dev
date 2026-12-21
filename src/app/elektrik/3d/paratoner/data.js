@@ -107,7 +107,7 @@ export const LESSONS = [
     use: 'Her koruma sistemi. Topraklama; bina topraklaması, elektrik şebekesi ve telekom ile birleştirilerek tek bir eşpotansiyel sistem oluşturulur.',
   },
   {
-    k: 'spd', fog: [30, 90], g: 'İç Koruma', t: 'Aşırı Gerilim Koruması (SPD)', real: 'Üç kademeli koruma ve eşpotansiyel bağ',
+    k: 'spd', fog: [50, 200], g: 'İç Koruma', t: 'Aşırı Gerilim Koruması (SPD)', real: 'Üç kademeli koruma ve eşpotansiyel bağ',
     cam: { pos: [0, 3, 17.5], tgt: [0, 1.9, 0] }, calc: 'spd',
     p: [
       'Zarar yalnızca doğrudan darbeden gelmez: yakına düşen yıldırım hatlara aşırı gerilim indükler. İç koruma, bu darbeyi yapıya girerken sınırlar.',
@@ -119,6 +119,52 @@ export const LESSONS = [
       'Bağlantı kabloları toplam en fazla 0,5 m olmalıdır; uzun kablo SPD’nin sağladığı korumayı yok eder. Su, gaz ve metal borular eşpotansiyel barasına bağlanır.',
     ],
     use: 'Bina girişindeki ana pano, kat panoları ve bilgisayar, tıbbi cihaz, otomasyon gibi hassas yükler.',
+  },
+  {
+    k: 'senaryo', out: true, g: 'Uygulama', t: 'Sık Sorulan Senaryolar', real: 'Çatıda ve duvarda çubuk, hassas elektronik odası ve yanında daha yüksek bir direk',
+    cam: { pos: [24, 15, 29], tgt: [0, 6, 0] }, calc: 'senaryo',
+    p: [
+      'Hassas elektronik cihazların bulunduğu bir odada paratoner tek başına yeterli değildir. Paratoner yalnızca doğrudan darbeyi yakalar ve akımı toprağa taşır; cihazları asıl koruyan, ana pano, dağıtım panosu ve cihaz önündeki kademeli SPD’ler ile eşpotansiyel bağlamadır. Yakalama çubuğu odanın doğrudan üstünde olmalı, iniş iletkeni odanın kablo güzergâhından ayrı ve mümkünse metal kanal içinde yürütülmelidir.',
+      'Çubuk doğrudan odanın üstüne mi, duvara mı? Çatıdaki çubuk korunacak hacmin üstünde olduğu için daha etkilidir. Duvara monte edilen çubuk ancak yuvarlanan küre hesabı çatıyı ve odayı koruyorsa kabul edilebilir; duvardaki çubuk çatı kotunun altında kalırsa çatının bir bölümü korumasız kalır. Duvar montajında ayırma mesafesi ve iniş yolu ayrıca denetlenmelidir.',
+      'Çubuğun yapının en yüksek noktası olması gerekir mi? Mutlaka en yüksek nokta olması şart değildir; belirleyici olan, seçilen koruma seviyesinin küresine çatıdan önce değmesidir. Ancak yanında çubuktan daha yüksek bir direk, baca veya ağaç varsa yıldırım önce ona bağlanabilir; bu durumda çubuğun koruma etkisi azalır ya da yok olur. Yüksek cisimler ya koruma hacmine katılmalı ya da ayrıca değerlendirilmelidir.',
+      'Kesin olarak “bu yapıya yıldırım düşmez” denebilir mi? Hayır. IEC 62305 yakalama verimini seviyeye göre %98 (LPL I) ile %80 (LPL IV) arasında tanımlar; tasarım akımını aşan bir darbe de bu oranın dışında kalır. Koruma bir olasılık hesabıdır; kalan risk, bakım ve denetimle izlenmelidir.',
+      'Paratoner varken yıldırım başka yere düşer mi? Evet. Çubuk yalnızca kendi koruma hacmi içindeki noktaları gölgeler; hacmin dışındaki bir ağaca, komşu binaya, direğe veya havai hatta yıldırım düşebilir. Paratoner bütün yıldırımları kendine çekmez; koruma alanı sınırlıdır.',
+    ],
+    use: 'Hassas elektronik içeren konut, ofis, klinik ve küçük tesislerde ön değerlendirme. Uygulama projesi risk analizi, küre hesabı, ayırma mesafesi ve SPD seçimiyle birlikte yetkili mühendis tarafından yapılır.',
+  },
+  {
+    k: 'sistem', out: true, g: 'Uygulama', t: 'Yalıtılmış ve Yalıtılmamış Sistem', real: 'Çubuk yapıya bağlı mı, ayrı mı duruyor?',
+    cam: { pos: [24, 15, 29], tgt: [0, 6, 0] }, calc: 'senaryo',
+    p: [
+      'Yalıtılmamış (bağlı) sistemde yakalama ucu ve iniş iletkenleri yapıya bağlıdır. Yıldırım akımı yapının iletkenlerinden akar; içeride metal parçalarla arasında yeterli ayırma mesafesi ya da doğrudan bağlantı gerekir. Yapı topraklamasıyla tek eşpotansiyel sistem oluşur.',
+      'Yalıtılmış sistemde çubuk, korunan yapıdan ayrı bir direğe ya da yapıdan yeterli uzaklıkta kurulur ve akım yapıya hiç girmez. Patlayıcı ortam, hassas bilgi işlem odası ve metal olmayan çatılar için tercih edilir.',
+      'Ayırma mesafesi akımın yapıya atlamasını engeller. Aynı hesap yalıtılmış sistemde direk ile yapı arasındaki en küçük mesafeyi de verir:',
+      '$$s = k_i \\,\\dfrac{k_c}{k_m}\\, l$$',
+      'Ayrı direk yaklaşımının bedeli, daha çok çubuk ve direktir; çünkü küre yöntemi her bir direk için ayrı koruma hacmi verir.',
+    ],
+    use: 'Yakıt depoları, patlayıcı ortamlar, sunucu ve veri merkezleri, ahşap veya metal olmayan çatılı yapılar.',
+  },
+  {
+    k: 'seviye', out: true, g: 'Uygulama', t: 'Koruma Seviyesi Nasıl Seçilir?', real: 'Verim, akım sınırları ve kalan risk',
+    cam: { pos: [36, 30, 46], tgt: [0, 4, 0] }, calc: 'seviye',
+    p: [
+      'Seviye I en sıkı korumayı, IV en gevşek korumayı verir. Seviye, yakalama verimi $E$ ve yıldırım akımı sınırları ile tanımlanır: seviye I yıldırımların %98’ini, seviye IV %80’ini yakalamayı hedefler.',
+      'Hiçbir seviye yüzde yüzü vermez. Yakalanamayan $(1 - E)$ oranı yapıya, koruma hacmi dışından doğrudan çarpabilir. Kalan olasılık, yapının ömründe en az bir kez bu olayın yaşanma olasılığıdır:',
+      '$$P = 1 - e^{-N_D (1 - E)\\, T}$$',
+      'Seviye; yapının kullanım amacı, içindeki değerler, can güvenliği ve yönetmelik şartına göre seçilir. Hassas ya da tehlikeli tesiste daha sıkı seviye seçilir, ama bunun maliyeti ve bakım yükü de artar.',
+    ],
+    use: 'Hastane, depo, veri merkezi ve endüstriyel tesislerde seviye seçimi; risk analizinin bir sonucudur.',
+  },
+  {
+    k: 'bakim', out: true, g: 'İşletme', t: 'Muayene, Bakım ve Test', real: 'Topraklama ölçümü, bağlantı kontrolü, yıllık bakım',
+    cam: { pos: [20, 13, 24], tgt: [0, 4, 0] }, calc: 'bakim', xr: true,
+    p: [
+      'Paratoner kurulduktan sonra da bakım ister. İlk muayene tamamlanınca; ardından seviyeye göre yıllık ya da iki yılda bir görsel muayene, belirli aralıklarla da ölçümlü muayene yapılır.',
+      'Görsel muayenede korozyon, gevşek bağlantı, kırık ya da kopmuş iletken, yeni eklenen çatı metalleri ve hasar kontrol edilir. Ölçümlü muayenede topraklama direnci ve bağlantı süreklilik direnci ölçülür.',
+      'Ölçüm klemensi ayrıldığında her bir iniş iletkeninin topraklama direnci ayrı ölçülür. Hedef toplamda 10 Ω’un altı ve bağlantı noktalarında birkaç miliohmdur.',
+      'Yıldırım düştükten sonra tüm bağlantılar ve SPD’ler kontrol edilir; SPD’lerin durum göstergesi ve yenileme tarihleri kayıt altına alınır.',
+    ],
+    use: 'Tüm paratonerli yapılar; kayıtlar, çizimler ve ölçüm raporları bakım dosyasında saklanır.',
   },
 ];
 export const VIEWS = Object.fromEntries(LESSONS.map((l) => [l.k, l.cam]));

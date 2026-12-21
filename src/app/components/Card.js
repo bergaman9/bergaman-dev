@@ -71,10 +71,10 @@ export default function Card({
 
   // Variant styles
   const variantClasses = {
-    default: "bg-[#2e3d29]/20 backdrop-blur-md border border-[#3e503e]/30",
+    default: "glass-card",
     outline: "bg-transparent backdrop-blur-md border border-[#3e503e]/50",
     solid: "bg-[#0e1b12]/70 backdrop-blur-md border border-[#3e503e]/30",
-    glass: "bg-[#2e3d29]/5 backdrop-blur-xl border border-white/10 shadow-lg",
+    glass: "glass-card-strong",
     dark: "bg-[#0e1b12]/70 backdrop-blur-md border border-[#3e503e]/50",
     light: "bg-[#e8e8e8] text-[#0e1b12] border border-[#3e503e]/10",
     primary: "bg-[#e8c547]/10 border border-[#e8c547]/30 text-[#e8c547]",
@@ -97,7 +97,7 @@ export default function Card({
   };
 
   // Hover styles
-  const hoverClasses = hover ? "hover:border-[#e8c547]/50 hover:translate-y-[-2px]" : "";
+  const hoverClasses = hover ? "hover:border-[#e8c547]/45 hover:brightness-[1.06]" : "";
 
   // Title size styles
   const titleSizes = {

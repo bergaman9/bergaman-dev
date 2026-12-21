@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
 import PageHeader from '../../../components/PageHeader';
+import Select from '../../../components/Select';
 import { SkeletonBox, SkeletonCard } from '@/app/components/Skeleton';
 
 export default function SettingsPage() {
@@ -195,31 +196,35 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Posts Per Page</label>
-                <select
+                <Select
+                  ariaLabel="Posts per page"
                   value={settings.blogPostsPerPage}
-                  onChange={(e) => handleInputChange('blogPostsPerPage', parseInt(e.target.value))}
-                  className="w-full bg-[#1a2e1a]/50 border border-[#3e503e]/30 rounded-lg px-4 py-3 text-[#d1d5db] focus:border-[#e8c547]/50 focus:outline-none transition-colors duration-300"
-                >
-                  <option value={6}>6 posts</option>
-                  <option value={9}>9 posts</option>
-                  <option value={12}>12 posts</option>
-                  <option value={15}>15 posts</option>
-                  <option value={18}>18 posts</option>
-                </select>
+                  onChange={(value) => handleInputChange('blogPostsPerPage', parseInt(value, 10))}
+                  fullWidth
+                  options={[
+                    { value: 6, label: '6 posts' },
+                    { value: 9, label: '9 posts' },
+                    { value: 12, label: '12 posts' },
+                    { value: 15, label: '15 posts' },
+                    { value: 18, label: '18 posts' },
+                  ]}
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Default Post Visibility</label>
-                <select
+                <Select
+                  ariaLabel="Default post visibility"
                   value={settings.defaultPostVisibility}
-                  onChange={(e) => handleInputChange('defaultPostVisibility', e.target.value)}
-                  className="w-full bg-[#1a2e1a]/50 border border-[#3e503e]/30 rounded-lg px-4 py-3 text-[#d1d5db] focus:border-[#e8c547]/50 focus:outline-none transition-colors duration-300"
-                >
-                  <option value="public">Public</option>
-                  <option value="password">Password Protected</option>
-                  <option value="members">Members Only</option>
-                  <option value="private">Private</option>
-                </select>
+                  onChange={(value) => handleInputChange('defaultPostVisibility', value)}
+                  fullWidth
+                  options={[
+                    { value: 'public', label: 'Public' },
+                    { value: 'password', label: 'Password Protected' },
+                    { value: 'members', label: 'Members Only' },
+                    { value: 'private', label: 'Private' },
+                  ]}
+                />
               </div>
             </div>
 
@@ -533,16 +538,18 @@ export default function SettingsPage() {
                 </h3>
                 <p className="text-sm text-gray-400">How often to create automatic backups</p>
               </div>
-              <select
+              <Select
+                ariaLabel="Backup frequency"
                 value={settings.backupFrequency}
-                onChange={(e) => handleInputChange('backupFrequency', e.target.value)}
-                className="w-full bg-[#0e1b12] border border-[#3e503e]/30 rounded-lg px-4 py-3 text-[#d1d5db] focus:border-[#e8c547]/50 focus:outline-none transition-colors duration-300"
-              >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-                <option value="never">Never</option>
-              </select>
+                onChange={(value) => handleInputChange('backupFrequency', value)}
+                fullWidth
+                options={[
+                  { value: 'daily', label: 'Daily' },
+                  { value: 'weekly', label: 'Weekly' },
+                  { value: 'monthly', label: 'Monthly' },
+                  { value: 'never', label: 'Never' },
+                ]}
+              />
             </div>
           </div>
         </div>

@@ -6,12 +6,10 @@ import { Check, ChevronDown, X } from 'lucide-react';
 import { cn } from './cn';
 import { Rich, plain } from './Tex';
 
-import { SCROLL } from '@/lib/scroll';
-
 export const glass = 'rounded-xl border border-white/15 bg-[#0e1b12]/40 text-gray-100 shadow-xl backdrop-blur-xl backdrop-saturate-150 ring-1 ring-inset ring-[#e8c547]/10';
 
 export function Panel({ className, ...p }) {
-  return <div className={cn(glass, SCROLL, className)} {...p} />;
+  return <div className={cn(glass, 'sim-scroll', className)} {...p} />;
 }
 
 export function HudButton({ active, className, ...p }) {
@@ -19,7 +17,7 @@ export function HudButton({ active, className, ...p }) {
     <button
       type="button"
       className={cn(
-        'h-9 whitespace-nowrap rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]',
+        'h-9 whitespace-nowrap rounded-lg border px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]',
         active
           ? 'border-[#e8c547] bg-[#e8c547] text-[#0e1b12]'
           : 'border-[#3e503e]/80 bg-[#1a2e1a]/70 text-gray-100 hover:border-[#e8c547]/60',
@@ -55,7 +53,7 @@ export function SelectField({ label, value, onChange, options }) {
           <Select.Icon><ChevronDown size={16} /></Select.Icon>
         </Select.Trigger>
         <Select.Portal>
-          <Select.Content position="popper" sideOffset={4} className={cn(glass, 'z-[300] max-h-64 min-w-[var(--radix-select-trigger-width)] overflow-auto bg-[#0e1b12]/80 p-1')}>
+          <Select.Content position="popper" sideOffset={4} className={cn(glass, 'sim-scroll z-[300] max-h-64 min-w-[var(--radix-select-trigger-width)] overflow-auto bg-[#0e1b12]/80 p-1')}>
             <Select.Viewport>
               {options.map(([v, t]) => (
                 <Select.Item key={v} value={String(v)} className="flex cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-sm outline-none data-[highlighted]:bg-[#e8c547] data-[highlighted]:text-[#0e1b12]">

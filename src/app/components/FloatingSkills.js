@@ -12,7 +12,7 @@ export default function FloatingSkills({ className = "" }) {
           <div className="bg-gradient-to-r from-gray-800/90 to-gray-900/90 backdrop-blur-md border border-[#e8c547]/40 rounded-full px-4 py-2 shadow-xl">
             <div className="preserve-gold flex items-center text-sm text-[#e8c547] font-medium whitespace-nowrap">
               <i className="fas fa-brain mr-2"></i>
-              AI Engineer
+              {locale === 'tr' ? 'Yapay Zekâ Mühendisi' : 'AI Engineer'}
             </div>
           </div>
         </div>
@@ -43,7 +43,7 @@ export default function FloatingSkills({ className = "" }) {
         <div className="flex flex-wrap justify-center gap-2 max-w-sm mx-auto">
           <span className="bg-gradient-to-r from-gray-800/80 to-gray-900/80 backdrop-blur-sm border border-[#e8c547]/30 rounded-full px-3 py-1 text-xs text-[#e8c547] font-medium">
             <i className="fas fa-brain mr-1"></i>
-            AI Engineer
+            {locale === 'tr' ? 'Yapay Zekâ Mühendisi' : 'AI Engineer'}
           </span>
           <span className="bg-gradient-to-r from-gray-800/80 to-gray-900/80 backdrop-blur-sm border border-[#e8c547]/30 rounded-full px-3 py-1 text-xs text-[#e8c547] font-medium">
             <i className="fas fa-bolt mr-1"></i>

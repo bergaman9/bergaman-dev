@@ -180,12 +180,14 @@ const CALC = { tek: Single, grup: Group, guc: Power, ev: Village, ct: CT, hat: L
 const humLevel = (k, load, S) => ({ temel: 0.12, mantel: 0.15, toroid: 0.1, akim: 0.08 }[k] ?? Math.min(1, 0.22 + 0.5 * (load / 100) ** 2 + 0.2 * Math.min(1, S / 1000)));
 
 const STUDIO = new Color('#39434d');
+/** Dış sahnelerde gökyüzü görüntüsü yerine kullanılan düz zemin: arka plan = sis rengi, ufukta keskin çizgi yok. */
+const OUT_BACKDROP = '#7c858b';
 function Scene({ controlsRef, lesson }) {
   const s = useTrafo();
   const Model = MODELS[lesson.k];
   useCameraTo(controlsRef, VIEWS, lesson.k, s.nonce);
   // gökyüzünden stüdyoya dönünce arka plan rengi geri gelsin
-  useFrame(({ scene }) => { if (!lesson.out && scene.background !== STUDIO) scene.background = STUDIO; });
+  useFrame(({ scene }) => { if (!lesson.out && scene.background?.isColor && !scene.background.equals(STUDIO)) scene.background = STUDIO; });
   // dar ekranda model, alttaki anlatım kartının üstünde kalsın
   useEffect(() => {
     const c = controlsRef.current; if (!c) return;
@@ -198,8 +200,15 @@ function Scene({ controlsRef, lesson }) {
       <AnchorTracker anchor={s.info?.a} />
       {!lesson.out && (
         <>
-          <fog attach="fog" args={['#39434d', ...(lesson.fog ?? [10, 30])]} />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshStandardMaterial color="#59646e" roughness={0.85} transparent={!!lesson.under} opacity={lesson.under ? 0.14 : 1} depthWrite={!lesson.under} /></mesh>
+          {/* Sis, en uzak kamera mesafesinin ötesinde bitmeli: yoksa uzaklaşınca model kaybolur. */}
+          <fog attach="fog" args={['#39434d', ...(lesson.fog ?? [30, 140])]} />
+          {/* Kesit derslerinde (under) zemin modelin kendisinde var; saydam düzlem çakışma yapmasın diye eklenmez. */}
+          {!lesson.under && (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, 0]} receiveShadow>
+              <planeGeometry args={[220, 220]} />
+              <meshStandardMaterial color="#59646e" roughness={0.85} polygonOffset polygonOffsetFactor={4} polygonOffsetUnits={4} />
+            </mesh>
+          )}
         </>
       )}
       <Model key={lesson.k} />
@@ -226,7 +235,7 @@ export default function TrafoClient() {
   };
   return (
     <Shell hum={humLevel(lesson.k, s.load, s.S)} wind={!!lesson.out}>
-      <Stage controlsRef={controls} camera={LESSONS[0].cam.pos} studio={!lesson.out}>
+      <Stage controlsRef={controls} camera={LESSONS[0].cam.pos} studio={!lesson.out} backdrop={lesson.out ? OUT_BACKDROP : undefined} fogRange={lesson.out ? [28, 150] : undefined}>
         <Scene controlsRef={controls} lesson={lesson} />
       </Stage>
       {!clean && (
@@ -238,7 +247,7 @@ export default function TrafoClient() {
                 {LESSONS.map((l, i) => (
                   <li key={l.k}>
                     {l.g !== LESSONS[i - 1]?.g && <p className="px-2 pb-1 pt-3 text-xs font-bold text-gray-400">{l.g}</p>}
-                    <button type="button" aria-current={i === s.i ? 'step' : undefined} onClick={() => go(i)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', i === s.i ? 'bg-[#e8c547] text-[#0e1b12]' : 'text-gray-200 hover:bg-white/10')}>
+                    <button type="button" aria-current={i === s.i ? 'step' : undefined} onClick={() => go(i)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', i === s.i ? 'bg-[#e8c547] text-[#0e1b12]' : 'text-gray-200 hover:bg-white/10')}>
                       <span className="w-4 shrink-0 text-right tabular-nums opacity-70">{i + 1}</span>{l.t}
                     </button>
                   </li>
@@ -250,7 +259,7 @@ export default function TrafoClient() {
           <InfoCard info={s.info} onClose={s.closeInfo} />
 
           {s.side && (
-            <Panel key={lesson.k} className="pointer-events-auto absolute bottom-20 right-3 top-16 w-[min(23rem,calc(100%-1.5rem))] overflow-auto p-5 max-md:bottom-36 max-md:top-auto max-md:max-h-[42%]">
+            <Panel key={lesson.k} className="pointer-events-auto absolute bottom-20 right-3 top-16 w-[min(23rem,calc(100%-1.5rem))] overflow-y-auto overflow-x-hidden break-words p-5 max-md:bottom-36 max-md:top-auto max-md:max-h-[42%]">
               <h2 className="text-xl font-bold leading-tight text-white">{lesson.t}</h2>
               <p className="mb-3 mt-1 text-xs text-gray-400">{lesson.real}</p>
               <div className="grid gap-3 text-sm leading-relaxed text-gray-200">{lesson.p.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div>

@@ -6,6 +6,8 @@ import Button from './Button';
 export default function PageHeader({
   title,
   subtitle,
+  eyebrow,
+  note,
   icon,
   variant = "default",
   divider = true,
@@ -42,7 +44,7 @@ export default function PageHeader({
     if (!icon) return null;
     
     if (typeof icon === 'string') {
-      return <i className={`${icon} ${variant === 'large' ? 'text-2xl' : 'text-xl'}`}></i>;
+      return <i className={`${icon} ${variant === 'large' ? 'text-lg' : 'text-base'}`}></i>;
     }
     
     return icon;
@@ -64,18 +66,26 @@ export default function PageHeader({
           
           <div className="flex items-center">
             {icon && (
-              <div className="mr-3 text-[#e8c547]">
+              <div className={`mr-3 flex shrink-0 items-center justify-center rounded-full border border-[#e8c547]/25 bg-[#e8c547]/10 text-[#e8c547] ${variant === 'large' ? 'h-11 w-11' : 'h-10 w-10'}`}>
                 {renderIcon()}
               </div>
             )}
-            
+
             <div>
-              <h1 className={`font-bold text-white ${variant === 'large' ? 'text-3xl' : variant === 'compact' ? 'text-xl' : 'text-2xl'}`}>
+              {eyebrow && <p className="page-eyebrow">{eyebrow}</p>}
+              <h1 className={`font-bold tracking-tight text-balance text-white ${variant === 'large' ? 'text-3xl' : variant === 'compact' ? 'text-xl' : 'text-2xl'}`}>
                 {title}
               </h1>
-              
+
               {subtitle && variant !== 'compact' && (
-                <p className="text-gray-400 mt-1">{subtitle}</p>
+                <p className="mt-2 max-w-3xl leading-relaxed text-gray-400">{subtitle}</p>
+              )}
+
+              {note && variant !== 'compact' && (
+                <div className="page-note">
+                  <i className="fas fa-info-circle mt-0.5 shrink-0 text-[#e8c547]" aria-hidden="true"></i>
+                  <span>{note}</span>
+                </div>
               )}
             </div>
           </div>

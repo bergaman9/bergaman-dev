@@ -1,8 +1,14 @@
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useId } from 'react';
+import * as RadixSelect from '@radix-ui/react-select';
 import { usePreferences } from './PreferencesProvider';
+
+// Canonical select built on @radix-ui/react-select.
+// Keeps the legacy prop API (options/value/onChange(value)/variant/size/...)
+// so existing consumers keep working; keyboard + ARIA behaviour (Arrow keys,
+// Enter/Space, Escape, typeahead, focus management) comes from Radix.
+const EMPTY_VALUE = '__select-empty__';
 
 export default function Select({
   options = [],
@@ -20,201 +26,116 @@ export default function Select({
   icon,
   name,
   id,
-  usePortal = false,
+  // eslint-disable-next-line no-unused-vars
+  usePortal = false, // kept for API compatibility; Radix always portals
+  ariaLabel,
 }) {
   const { locale } = usePreferences();
-  const [isOpen, setIsOpen] = useState(false);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
-  const [mounted, setMounted] = useState(false);
-  const [shouldUsePortal, setShouldUsePortal] = useState(usePortal);
-  const selectRef = useRef(null);
-  const buttonRef = useRef(null);
-  const selectedOption = options.find(option => option.value === value);
+  const autoId = useId();
+  const triggerId = id || autoId;
+  const labelId = `${triggerId}-label`;
 
-  // Mount effect for portal
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const toKey = (v) => (v === '' || v === undefined || v === null ? EMPTY_VALUE : String(v));
+  const isEmptyValue = (v) => v === '' || v === undefined || v === null;
 
-  // Calculate dropdown position when using portal
-  useEffect(() => {
-    if (isOpen && shouldUsePortal && buttonRef.current) {
-      const rect = buttonRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        top: rect.bottom + window.scrollY + 8,
-        left: rect.left + window.scrollX,
-        width: Math.max(rect.width, 180)
-      });
-    }
-  }, [isOpen, shouldUsePortal]);
+  const selectedOption = options.find((option) => !isEmptyValue(option.value) && String(option.value) === String(value));
+  const rootValue = isEmptyValue(value) ? undefined : String(value);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (selectRef.current && !selectRef.current.contains(event.target)) {
-        // Also check if clicking inside the portal content if it exists
-        const portalContent = document.getElementById(`select-portal-${id || name || 'dropdown'}`);
-        if (portalContent && portalContent.contains(event.target)) {
-          return;
-        }
-        setIsOpen(false);
-      }
-    }
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => {
-        document.removeEventListener('mousedown', handleClickOutside);
-      };
-    }
-  }, [isOpen, id, name]);
-
-  // Auto-detect if we're inside a modal
-  useEffect(() => {
-    if (selectRef.current) {
-      const modalParent = selectRef.current.closest('[role="dialog"], .modal-container, .image-selector-modal');
-      if (modalParent && !usePortal) {
-        setShouldUsePortal(true);
-      }
-    }
-  }, [usePortal]);
-
-  // Variants
+  // Variants — translucent glass surface, gold accent on hover/focus/open.
+  // (html[data-theme='light'] .theme-select-trigger in globals.css keeps the
+  // light-theme contrast via !important overrides.)
   const variants = {
-    default: "bg-[#0e1b12] border border-[#3e503e] text-white focus:border-[#e8c547]",
-    primary: "bg-[#1a2e1a]/80 backdrop-blur-sm border border-[#3e503e]/50 text-gray-200 hover:border-[#e8c547]/50 hover:bg-[#1a2e1a]",
-    secondary: "bg-[#2e3d29]/30 border border-[#3e503e]/30 text-gray-300 focus:border-[#3e503e]",
-    dark: "bg-[#0e1b12]/90 border border-[#3e503e]/50 text-gray-200 focus:border-[#3e503e]",
+    default: "border-white/10 bg-[#0e1b12]/55 text-gray-100 backdrop-blur-md hover:border-[#e8c547]/45 hover:bg-[#0e1b12]/70",
+    primary: "border-white/10 bg-[#0e1b12]/50 text-gray-200 backdrop-blur-md hover:border-[#e8c547]/45",
+    secondary: "border-white/10 bg-white/5 text-gray-300 hover:border-[#e8c547]/40",
+    dark: "border-white/10 bg-[#0e1b12]/80 text-gray-200 hover:border-[#e8c547]/45",
   };
 
-  // Sizes
   const sizes = {
-    sm: "px-2 py-1 text-xs h-8",
-    md: "px-4 py-2.5 text-sm",
-    lg: "px-4 py-4 text-base h-14",
+    sm: "min-h-8 px-3 py-1 text-xs",
+    md: "min-h-11 px-4 py-2.5 text-sm",
+    lg: "min-h-14 px-4 py-3.5 text-base",
   };
 
-  // Handle option selection
-  const handleSelect = (option) => {
-    // Check if onChange expects an event or value
-    // In recommendations page we passed (value) => ... 
-    // But original Select passed event. 
-    // To support both, we should check usages. 
-    // But safely, let's keep passing the object if the component was designed that way, 
-    // OR just pass the value if we want to simplify. 
-    // Existing Select calls onChange(syntheticEvent). 
-    // Recommendations page was: onChange={(value) => setSortBy(value)}. 
-    // Wait, the previous Select code called onChange(syntheticEvent).
-    // The recommendations page code using Select was:
-    // onChange={(value) => setSortBy(value)} <-- THIS WAS WRONG for the original Select!
-    // The original Select sent an OBJECT.
-    // Ah! That explains why "eskiden düzgündü" (previously it was fine) - wait, if I changed the recommendations page to use SortDropdown which sends VALUE, and SortDropdown sent VALUE, it should have worked?
-    // The user said "sort by için seçim yapılamıyor". 
-
-    // Let's modify this to support value direct passing if it's not a form event handler
+  const handleValueChange = (nextKey) => {
+    const option = options.find((opt) => toKey(opt.value) === nextKey);
+    if (!option) return;
     if (typeof onChange === 'function') {
-      // Try to pass simple value, but if it breaks existing consumers expecting e.target.value...
-      // Let's inspect other usages.
-      // But for now, I will modify Recommendations page to handle the event or value.
-      // Actually, I'll allow this component to emit the value directly if prop `emitValue` is true, or just patch standard behavior.
-      // Changing standard behavior might break other pages.
-      onChange(option.value); // Let's just pass value directly to be compatible with new designs. I need to update usages.
+      onChange(option.value);
     }
-    setIsOpen(false);
-  };
-
-  // Render dropdown content
-  const renderDropdown = () => {
-    if (!isOpen || !mounted) return null;
-
-    const dropdownContent = (
-      <div
-        id={`select-portal-${id || name || 'dropdown'}`}
-        className="theme-select-menu bg-[#1a2e1a]/95 backdrop-blur-md border border-[#3e503e]/50 rounded-xl shadow-2xl shadow-black/40 overflow-hidden min-w-[180px] z-[100000] animate-in fade-in slide-in-from-top-2 duration-200"
-        style={shouldUsePortal ? {
-          position: 'fixed',
-          top: `${dropdownPosition.top}px`,
-          left: `${dropdownPosition.left}px`,
-          width: `${dropdownPosition.width}px`,
-        } : {}}
-      >
-        <ul role="listbox" className="py-2">
-          {options.map((option) => (
-            <li
-              key={option.value}
-              role="option"
-              aria-selected={value === option.value}
-              className={`
-                flex items-center gap-3 px-4 py-3 cursor-pointer transition-all duration-200
-                ${value === option.value
-                  ? 'bg-[#e8c547]/15 text-[#e8c547]'
-                  : 'text-gray-300 hover:bg-[#2e3d29]/50 hover:text-white'
-                }
-              `}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSelect(option);
-              }}
-            >
-              {option.icon && (
-                <i className={`${option.icon} w-5 text-center ${value === option.value ? 'text-[#e8c547]' : 'text-gray-500'}`}></i>
-              )}
-              <span className="font-medium">{option.label}</span>
-              {value === option.value && (
-                <i className="fas fa-check ml-auto text-[#e8c547] text-sm"></i>
-              )}
-            </li>
-          ))}
-          {options.length === 0 && (
-            <li className="px-4 py-3 text-gray-500 italic">{locale === 'tr' ? 'Seçenek bulunmuyor' : 'No options available'}</li>
-          )}
-        </ul>
-      </div>
-    );
-
-    if (shouldUsePortal && typeof window !== 'undefined') {
-      return createPortal(dropdownContent, document.body);
-    }
-
-    return (
-      <div className="absolute top-full left-0 w-full mt-2 z-[100]">
-        {dropdownContent}
-      </div>
-    );
   };
 
   return (
-    <div className={`relative ${fullWidth ? 'w-full' : ''} ${className}`} ref={selectRef}>
+    <div className={`relative ${fullWidth ? 'w-full' : ''} ${className}`}>
       {label && (
-        <label className="block text-sm font-medium text-gray-400 mb-2">
+        <label id={labelId} htmlFor={triggerId} className="mb-2 block text-sm font-medium text-gray-400">
           {label} {required && <span className="text-red-400">*</span>}
         </label>
       )}
 
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`theme-select-trigger relative flex items-center justify-between w-full h-full ${variants[variant] || variants.default} ${sizes[size]} rounded-xl transition-all duration-300 ${disabled ? 'opacity-50 cursor-not-allowed' : ''} focus:outline-none focus:ring-2 focus:ring-[#e8c547]/30 ${isOpen ? 'ring-2 ring-[#e8c547]/20 border-[#e8c547]/50' : ''}`}
+      <RadixSelect.Root
+        value={rootValue}
+        onValueChange={handleValueChange}
         disabled={disabled}
-        id={id}
         name={name}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
+        required={required}
       >
-        <div className="flex items-center gap-2 overflow-hidden">
-          {icon && <i className={`${icon} text-[#e8c547]`}></i>}
-          {selectedOption?.icon && !icon && <i className={`${selectedOption.icon} text-[#e8c547]`}></i>}
-          <span className={`truncate ${!selectedOption ? 'text-gray-500' : ''}`}>
-            {selectedOption ? selectedOption.label : placeholder}
+        <RadixSelect.Trigger
+          id={triggerId}
+          aria-label={ariaLabel}
+          aria-required={required || undefined}
+          aria-labelledby={label ? labelId : undefined}
+          className={`theme-select-trigger group inline-flex w-full items-center justify-between gap-2 rounded-xl border text-left transition-all duration-300 focus:border-[#e8c547]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]/50 data-[state=open]:border-[#e8c547]/60 data-[state=open]:ring-2 data-[state=open]:ring-[#e8c547]/20 disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant] || variants.default} ${sizes[size] || sizes.md}`}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            {icon && <i className={`${icon} text-[#e8c547]`} aria-hidden="true"></i>}
+            {selectedOption?.icon && !icon && <i className={`${selectedOption.icon} text-[#e8c547]`} aria-hidden="true"></i>}
+            <RadixSelect.Value placeholder={<span className="truncate text-gray-500">{placeholder}</span>}>
+              {selectedOption ? (
+                <span className="flex items-center gap-2 truncate">
+                  {selectedOption.icon && <i className={`${selectedOption.icon} text-[#e8c547]`} aria-hidden="true"></i>}
+                  <span className="truncate">{selectedOption.label}</span>
+                </span>
+              ) : null}
+            </RadixSelect.Value>
           </span>
-        </div>
-        <div className="flex-shrink-0 ml-2">
-          <i className={`fas fa-chevron-down text-xs text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-180 text-[#e8c547]' : ''}`}></i>
-        </div>
-      </button>
+          <RadixSelect.Icon asChild>
+            <i className="fas fa-chevron-down shrink-0 text-xs text-gray-400 transition-transform duration-300 group-data-[state=open]:rotate-180 group-data-[state=open]:text-[#e8c547]" aria-hidden="true"></i>
+          </RadixSelect.Icon>
+        </RadixSelect.Trigger>
 
-      {renderDropdown()}
+        <RadixSelect.Portal>
+          <RadixSelect.Content
+            position="popper"
+            sideOffset={6}
+            collisionPadding={8}
+            className="theme-select-menu z-[100000] max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-white/10 bg-[#0e1b12]/90 text-gray-200 shadow-2xl shadow-black/40 backdrop-blur-xl backdrop-saturate-150"
+          >
+            <RadixSelect.Viewport className="sim-scroll max-h-72 p-1">
+              {options.length === 0 ? (
+                <div className="px-3 py-2 text-sm italic text-gray-500">
+                  {locale === 'tr' ? 'Seçenek bulunmuyor' : 'No options available'}
+                </div>
+              ) : (
+                options.map((option) => (
+                  <RadixSelect.Item
+                    key={toKey(option.value)}
+                    value={toKey(option.value)}
+                    disabled={option.disabled}
+                    className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[highlighted]:bg-[#e8c547]/15 data-[highlighted]:text-[#e8c547] data-[state=checked]:bg-[#e8c547]/15 data-[state=checked]:text-[#e8c547]"
+                  >
+                    {option.icon && <i className={`${option.icon} w-4 text-center`} aria-hidden="true"></i>}
+                    <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
+                    <RadixSelect.ItemIndicator className="ml-auto">
+                      <i className="fas fa-check text-xs text-[#e8c547]" aria-hidden="true"></i>
+                    </RadixSelect.ItemIndicator>
+                  </RadixSelect.Item>
+                ))
+              )}
+            </RadixSelect.Viewport>
+          </RadixSelect.Content>
+        </RadixSelect.Portal>
+      </RadixSelect.Root>
 
       {error && (
         <p className="mt-1 text-xs text-red-400">{error}</p>

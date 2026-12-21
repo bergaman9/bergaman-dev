@@ -16,7 +16,7 @@ export default function BlogPostCard({ post, formatDate, formatCategoryName, ope
   };
 
   return (
-    <Link href={`/blog/${post.slug}`} className="h-full block rounded-lg overflow-hidden transition-all duration-300 bg-[#2e3d29]/20 backdrop-blur-md border border-[#3e503e]/30 hover:border-[#e8c547]/50 group">
+    <Link href={`/blog/${post.slug}`} className="glass-card group block h-full overflow-hidden rounded-lg transition-all duration-300 hover:border-[#e8c547]/45 hover:brightness-[1.06]">
       <div className="theme-dark-surface relative h-48 overflow-hidden">
         {post.image ? (
           <Image

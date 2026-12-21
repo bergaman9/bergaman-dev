@@ -195,7 +195,64 @@ function SpdC() {
   );
 }
 
-const CALC = { cak: Cak, risk: RiskC, uc: UcC, kure: KureC, aci: AciC, kafes: KafesC, inis: InisC, toprak: ToprakC, spd: SpdC };
+function SenaryoC() {
+  const s = useLp(), c = cone({ cls: s.cls, h: s.senH }), d = down({ cls: s.cls, km: s.km, l: 10, L: 12, W: 8 });
+  return (
+    <>
+      <H>Koruma Varsayımları</H>
+      <div className="grid gap-3">
+        <Lpl />
+        <SliderField label="Çubuk yüksekliği $h$" value={s.senH} min={1} max={20} step={0.5} unit="m" onChange={(senH) => s.set({ senH })} />
+      </div>
+      <H>Senaryoyu Okuyun</H>
+      <Row ok={false} value="Hayır">Tek paratoner her şeyi korur mu?</Row>
+      <Row value={`${fmt(c.R, 0)} m`}>Küre yarıçapı $R$</Row>
+      <Row ok={c.ok} value={c.ok ? 'Geçerli' : '$h > R$'}>Koni yöntemi</Row>
+      <Row value={`${fmt(c.r0, 1)} m`}>{fmt(s.senH, 1)} m çubukla koruma yarıçapı $r_0$</Row>
+      <Row value={`${fmt(c.alpha, 0)}°`}>Koruma açısı $\\alpha$</Row>
+      <Row value={`${fmt(d.s, 2)} m`}>{'Gerekli ayırma mesafesi $s$'}</Row>
+      <Row warn value="Zorunlu">Hassas elektronik için SPD</Row>
+      <Row value="Evet">Yıldırım başka yere düşebilir mi?</Row>
+      <Note>Küre hesabı yalnızca koruma hacmini verir; hacmin dışı korunmaz. Paneldeki çubuk boyu varsayımsaldır; modeldeki çubuklar sahneyi okunabilir kılmak için temsilidir. Hassas elektronik için yakalama ucu, iniş iletkeni ve topraklama yanında kademeli SPD ve eşpotansiyel bağlama gerekir. Duvar çubuğu çatı kotunun altında kalırsa koruma alanı yetersiz kalır. Ayrıntılı yanıtlar anlatım panelindedir.</Note>
+    </>
+  );
+}
+
+function SeviyeC() {
+  const s = useLp(), r = risk({ L: s.L, W: s.W, H: s.H, Ng: s.Ng, Cd: s.Cd, cls: s.cls }), P = (1 - Math.exp(-r.miss * s.yrs)) * 100;
+  return (
+    <>
+      <H>Seviye ve Ömür</H>
+      <div className="grid gap-3">
+        <Lpl />
+        <SliderField label="Yapının ömrü $T$" value={s.yrs} min={5} max={80} unit="yıl" onChange={(yrs) => s.set({ yrs })} />
+        <SliderField label="Yıldırım yoğunluğu $N_g$" value={s.Ng} min={0.5} max={12} step={0.5} unit="/km²·yıl" onChange={(Ng) => s.set({ Ng })} />
+      </div>
+      <H>Sonuçlar</H>
+      <Row value={`%${fmt(CLS[s.cls].E * 100, 0)}`}>Yakalama verimi $E$</Row>
+      <Row value={`${CLS[s.cls].imin}-${CLS[s.cls].imax} kA`}>Tasarım akım aralığı</Row>
+      <Row value={`${fmt(r.miss, 5)} /yıl`}>{'Yakalanamayan $N_D (1 - E)$'}</Row>
+      <Row ok={P < 5} warn={P >= 5 && P < 20} value={`%${fmt(P, 1)}`}>Ömürde en az bir korumasız çarpma</Row>
+      <Note>Bu, doğrudan çarpma için bir ön değerlendirmedir. Yapı boyutları ve çevre katsayısı “Risk” dersindeki değerlerden alınır. Kesin karar risk analizi ve yönetmelik şartı ile verilir.</Note>
+    </>
+  );
+}
+
+function BakimC() {
+  return (
+    <>
+      <H>Muayene Takvimi</H>
+      <Row value="Kuruluşta">İlk (kabul) muayenesi</Row>
+      <Row value="Yılda 1 görsel">Seviye I ve II</Row>
+      <Row value="2 yılda 1 görsel">Seviye III ve IV</Row>
+      <Row value="Sistem değişince">Ölçümlü muayene</Row>
+      <Row ok value="≤ 10 Ω">Topraklama direnci hedefi</Row>
+      <Note>{'Aralıklar yönetmelik ve ilgili standarda göre kesinleşir; kritik tesislerde daha sık yapılır. Yıldırım düştükten ya da çatıya metal eklendikten sonra muayene tekrarlanır.'}</Note>
+    </>
+  );
+}
+
+const CALC = { seviye: SeviyeC, bakim: BakimC, cak: Cak, risk: RiskC, uc: UcC, kure: KureC, aci: AciC, kafes: KafesC, inis: InisC, toprak: ToprakC, spd: SpdC, senaryo: SenaryoC };
 
 const STUDIO = new Color('#161c22');
 function Scene({ controlsRef, lesson }) {
@@ -213,8 +270,15 @@ function Scene({ controlsRef, lesson }) {
       <AnchorTracker anchor={s.info?.a} />
       {!lesson.out && (
         <>
-          <fog attach="fog" args={['#161c22', ...(lesson.fog ?? [40, 140])]} />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow><planeGeometry args={[400, 400]} /><meshStandardMaterial color="#4a545c" roughness={0.9} transparent={!!lesson.under} opacity={lesson.under ? 0.14 : 1} depthWrite={!lesson.under} /></mesh>
+          {/* Sis, en uzak kamera mesafesinin ötesinde bitmeli: yoksa uzaklaşınca model kaybolur. */}
+          <fog attach="fog" args={['#161c22', ...(lesson.fog ?? [60, 240])]} />
+          {/* Kesit dersinde (toprak) saydam zemin düzlemi modelle çakışmasın diye eklenmez. */}
+          {!lesson.under && (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
+              <planeGeometry args={[400, 400]} />
+              <meshStandardMaterial color="#4a545c" roughness={0.9} polygonOffset polygonOffsetFactor={4} polygonOffsetUnits={4} />
+            </mesh>
+          )}
         </>
       )}
       <Model key={lesson.k} />
@@ -240,7 +304,7 @@ export default function ParatonerClient() {
   };
   return (
     <Shell>
-      <Stage controlsRef={controls} camera={LESSONS[0].cam.pos} studio={!lesson.out} reach={110} far={600}>
+      <Stage controlsRef={controls} camera={LESSONS[0].cam.pos} studio={!lesson.out} reach={120} far={600}>
         <Scene controlsRef={controls} lesson={lesson} />
       </Stage>
       {!clean && (
@@ -252,7 +316,7 @@ export default function ParatonerClient() {
                 {LESSONS.map((l, i) => (
                   <li key={l.k}>
                     {l.g !== LESSONS[i - 1]?.g && <p className="px-2 pb-1 pt-3 text-xs font-bold text-gray-400">{l.g}</p>}
-                    <button type="button" aria-current={i === s.i ? 'step' : undefined} onClick={() => go(i)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', i === s.i ? 'bg-[#e8c547] text-[#0e1b12]' : 'text-gray-200 hover:bg-white/10')}>
+                    <button type="button" aria-current={i === s.i ? 'step' : undefined} onClick={() => go(i)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8c547]', i === s.i ? 'bg-[#e8c547] text-[#0e1b12]' : 'text-gray-200 hover:bg-white/10')}>
                       <span className="w-4 shrink-0 text-right tabular-nums opacity-70">{i + 1}</span>{l.t}
                     </button>
                   </li>
@@ -264,7 +328,7 @@ export default function ParatonerClient() {
           <InfoCard info={s.info} onClose={s.closeInfo} />
 
           {s.side && (
-            <Panel key={lesson.k} className="pointer-events-auto absolute bottom-20 right-3 top-16 w-[min(23rem,calc(100%-1.5rem))] overflow-auto p-5 max-md:bottom-36 max-md:top-auto max-md:max-h-[42%]">
+            <Panel key={lesson.k} className="pointer-events-auto absolute bottom-20 right-3 top-16 w-[min(23rem,calc(100%-1.5rem))] overflow-y-auto overflow-x-hidden break-words p-5 max-md:bottom-36 max-md:top-auto max-md:max-h-[42%]">
               <h2 className="text-xl font-bold leading-tight text-white">{lesson.t}</h2>
               <p className="mb-3 mt-1 text-xs text-gray-400">{lesson.real}</p>
               <div className="grid gap-3 text-sm leading-relaxed text-gray-200">{lesson.p.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div>

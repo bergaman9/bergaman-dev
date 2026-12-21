@@ -34,7 +34,7 @@ export function Hat() {
     <group>
       <Part k="hatDirek" at={[-9.5, 10.8, 0]}><M g={g.pole} m={{ color: '#a7a398', roughness: 0.9 }} /><M g={g.arm} m={MAT.galv} /></Part>
       <Part k="hatIzolator" at={[-3.5, 10.6, 1.0]}><M g={g.ins} m={MAT.porcelain} /></Part>
-      <Part k="hatIletken" at={[-6.5, 9.4, 1.0]}>{lines.map((p, i) => <Cable key={i} pts={p.map(([x, y, z]) => [x, y + 0.1, z])} r={0.03} color="#a9b0b5" mat={{ metalness: 0.8, roughness: 0.35 }} />)}</Part>
+      <Part k="hatIletken" at={[-6.5, 9.4, 1.0]}>{lines.map((p, i) => <Cable key={i} pts={p.map(([x, y, z]) => [x, y + 0.1, z])} r={0.055} color="#cfd5da" mat={{ metalness: 0.65, roughness: 0.35 }} />)}</Part>
       {/* geçiş direği: kablo başlıkları ve parafudr */}
       <Part k="hatGecis" at={[1.6, 11.6, 0]}>
         {terminals.map((k) => (
@@ -61,10 +61,10 @@ export function Hat() {
             <Cyl r={0.045} h={0.04} position={[2.75, y + 0.04, z]} rotation={[0, 0, PI / 2]} color="#d9885a" mat={MAT.copper} seg={20} />
           </group>
         ))}
-        <Tag position={[13.9, -0.5, 1.9]} size={0.45}>{'≈ 1 m'}</Tag>
+        <Tag position={[13.9, -0.5, 1.9]} size={0.45} color="#eef2f4">{'≈ 1 m'}</Tag>
       </Part>
-      <Tag position={[-5.5, 12.6, 0]} size={0.5}>{'HAVAİ HAT'}</Tag>
-      <Tag position={[8, 3.6, 0]} size={0.5}>{'YERALTI KABLOSU'}</Tag>
+      <Tag position={[-5.5, 12.55, 0]} size={0.56} color="#eef2f4">{'HAVAİ HAT'}</Tag>
+      <Tag position={[8, 3.7, 0]} size={0.56} color="#eef2f4">{'YERALTI KABLOSU'}</Tag>
     </group>
   );
 }

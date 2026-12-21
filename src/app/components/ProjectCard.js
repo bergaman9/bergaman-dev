@@ -122,7 +122,7 @@ export default function ProjectCard({ project, isAdmin = false, onEdit, onDelete
       <div className={`absolute -inset-1 bg-gradient-to-br ${getCategoryGradient(displayProject.category)} opacity-0 group-hover:opacity-30 blur-2xl transition-opacity duration-500`}></div>
 
       {/* Glass Container */}
-      <div className="relative flex h-full flex-col overflow-hidden rounded-xl border border-[#3e503e]/40 bg-[#2e3d29]/30 backdrop-blur-md shadow-sm transition-colors duration-300 group-hover:border-[#e8c547]/40">
+      <div className="glass-card relative flex h-full flex-col overflow-hidden rounded-xl transition-[border-color,box-shadow,filter] duration-300 group-hover:border-[#e8c547]/45 group-hover:brightness-[1.05]">
 
         {/* Image Section */}
         <div className={`relative overflow-hidden bg-[#050a07] ${compact ? 'h-40' : 'h-52'}`}>

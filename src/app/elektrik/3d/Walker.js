@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BufferAttribute, Color, DoubleSide, LatheGeometry, MathUtils, Mesh, MeshStandardMaterial, Vector2, Vector3 } from 'three';
@@ -41,9 +41,16 @@ function dress(scene) {
  * obstacles: [{x0,x1,z0,z1}] dikdörtgen engeller.
  */
 export default function Walker(props) {
-  return <Suspense fallback={null}><WalkerModel {...props} /></Suspense>;
+  // Model yalnızca "Gez" ile aktifleşince yüklenir/mount edilir (ilk açılış maliyeti yok);
+  // konum durumu dış ref'te tutulur, gezme kapatılıp açılınca karakter kaldığı yerden devam eder.
+  const [st] = useState(() => {
+    const start = props.start ?? [0, 0, 10];
+    return { current: { x: start[0], z: start[2], face: Math.PI, yaw: 0, pitch: 0.28, t: 0, v: 0, y: 0, vy: 0, step: 0, dist: 5.6, lift: 0 } };
+  });
+  if (!props.active) return null;
+  return <Suspense fallback={null}><WalkerModel {...props} st={st} /></Suspense>;
 }
-function WalkerModel({ active, controlsRef, start = [0, 0, 10], obstacles = [], bounds = 55, ground = () => 0, indoor, onExit }) {
+function WalkerModel({ active, controlsRef, st, obstacles = [], bounds = 55, ground = () => 0, indoor, onExit }) {
   const { gl } = useThree();
   const root = useRef(), model = useRef();
   const { scene, animations } = useGLTF('/elektrik/models/Xbot.glb');
@@ -53,8 +60,6 @@ function WalkerModel({ active, controlsRef, start = [0, 0, 10], obstacles = [], 
     dress(scene);
     actions.idle?.reset().fadeIn(0.2).play();
   }, [scene, actions]);
-  const st = useRef({ x: start[0], z: start[2], face: Math.PI, yaw: 0, pitch: 0.28, t: 0, v: 0, y: 0, vy: 0, step: 0, dist: 5.6, lift: 0 });
-
   useEffect(() => {
     if (!active) return undefined;
     const c = controlsRef.current;
@@ -80,7 +85,7 @@ function WalkerModel({ active, controlsRef, start = [0, 0, 10], obstacles = [], 
       keys.clear();
       if (c) c.enabled = true;
     };
-  }, [active, controlsRef, gl, onExit]);
+  }, [active, controlsRef, gl, onExit, st]);
 
   useFrame((state, dt) => {
     const s = st.current, c = controlsRef.current;
@@ -146,5 +151,3 @@ function WalkerModel({ active, controlsRef, start = [0, 0, 10], obstacles = [], 
     </group>
   );
 }
-
-useGLTF.preload('/elektrik/models/Xbot.glb');

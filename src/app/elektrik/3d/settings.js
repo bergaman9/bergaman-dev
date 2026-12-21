@@ -8,8 +8,26 @@ export const QUALITY = {
 };
 const ORDER = ['low', 'med', 'high'];
 
+/** İlk açılış koruması: mobil/düşük cihaz en ağır profille (2x dpr, 4096 shadow, N8AO+Bloom) başlamaz.
+ *  Güçlü masaüstü 'high' davranışını korur; kullanıcı Dock'tan kademeyi yine değiştirebilir,
+ *  çalışma anında da Stage'deki PerformanceMonitor fps düşünce lower() ile kademe indirir. */
+function initialQuality() {
+  if (typeof window === 'undefined') return 'high';
+  try {
+    const { hardwareConcurrency: cores, deviceMemory: mem } = window.navigator || {};
+    const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    const small = (window.innerWidth || 0) < 768;
+    const lowPower = (mem && mem <= 4) || (cores && cores <= 4);
+    if (coarse && (small || lowPower)) return 'low';
+    if (coarse || lowPower) return 'med';
+    return 'high';
+  } catch {
+    return 'high';
+  }
+}
+
 export const useSettings = create((set, get) => ({
-  quality: 'high',
+  quality: initialQuality(),
   sound: true,
   cycleQuality: () => set({ quality: ORDER[(ORDER.indexOf(get().quality) + 1) % 3] }),
   lower: () => { const i = ORDER.indexOf(get().quality); if (i > 0) set({ quality: ORDER[i - 1] }); },

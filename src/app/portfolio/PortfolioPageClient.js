@@ -6,6 +6,7 @@ import Button from '../components/Button';
 import ProjectCard from '../components/ProjectCard';
 import PageHeader from '../components/PageHeader';
 import PageContainer from '../components/PageContainer';
+import { SkeletonProjectCard, useRememberedCount } from '../components/Skeleton';
 import { usePreferences } from '../components/PreferencesProvider';
 
 function projectGroup(category = '') {
@@ -17,11 +18,18 @@ function projectGroup(category = '') {
 }
 
 export default function PortfolioPageClient({ initialPortfolios = [], initialError = null }) {
-  const { t } = usePreferences();
+  const { locale, t } = usePreferences();
   const [portfolioItems, setPortfolioItems] = useState(initialPortfolios);
   const [activeCategory, setActiveCategory] = useState('all');
   const [error, setError] = useState(initialError);
   const [loading, setLoading] = useState(false);
+  // Remember the last known record count so a refetch skeleton matches the
+  // list size; first visit falls back to the route-loading approximation (6).
+  const rememberedCount = useRememberedCount(
+    'bergaman:portfolio-count',
+    portfolioItems.length,
+    6
+  );
   const filters = [
     { id: 'all', label: t('filterAll') },
     { id: 'web', label: t('filterWeb') },
@@ -59,6 +67,7 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
     <PageContainer>
       <PageHeader
         title={t('selectedWork')}
+        eyebrow={locale === 'tr' ? 'Portföy' : 'Portfolio'}
         subtitle={t('selectedWorkSubtitle')}
         icon="fas fa-briefcase"
         variant="large"
@@ -121,7 +130,13 @@ export default function PortfolioPageClient({ initialPortfolios = [], initialErr
           </div>
         </div>
 
-        {filteredProjects.length > 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+            {Array.from({ length: rememberedCount }).map((_, index) => (
+              <SkeletonProjectCard key={index} />
+            ))}
+          </div>
+        ) : filteredProjects.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {filteredProjects.map((project) => <ProjectCard key={project._id} project={project} />)}
           </div>

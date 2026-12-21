@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAdminMode } from '../../hooks/useAdminMode';
 import PageHeader from '../components/PageHeader';
+import Select from '../components/Select';
 import PageContainer from '../components/PageContainer';
 import { SkeletonBox, SkeletonText } from '../components/Skeleton';
 import { usePreferences } from '../components/PreferencesProvider';
@@ -58,6 +59,7 @@ export default function Contact() {
       <PageContainer>
         <PageHeader
           title={t('contactMe')}
+        eyebrow={tr ? 'İletişim' : 'Contact'}
           subtitle={t('contactSubtitle')}
           icon="fas fa-envelope"
         />
@@ -207,6 +209,7 @@ export default function Contact() {
         {/* Page Header */}
         <PageHeader
           title={t('contactMe')}
+        eyebrow={tr ? 'İletişim' : 'Contact'}
           subtitle={t('contactSubtitle')}
           icon="fas fa-envelope"
           variant="large"
@@ -338,23 +341,21 @@ export default function Contact() {
                 {/* Message Field */}
                 <div>
                   <label htmlFor="inquiryType" className="block text-[#e8c547] font-medium mb-2">{t('howHelp')}</label>
-                  <div className="relative">
-                    <select
-                      id="inquiryType"
-                      name="inquiryType"
-                      value={formData.inquiryType}
-                      onChange={handleChange}
-                      className="w-full appearance-none rounded-lg border border-[#3e503e] bg-[#0e1b12] px-4 py-3 pr-12 text-[#d1d5db] focus:border-[#e8c547]/50 focus:outline-none focus:ring-1 focus:ring-[#e8c547]/30"
-                    >
-                      <option value="Project inquiry">{t('projectInquiry')}</option>
-                      <option value="Electrical engineering opportunity">{t('electricalOpportunity')}</option>
-                      <option value="Software development">{t('softwareDevelopment')}</option>
-                      <option value="Automation / IoT">{t('automationIot')}</option>
-                      <option value="Collaboration">{t('collaboration')}</option>
-                      <option value="General question">{t('generalQuestion')}</option>
-                    </select>
-                    <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-2.5 w-2.5 -translate-y-2/3 rotate-45 border-b-2 border-r-2 border-[#e8c547]"></span>
-                  </div>
+                  <Select
+                    id="inquiryType"
+                    name="inquiryType"
+                    value={formData.inquiryType}
+                    onChange={(value) => handleChange({ target: { name: 'inquiryType', value } })}
+                    fullWidth
+                    options={[
+                      { value: 'Project inquiry', label: t('projectInquiry') },
+                      { value: 'Electrical engineering opportunity', label: t('electricalOpportunity') },
+                      { value: 'Software development', label: t('softwareDevelopment') },
+                      { value: 'Automation / IoT', label: t('automationIot') },
+                      { value: 'Collaboration', label: t('collaboration') },
+                      { value: 'General question', label: t('generalQuestion') },
+                    ]}
+                  />
                 </div>
 
                 {/* Message Field */}

@@ -410,7 +410,8 @@ export default function VocabularyPage() {
                 {/* Header Section */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6">
                     <div>
-                        <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent mb-2">
+                        <span className="page-eyebrow">{tr ? 'Sözlük' : 'Lexicon'}</span>
+                        <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent mb-2">
                             {tr ? 'Kelime Kasası' : 'Vocabulary Vault'}
                         </h1>
                         <p className="text-gray-400 text-lg">

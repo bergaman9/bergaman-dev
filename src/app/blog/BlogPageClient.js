@@ -193,6 +193,7 @@ function BlogContent({ initialPosts = INITIAL_POSTS, initialTotal = staticBlogPo
         {/* Page Header */}
         <PageHeader
           title={locale === 'tr' ? 'Yazılar' : 'Blog'}
+          eyebrow="Blog"
           subtitle={locale === 'tr' ? 'Mühendislik, yazılım ve teknoloji üzerine notlar' : "Thoughts, tutorials, and insights from the dragon's lair"}
           icon="fas fa-blog"
           variant="large"
@@ -427,7 +428,7 @@ function BlogContent({ initialPosts = INITIAL_POSTS, initialTotal = staticBlogPo
                 {locale === 'tr' ? "Ejderhanın Dünyasına Katılın" : "Join the Dragon's Domain"}
               </h2>
               <p className="text-gray-300 max-w-2xl mx-auto">
-                {locale === 'tr' ? 'Yapay zekâ, full-stack geliştirme ve proje vitrinlerinden haftalık içerikler doğrudan e-posta kutunuza gelsin.' : 'Weekly insights on AI, full-stack development, and project showcases — straight to your inbox.'}
+                {locale === 'tr' ? 'Yapay zekâ, full-stack geliştirme ve proje vitrinlerinden haftalık içerikler doğrudan e-posta kutunuza gelsin.' : 'Weekly posts on AI, full-stack development, and project showcases, delivered to your inbox.'}
               </p>
             </div>
 
@@ -487,6 +488,7 @@ export default function BlogPageClient({ initialPosts, initialTotal }) {
         <PageContainer>
           <PageHeader
             title={locale === 'tr' ? 'Yazılar' : 'Blog'}
+          eyebrow="Blog"
             subtitle={locale === 'tr' ? 'Mühendislik, yazılım ve teknoloji üzerine notlar' : "Thoughts, tutorials, and insights from the dragon's lair"}
             icon="fas fa-blog"
             variant="large"

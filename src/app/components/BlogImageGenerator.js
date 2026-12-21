@@ -45,14 +45,14 @@ const BlogImageGenerator = ({ title, category, width = 400, height = 250, classN
     }
   };
 
-  // Category icons
+  // Category glyphs (drawn on the canvas as plain text)
   const categoryIcons = {
-    'technology': '⚡',
-    'ai': '🤖',
-    'web-development': '🌐',
-    'tutorial': '📚',
-    'programming': '💻',
-    'default': '📝'
+    'technology': '</>',
+    'ai': 'AI',
+    'web-development': '{ }',
+    'tutorial': 'i',
+    'programming': '#!',
+    'default': '•'
   };
 
   useEffect(() => {

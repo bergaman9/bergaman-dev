@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import ImageUpload from '@/components/ImageUpload';
+import Select from '@/components/Select';
 import toast from 'react-hot-toast';
 
 export default function AdminProfile() {
@@ -274,35 +275,39 @@ export default function AdminProfile() {
                       <label className="block text-sm font-medium text-gray-300 mb-2">
                         Theme
                       </label>
-                      <select
+                      <Select
+                        ariaLabel="Theme"
                         value={profile.preferences.theme}
-                        onChange={(e) => setProfile(prev => ({
+                        onChange={(value) => setProfile(prev => ({
                           ...prev,
-                          preferences: { ...prev.preferences, theme: e.target.value }
+                          preferences: { ...prev.preferences, theme: value }
                         }))}
-                        className="w-full px-4 py-3 bg-[#0e1b12] border border-[#3e503e] rounded-lg text-white focus:border-[#e8c547] focus:outline-none transition-colors duration-300"
-                      >
-                        <option value="dark">Dark</option>
-                        <option value="light">Light</option>
-                        <option value="auto">Auto</option>
-                      </select>
+                        fullWidth
+                        options={[
+                          { value: 'dark', label: 'Dark' },
+                          { value: 'light', label: 'Light' },
+                          { value: 'auto', label: 'Auto' },
+                        ]}
+                      />
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-gray-300 mb-2">
                         Language
                       </label>
-                      <select
+                      <Select
+                        ariaLabel="Language"
                         value={profile.preferences.language}
-                        onChange={(e) => setProfile(prev => ({
+                        onChange={(value) => setProfile(prev => ({
                           ...prev,
-                          preferences: { ...prev.preferences, language: e.target.value }
+                          preferences: { ...prev.preferences, language: value }
                         }))}
-                        className="w-full px-4 py-3 bg-[#0e1b12] border border-[#3e503e] rounded-lg text-white focus:border-[#e8c547] focus:outline-none transition-colors duration-300"
-                      >
-                        <option value="en">English</option>
-                        <option value="tr" disabled>Türkçe (Coming Soon)</option>
-                      </select>
+                        fullWidth
+                        options={[
+                          { value: 'en', label: 'English' },
+                          { value: 'tr', label: 'Türkçe (Coming Soon)', disabled: true },
+                        ]}
+                      />
                       <p className="text-xs text-gray-400 mt-1">
                         Turkish language support will be available in future updates
                       </p>
@@ -328,7 +333,7 @@ export default function AdminProfile() {
                               showSocialInPosts: e.target.checked
                             }
                           }))}
-                          className="w-5 h-5 text-[#e8c547] bg-[#0e1b12] border-[#3e503e] rounded focus:ring-[#e8c547] focus:ring-2"
+                          className="glass-check"
                         />
                       </div>
 
@@ -347,7 +352,7 @@ export default function AdminProfile() {
                               showAuthorBio: e.target.checked
                             }
                           }))}
-                          className="w-5 h-5 text-[#e8c547] bg-[#0e1b12] border-[#3e503e] rounded focus:ring-[#e8c547] focus:ring-2"
+                          className="glass-check"
                         />
                       </div>
                     </div>
@@ -390,7 +395,7 @@ export default function AdminProfile() {
                               }
                             }
                           }))}
-                          className="w-5 h-5 text-[#e8c547] bg-[#0e1b12] border-[#3e503e] rounded focus:ring-[#e8c547] focus:ring-2"
+                          className="glass-check"
                         />
                       </label>
                     ))}

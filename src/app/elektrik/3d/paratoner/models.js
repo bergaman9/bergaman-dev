@@ -348,4 +348,75 @@ export function Spd() {
   );
 }
 
-export const MODELS = { yildirim: Yildirim, risk: Risk, uc: Uc, kure: Kure, aci: Aci, kafes: Kafes, inis: Inis, toprak: Toprak, spd: Spd };
+/* ---------- 10. Sık sorulan senaryolar ---------- */
+export function Senaryo() {
+  const L = 12, W = 8, H = 6;
+  const boltRef = useRef();
+  const boltGeo = useMemo(() => tube(jag(-10, 23, -2, -10, 14.2, -2, 12, 1.2, 7), 0.07), []);
+  useFrame(({ clock }) => {
+    const m = boltRef.current;
+    if (!m) return;
+    const t = clock.elapsedTime % 8, on = t > 3.2 && t < 4.6;
+    m.visible = on;
+    if (m.material) m.material.opacity = on ? 0.55 + 0.45 * Math.abs(Math.sin(t * 46)) : 0;
+  });
+  return (
+    <group>
+      <Ground size={[180, 180]} />
+      <Bld L={L} W={W} H={H} />
+
+      {/* Hassas elektronik odası: saydam kabuk içinde sunucu dolapları */}
+      <group position={[0, 0, W / 2 + 2.6]}>
+        <Box size={[5, 3, 3.4]} position={[0, 1.5, 0]} color="#9cc7dd" mat={{ transparent: true, opacity: 0.22, depthWrite: false, metalness: 0.1, roughness: 0.25 }} />
+        {[-1.05, 1.05].map((x) => (
+          <group key={x}>
+            <Box size={[0.95, 2.1, 1.1]} position={[x, 1.05, 0]} color="#1d2329" mat={{ metalness: 0.45, roughness: 0.45 }} />
+            {[0.65, 1.0, 1.35, 1.7].map((y, i) => (
+              <Box key={y} size={[0.5, 0.05, 0.02]} position={[x, y, 0.57]} color={i % 2 ? '#4ade80' : '#e8c547'} mat={{ emissive: i % 2 ? '#22c55e' : '#e8c547', emissiveIntensity: 1.4 }} shadow={false} />
+            ))}
+          </group>
+        ))}
+        <Tag position={[0, 3.65, 0]} size={0.55} color="#bfe8ff">Hassas elektronik odası</Tag>
+      </group>
+
+      {/* Çatı çubuğu: odanın hizasında, çatının üstünde */}
+      <Part k="yaka" when={false} at={[0, H + 3.3, 0]}>
+        <Rod at={[0, H + 0.3, 0]} h={2.6} r={0.07} />
+        <Cable pts={[[0, H + 0.4, 0.04], [0.12, H, 0.1], [0.12, 0.05, 0.1]]} r={0.04} color="#d98a52" />
+        <Tag position={[0, H + 3.5, 0]} size={0.42} color="#c8f5c8">Çatı çubuğu</Tag>
+      </Part>
+
+      {/* Duvar çubuğu: çatı kotunun altında kalıyor */}
+      <Part k="yaka" when={false} at={[L / 2 + 1.5, H * 0.5, 0]}>
+        <Rod at={[L / 2 + 0.12, H * 0.45, 0]} h={2.2} r={0.05} />
+        <Box size={[0.3, 0.22, 0.22]} position={[L / 2 + 0.12, H * 0.45 + 0.25, 0]} color="#8d949a" mat={{ metalness: 0.6, roughness: 0.4 }} />
+        <Cable pts={[[L / 2 + 0.14, H * 0.45, 0.03], [L / 2 + 0.14, 1, 0.05], [L / 2 + 0.14, 0.05, 0.05]]} r={0.035} color="#d98a52" />
+        <Tag position={[L / 2 + 1.9, H * 0.45 + 1.2, 0]} size={0.38} color="#ffd9a8">Duvar çubuğu (alçak)</Tag>
+      </Part>
+
+      {/* Daha yüksek direk: yıldırımı kendine çekebilir */}
+      <group position={[-10, 0, -2]}>
+        <Cyl r={0.1} rb={0.16} h={13} position={[0, 6.5, 0]} mat={MAT.steel} />
+        <Box size={[0.7, 0.28, 0.7]} position={[0, 13.1, 0]} color="#9aa3ab" mat={MAT.steel} />
+        <Rod at={[0, 13.2, 0]} h={1.1} r={0.05} />
+        <Tag position={[0, 14.9, 0]} size={0.45} color="#ffe9a0">Daha yüksek direk</Tag>
+      </group>
+      <mesh ref={boltRef} geometry={boltGeo} visible={false}>
+        <Glow color="#cfe0ff" opacity={0} />
+      </mesh>
+
+      {/* Yuvarlanan küre: çatıya çubuktan uzak bir noktada değiyor */}
+      <mesh position={[3.5, H + 0.3 + 6, 1.6]}>
+        <sphereGeometry args={[6, 36, 24]} />
+        <meshBasicMaterial color="#7fb2ff" transparent opacity={0.07} depthWrite={false} />
+      </mesh>
+      <mesh position={[3.5, H + 0.34, 1.6]} rotation={[-PI / 2, 0, 0]}>
+        <circleGeometry args={[0.85, 24]} />
+        <meshBasicMaterial color="#ff3b30" toneMapped={false} transparent opacity={0.85} />
+      </mesh>
+      <Tag position={[3.5, H + 1.6, 1.6]} size={0.4} color="#ffd0c8">Korumasız nokta</Tag>
+    </group>
+  );
+}
+
+export const MODELS = { sistem: Senaryo, seviye: Risk, bakim: Inis, yildirim: Yildirim, risk: Risk, uc: Uc, kure: Kure, aci: Aci, kafes: Kafes, inis: Inis, toprak: Toprak, spd: Spd, senaryo: Senaryo };

@@ -100,6 +100,7 @@ export default function Home() {
 
   const fetchBlogPosts = async () => {
     try {
+      setLoading(true);
       const response = await fetch('/api/posts?limit=3');
       const data = await response.json();
 
@@ -191,7 +192,7 @@ export default function Home() {
 
                 {/* Text Content - Enhanced Typography */}
                 <div className="relative z-10">
-                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-tight">
                     <span className="hero-name bg-gradient-to-r from-[#e8c547] via-[#f4d76b] to-[#e8c547] bg-clip-text text-transparent animate-gradient bg-300">
                       Ömer
                     </span>
@@ -280,7 +281,9 @@ export default function Home() {
                   <i className="fas fa-blog mr-3"></i>
                   {t('latestPosts')}
                 </h2>
-                {loading ? (
+                {/* Skeleton only when there is no static fallback content yet;
+                    the seeded posts above normally render immediately. */}
+                {loading && (!blogPosts || blogPosts.length === 0) ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {Array.from({ length: 3 }).map((_, index) => (
                       <SkeletonBlogCard key={index} />
