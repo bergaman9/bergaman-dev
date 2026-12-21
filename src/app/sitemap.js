@@ -12,6 +12,7 @@ export default async function sitemap() {
     { path: '/elektrik/trafo-tipleri', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/elektrik/paratoner', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/elektrik/topraklama', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/elektrik/panolar', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/elektrik/yg-hucre-ve-koordinasyon', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/elektrik/ag-pano-seciciligi', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/elektrik/topraklama-olcumu', changeFrequency: 'monthly', priority: 0.7 },

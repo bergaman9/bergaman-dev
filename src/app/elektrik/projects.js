@@ -21,6 +21,16 @@ export const ELEKTRIK_PROJELERI = [
     calc: 'Çarpma mesafesi, toplama alanı ve risk, küre sarkması, koruma açısı, ayırma mesafesi, topraklama direnci ve adım gerilimi, SPD seçimi',
   },
   {
+    href: '/elektrik/panolar',
+    image: '/elektrik/gorsel/panolar.webp',
+    alt: 'Açık kapılı elektrik panosunda bara, şalter ve sigorta sırası 3B modeli',
+    level: 'Orta · Pano',
+    guide: 'anaDP',
+    title: 'Pano Tipleri Rehberi',
+    spec: 'Altı ders · ana dağıtım, kompanzasyon, motor kontrol merkezi, PLC ve otomasyon, ölçüm ve sayaç, şebeke-jeneratör transfer panosu',
+    calc: 'Bara akımı ve gerilim düşümü, kompanzasyon kademesi, motor akımı ve koruma, kontrol güç kaynağı, akım trafosu oranı, ATS geçiş süreleri',
+  },
+  {
     href: '/elektrik/topraklama',
     image: '/elektrik/gorsel/topraklama.webp',
     alt: 'Kesit toprak bloğunda çubuk, halka ve temel elektrotları ile topraklama 3B modeli',
