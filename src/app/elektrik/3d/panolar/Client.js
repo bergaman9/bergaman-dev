@@ -125,9 +125,9 @@ function Scene({ controlsRef, lesson }) {
   useFrame(({ scene }) => { if (scene.background?.isColor && !scene.background.equals(STUDIO)) scene.background.set(STUDIO); });
   return <>
     <AnchorTracker anchor={s.info?.anchor} />
-    <fog attach="fog" args={['#39434d', 24, 100]} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
-      <planeGeometry args={[80, 80]} /><meshStandardMaterial color="#59646e" roughness={0.86} />
+    <fog attach="fog" args={[STUDIO, 40, 150]} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+      <planeGeometry args={[400, 400]} /><meshStandardMaterial color="#59646e" roughness={0.86} polygonOffset polygonOffsetFactor={4} polygonOffsetUnits={4} />
     </mesh>
     <ambientLight intensity={0.55} />
     <directionalLight position={[5, 9, 6]} intensity={2.2} castShadow />

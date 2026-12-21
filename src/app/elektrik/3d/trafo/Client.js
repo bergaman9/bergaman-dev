@@ -182,12 +182,17 @@ const humLevel = (k, load, S) => ({ temel: 0.12, mantel: 0.15, toroid: 0.1, akim
 const STUDIO = new Color('#39434d');
 /** Dış sahnelerde gökyüzü görüntüsü yerine kullanılan düz zemin: arka plan = sis rengi, ufukta keskin çizgi yok. */
 const OUT_BACKDROP = '#7c858b';
+const OUT_COLOR = new Color(OUT_BACKDROP);
 function Scene({ controlsRef, lesson }) {
   const s = useTrafo();
   const Model = MODELS[lesson.k];
   useCameraTo(controlsRef, VIEWS, lesson.k, s.nonce);
   // gökyüzünden stüdyoya dönünce arka plan rengi geri gelsin
-  useFrame(({ scene }) => { if (!lesson.out && scene.background?.isColor && !scene.background.equals(STUDIO)) scene.background = STUDIO; });
+  useFrame(({ scene }) => {
+    const want = lesson.out ? OUT_COLOR : STUDIO;
+    if (scene.background?.isColor && !scene.background.equals(want)) scene.background = want;
+    if (lesson.out && scene.fog?.color && !scene.fog.color.equals(OUT_COLOR)) scene.fog.color.copy(OUT_COLOR);
+  });
   // dar ekranda model, alttaki anlatım kartının üstünde kalsın
   useEffect(() => {
     const c = controlsRef.current; if (!c) return;
@@ -204,8 +209,8 @@ function Scene({ controlsRef, lesson }) {
           <fog attach="fog" args={['#39434d', ...(lesson.fog ?? [30, 140])]} />
           {/* Kesit derslerinde (under) zemin modelin kendisinde var; saydam düzlem çakışma yapmasın diye eklenmez. */}
           {!lesson.under && (
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, 0]} receiveShadow>
-              <planeGeometry args={[220, 220]} />
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+              <planeGeometry args={[500, 500]} />
               <meshStandardMaterial color="#59646e" roughness={0.85} polygonOffset polygonOffsetFactor={4} polygonOffsetUnits={4} />
             </mesh>
           )}

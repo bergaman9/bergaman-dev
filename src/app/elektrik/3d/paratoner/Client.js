@@ -274,7 +274,7 @@ function Scene({ controlsRef, lesson }) {
           <fog attach="fog" args={['#161c22', ...(lesson.fog ?? [60, 240])]} />
           {/* Kesit dersinde (toprak) saydam zemin düzlemi modelle çakışmasın diye eklenmez. */}
           {!lesson.under && (
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow>
               <planeGeometry args={[400, 400]} />
               <meshStandardMaterial color="#4a545c" roughness={0.9} polygonOffset polygonOffsetFactor={4} polygonOffsetUnits={4} />
             </mesh>
